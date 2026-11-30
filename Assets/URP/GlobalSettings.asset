@@ -79,6 +79,7 @@ MonoBehaviour:
       - rid: 330159686608224261
       - rid: 330159686608224262
       - rid: 330159686608224263
+      - rid: 330159843893313536
     m_RuntimeSettings:
       m_List: []
   m_AssetVersion: 14
@@ -168,6 +169,11 @@ MonoBehaviour:
     - rid: 330159686608224265
       type: {class: SoftShadowGeometryGenerator, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data: 
+    - rid: 330159843893313536
+      type: {class: URPLightFalloffSettings, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.Runtime}
+      data:
+        m_Version: 1
+        m_LightFalloffMode: 0
     - rid: 374979786938515461
       type: {class: ScreenSpaceReflectionPersistentResources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.Runtime}
       data:
