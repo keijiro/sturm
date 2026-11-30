@@ -17,10 +17,27 @@
     color: var(--text);
 }
 
-.controls {
+.overlay {
     position: absolute;
     left: 20px;
+    right: 20px;
     bottom: 20px;
+    flex-direction: row;
+    flex-wrap: wrap-reverse;
+    align-items: flex-start;
+}
+
+.camera-preview {
+    display: none;
+    width: 208px;
+    height: 117px;
+    margin-left: auto;
+    background-color: var(--surface);
+    border-width: 1px;
+    border-color: var(--border);
+}
+
+.controls {
     flex-direction: row;
     align-items: center;
 }

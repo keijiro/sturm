@@ -23,6 +23,7 @@ public sealed class InputSource : MonoBehaviour
 
     public IReadOnlyList<string> SourceNames => _sourceNames;
     public int SelectedIndex => _selectedIndex;
+    public bool IsCameraActive => _currentIndex >= 0 && _sources[_currentIndex].Kind == SourceKind.Camera;
     public string StatusMessage { get; private set; }
 
     public void Initialize()
@@ -70,7 +71,7 @@ public sealed class InputSource : MonoBehaviour
         texture = null;
         if (_currentIndex < 0 || _currentIndex >= _sources.Count) return false;
 
-        if (_sources[_currentIndex].Kind == SourceKind.Camera)
+        if (IsCameraActive)
         {
             if (_webcam == null || !_webcam.isPlaying || !_webcam.didUpdateThisFrame ||
                 _webcam.width <= 16 || _webcam.height <= 16)

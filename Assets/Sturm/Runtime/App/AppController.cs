@@ -82,16 +82,19 @@ public sealed class AppController : MonoBehaviour
     {
         // Camera and video textures update in place, so a frame the generator
         // was too busy to accept is still current when retried.
-        if (_source.TryGetFrame(out var frame)) _pendingFrame = frame;
+        if (_source.TryGetFrame(out var frame))
+        {
+            _pendingFrame = frame;
+            if (_source.IsCameraActive) _view.SetCameraPreview(frame);
+        }
         if (_pendingFrame != null && _generator.Process(_pendingFrame))
             _pendingFrame = null;
 
         HandleKeyboard();
         UpdateRimLight();
 
-        _frameTime = Mathf.Lerp(_frameTime, Time.unscaledDeltaTime, 0.05f);
         _view.SetStatus(_source.StatusMessage, _generator.LastError,
-                        _generator.InferenceTime, _frameTime * 1000);
+                        _generator.InferenceTime);
     }
 
     // Private members
@@ -103,7 +106,6 @@ public sealed class AppController : MonoBehaviour
     RenderTexture _matte;
     Texture _pendingFrame;
     int _effectIndex = -1;
-    float _frameTime = 1.0f / 60;
 
     // Rim light changes glide over about a second, in step with the particle
     // cross-fade.
@@ -152,11 +154,12 @@ public sealed class AppController : MonoBehaviour
         _view.SetSelectedSource(_source.SelectedIndex);
     }
 
-    // Clearing the matte hides the previous source's silhouette and stops
-    // emission until the first matte of the new stream arrives.
+    // Drop the previous source's preview as well as its matte, so neither
+    // stays on screen while the new stream starts.
     void OnResetRequested()
     {
         _pendingFrame = null;
+        _view.SetCameraPreview(null);
         _generator.Reset();
         ClearTexture(_matte);
     }

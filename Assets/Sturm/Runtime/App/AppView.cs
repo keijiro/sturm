@@ -6,8 +6,8 @@ using UnityEngine.UIElements;
 namespace Sturm
 {
 
-// Operator overlay: input source and effect selectors plus a status line.
-// Kept in a corner and hideable, since the output goes straight to the
+// Operator overlay: camera preview, input and effect selectors, and a status
+// line. Kept in a corner and hideable, since the output goes straight to the
 // stage screen.
 [RequireComponent(typeof(PanelRenderer))]
 public sealed class AppView : MonoBehaviour
@@ -29,6 +29,7 @@ public sealed class AppView : MonoBehaviour
         if (_panelRenderer != null)
             _panelRenderer.UnregisterUIReloadCallback(OnUIReload);
         _panelRenderer = null;
+        SetCameraPreview(null);
         UnbindUI();
     }
 
@@ -59,10 +60,19 @@ public sealed class AppView : MonoBehaviour
         SetDropdownValue(_effectDropdown, _effectChoices, index);
     }
 
-    public void SetStatus(string status, string error, double inferenceTime, float frameTime)
+    public void SetStatus(string status, string error, double inferenceTime)
     {
-        (_status, _error, _inferenceTime, _frameTime) = (status, error, inferenceTime, frameTime);
+        (_status, _error, _inferenceTime) = (status, error, inferenceTime);
         RefreshStatus();
+    }
+
+    public void SetCameraPreview(Texture frame)
+    {
+        // The source updates the texture in place. Keep its binding until
+        // the texture changes or the source resets.
+        if (_cameraFrame == frame) return;
+        _cameraFrame = frame;
+        RefreshCameraPreview();
     }
 
     public void ToggleVisible()
@@ -76,7 +86,9 @@ public sealed class AppView : MonoBehaviour
     readonly List<string> _sourceChoices = new();
     readonly List<string> _effectChoices = new();
     PanelRenderer _panelRenderer;
-    VisualElement _controls;
+    VisualElement _overlay;
+    Image _cameraPreview;
+    Texture _cameraFrame;
     DropdownField _sourceDropdown;
     DropdownField _effectDropdown;
     Label _statusLabel;
@@ -87,7 +99,6 @@ public sealed class AppView : MonoBehaviour
     string _status;
     string _error;
     double _inferenceTime;
-    float _frameTime;
 
     void OnUIReload(PanelRenderer renderer, VisualElement root, int version)
     {
@@ -95,7 +106,8 @@ public sealed class AppView : MonoBehaviour
         _uiVersion = version;
 
         UnbindUI();
-        _controls = root.Q<VisualElement>("controls");
+        _overlay = root.Q<VisualElement>("overlay");
+        _cameraPreview = root.Q<Image>("cameraPreview");
         _sourceDropdown = root.Q<DropdownField>("sourceDropdown");
         _effectDropdown = root.Q<DropdownField>("effectDropdown");
         _statusLabel = root.Q<Label>("statusLabel");
@@ -103,6 +115,7 @@ public sealed class AppView : MonoBehaviour
         BindDropdown(_sourceDropdown, _sourceChoices, _sourceIndex, OnSourceChanged);
         BindDropdown(_effectDropdown, _effectChoices, _effectIndex, OnEffectChanged);
         ApplyVisibility();
+        RefreshCameraPreview();
         RefreshStatus();
     }
 
@@ -110,7 +123,8 @@ public sealed class AppView : MonoBehaviour
     {
         _sourceDropdown?.UnregisterValueChangedCallback(OnSourceChanged);
         _effectDropdown?.UnregisterValueChangedCallback(OnEffectChanged);
-        _controls = null;
+        _overlay = null;
+        _cameraPreview = null;
         _sourceDropdown = null;
         _effectDropdown = null;
         _statusLabel = null;
@@ -148,8 +162,15 @@ public sealed class AppView : MonoBehaviour
 
     void ApplyVisibility()
     {
-        if (_controls == null) return;
-        _controls.style.display = _visible ? DisplayStyle.Flex : DisplayStyle.None;
+        if (_overlay == null) return;
+        _overlay.style.display = _visible ? DisplayStyle.Flex : DisplayStyle.None;
+    }
+
+    void RefreshCameraPreview()
+    {
+        if (_cameraPreview == null) return;
+        _cameraPreview.image = _cameraFrame;
+        _cameraPreview.style.display = _cameraFrame != null ? DisplayStyle.Flex : DisplayStyle.None;
     }
 
     void RefreshStatus()
@@ -158,7 +179,7 @@ public sealed class AppView : MonoBehaviour
         var hasError = !string.IsNullOrEmpty(_error);
         _statusLabel.tooltip = hasError ? _error : _status;
         var inference = !hasError && _inferenceTime > 0 ? $"{_inferenceTime:F1} ms" : "—";
-        _statusLabel.text = $"RVM {inference}   Frame {_frameTime:F1} ms";
+        _statusLabel.text = $"RVM {inference}";
     }
 }
 

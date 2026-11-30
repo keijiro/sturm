@@ -48,9 +48,11 @@ Target: macOS (Metal) on Unity 6000.6. Matting runs RVM through Core ML
 | Source dropdown | Switch input |
 | Effect dropdown | Select preset |
 
-The overlay sits at the bottom left and passes clicks through everywhere else.
-Its status line shows RVM inference time and a smoothed frame time; an error
-replaces the inference time with a dash and moves the message to the tooltip.
+The controls sit at the bottom left, and the overlay passes clicks through
+everywhere else. When a camera is active, its input appears at the bottom right
+at its original aspect ratio.
+The status line shows RVM inference time. An error replaces the inference time
+with a dash and moves the message to the tooltip.
 
 ## Output
 
