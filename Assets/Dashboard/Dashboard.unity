@@ -370,6 +370,7 @@ MonoBehaviour:
   _controls: {fileID: 1529278596}
   _heartModel: {fileID: -8150428798448403706, guid: 6290fde3e86a741c5aa0870dec611df1, type: 3}
   _heartShader: {fileID: 4800000, guid: 9e80e1fd84f234691b211b950b2ac43e, type: 3}
+  _audioPlotShader: {fileID: 4800000, guid: 5899543074e843278531b70554d15bdc, type: 3}
 --- !u!114 &1529278596
 MonoBehaviour:
   m_ObjectHideFlags: 0

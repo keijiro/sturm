@@ -51,6 +51,8 @@
 .plot { flex-grow: 1; overflow: hidden; }
 .dithered-image {
     -unity-material: url("Runtime/MonitorDither.mat");
+}
+.dithered-image, .history-image {
     --unity-image-tint-color: var(--ink);
 }
 .person-matte { -unity-material: url("Runtime/MatteDither.mat"); }

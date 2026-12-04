@@ -17,8 +17,10 @@ public sealed class DashboardController : MonoBehaviour
 
     [SerializeField] GameObject _heartModel = null;
     [SerializeField, HideInInspector] Shader _heartShader = null;
+    [SerializeField, HideInInspector] Shader _audioPlotShader = null;
 
     public RenderTexture HeartImage => _heart.Image;
+    internal AudioHistoryPlots AudioPlots => _audioPlots;
     public DashboardAudio Audio => _audio;
     public PoseDetector Pose => _pose;
     public bool HasPose => _frame != null && _pose.OutputVersion > _poseFloor;
@@ -29,6 +31,7 @@ public sealed class DashboardController : MonoBehaviour
     static readonly string[] LayoutNames = { "Signal", "Performer" };
 
     HeartMonitor _heart;
+    AudioHistoryPlots _audioPlots;
     PanelRenderer _renderer;
     DashboardView _view;
     Texture _frame;
@@ -39,6 +42,8 @@ public sealed class DashboardController : MonoBehaviour
     void OnEnable()
     {
         _heart = new HeartMonitor(_heartModel, _heartShader);
+        _audioPlots = new AudioHistoryPlots(_audioPlotShader, _audio);
+        _audio.WaveReceived += _audioPlots.AppendWave;
         _renderer = _controls.GetComponent<PanelRenderer>();
         _renderer.RegisterUIReloadCallback(OnUIReload);
         _source.Initialize();
@@ -59,13 +64,19 @@ public sealed class DashboardController : MonoBehaviour
         if (stage == null) return;
         _view?.Release();
         _view = new DashboardView(stage, this);
-        _view.SetLook(_layout, _paper);
+        ApplyLook();
+    }
+
+    void ApplyLook()
+    {
+        _audioPlots.SetPaper(_paper);
+        _view?.SetLook(_layout, _paper);
     }
 
     void SelectLayout(int index)
     {
         _layout = (index + LayoutNames.Length) % LayoutNames.Length;
-        _view?.SetLook(_layout, _paper);
+        ApplyLook();
         _controls.SetSelectedEffect(_layout);
     }
 
@@ -115,13 +126,18 @@ public sealed class DashboardController : MonoBehaviour
             if (kb.pKey.wasPressedThisFrame)
             {
                 _paper = !_paper;
-                _view?.SetLook(_layout, _paper);
+                ApplyLook();
             }
         }
         _controls.SetStatus(_source.StatusMessage, _matting.LastError ?? _pose.LastError ?? _audio.Error,
                             _matting.InferenceTime);
         _heart.Render(Time.time, _audio.Bands[0]);
+    }
+
+    void LateUpdate()
+    {
         _view?.Refresh();
+        _audioPlots.Render(_audio, Time.unscaledTimeAsDouble);
     }
 
     void OnDisable()
@@ -142,6 +158,8 @@ public sealed class DashboardController : MonoBehaviour
         _view = null;
         _frame = null;
         _heart.Release();
+        _audio.WaveReceived -= _audioPlots.AppendWave;
+        _audioPlots.Release();
     }
 }
 

@@ -1,6 +1,7 @@
 {
   "name": "Sturm.Dashboard",
   "rootNamespace": "Sturm.Dashboard",
+  "allowUnsafeCode": true,
   "references": [
     "Sturm.Common",
     "Lasp.Runtime",

@@ -19,10 +19,12 @@ sealed class MonitorPlot : VisualElement
         _input = input;
         pickingMode = PickingMode.Ignore;
         AddToClassList("plot");
-        if (kind == Instrument.Heart || kind == Instrument.Camera || kind == Instrument.Mask)
+        var history = kind == Instrument.Spectrogram || kind == Instrument.Spiral;
+        if (history || kind == Instrument.Heart || kind == Instrument.Camera || kind == Instrument.Mask)
         {
-            _image = new Image { scaleMode = ScaleMode.ScaleAndCrop, pickingMode = PickingMode.Ignore };
-            _image.AddToClassList("dithered-image");
+            _image = new Image { scaleMode = history ? ScaleMode.StretchToFill : ScaleMode.ScaleAndCrop,
+                                 pickingMode = PickingMode.Ignore };
+            _image.AddToClassList(history ? "history-image" : "dithered-image");
             if (kind == Instrument.Mask) _image.AddToClassList("person-matte");
             _image.StretchToParentSize();
             Add(_image);
@@ -33,6 +35,13 @@ sealed class MonitorPlot : VisualElement
 
     public void Refresh()
     {
+        if (_kind == Instrument.Spectrogram || _kind == Instrument.Spiral)
+        {
+            if (panel == null) return;
+            var size = Vector2Int.RoundToInt(contentRect.size * scaledPixelsPerPoint);
+            _image.image = _input.AudioPlots.GetImage(_kind, size);
+            return;
+        }
         if (_image != null)
             _image.image = _kind switch
             {

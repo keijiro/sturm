@@ -3,7 +3,7 @@ using UnityEngine.UIElements;
 
 namespace Sturm.Dashboard {
 
-enum Instrument { Heart, Spectrum, Level, Wave, Bands, Camera, Mask, Pose, Vu }
+enum Instrument { Heart, Spectrum, Level, Wave, Bands, Camera, Mask, Pose, Vu, Spectrogram, Spiral }
 
 sealed class DashboardView
 {
@@ -12,17 +12,20 @@ sealed class DashboardView
     {
         ("HEART", "3D"), ("SPECTRUM", "LOG FFT"), ("INPUT LEVEL", "dBFS"),
         ("OSCILLOSCOPE", "CH 1"), ("FILTER BANK", "RMS"), ("VIDEO INPUT", "LUMA"),
-        ("PERSON MATTE", "RVM"), ("POSE TRACK", "MOVENET"), ("VU METER", "VU")
+        ("PERSON MATTE", "RVM"), ("POSE TRACK", "MOVENET"), ("VU METER", "VU"),
+        ("SPECTROGRAM", "LOG FFT"), ("SPIRAL SCOPE", "CH 1")
     };
 
-    // Both arrangements tile a 12 by 8 grid. The plot only sees its final
+    // Both arrangements tile a 12 by 10 grid. The plot only sees its final
     // content rectangle, so a change of emphasis never changes its geometry.
     static readonly RectInt[][] Layouts =
     {
-        new RectInt[] { new(0,0,4,5), new(4,0,5,3), new(9,0,3,3), new(4,3,5,2),
-                        new(9,3,3,2), new(0,5,3,3), new(3,5,3,3), new(6,5,3,3), new(9,5,3,3) },
-        new RectInt[] { new(0,5,3,3), new(3,5,3,3), new(6,5,2,3), new(6,3,6,2),
-                        new(10,5,2,3), new(0,0,6,5), new(6,0,3,3), new(9,0,3,3), new(8,5,2,3) }
+        new RectInt[] { new(0,0,3,4), new(0,4,4,3), new(8,4,2,3), new(4,4,4,3),
+                        new(10,4,2,3), new(0,7,3,3), new(3,7,3,3), new(6,7,3,3),
+                        new(9,7,3,3), new(3,0,5,4), new(8,0,4,4) },
+        new RectInt[] { new(0,4,3,3), new(0,7,3,3), new(6,7,2,3), new(3,7,3,3),
+                        new(8,7,2,3), new(0,0,5,4), new(5,0,3,4), new(8,0,4,4),
+                        new(10,7,2,3), new(3,4,5,3), new(8,4,4,3) }
     };
 
     readonly VisualElement _stage, _grid;
@@ -114,10 +117,10 @@ sealed class DashboardView
         for (var i = 0; i < _plots.Length; i++)
         {
             var cell = Layouts[_layout][i];
-            var x = portrait ? cell.y / 8f : cell.x / 12f;
-            var y = portrait ? cell.x / 12f : cell.y / 8f;
-            var w = portrait ? cell.height / 8f : cell.width / 12f;
-            var h = portrait ? cell.width / 12f : cell.height / 8f;
+            var x = portrait ? cell.y / 10f : cell.x / 12f;
+            var y = portrait ? cell.x / 12f : cell.y / 10f;
+            var w = portrait ? cell.height / 10f : cell.width / 12f;
+            var h = portrait ? cell.width / 12f : cell.height / 10f;
             var card = _plots[i].parent;
             card.EnableInClassList("compact", w * size.x < 160);
             var style = card.style;
