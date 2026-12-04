@@ -49,6 +49,7 @@
     margin: 0 4px;
 }
 .plot { flex-grow: 1; overflow: hidden; }
+.dithered-image { --unity-image-tint-color: var(--ink); }
 .operator-layer { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
 .compact .unit { display: none; }
 .compact .legend { font-size: 10px; }

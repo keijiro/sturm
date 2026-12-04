@@ -16,6 +16,10 @@ public sealed class DashboardController : MonoBehaviour
     [SerializeField] AppView _controls = null;
     [SerializeField, HideInInspector] Shader _monitorShader = null;
 
+    [SerializeField] GameObject _heartModel = null;
+    [SerializeField, HideInInspector] Shader _heartShader = null;
+
+    public RenderTexture HeartImage => _heart.Image;
     public DashboardAudio Audio => _audio;
     public PoseDetector Pose => _pose;
     public bool HasPose => _frame != null && _pose.OutputVersion > _poseFloor;
@@ -24,8 +28,8 @@ public sealed class DashboardController : MonoBehaviour
     public RenderTexture MaskImage => _frame != null ? _maskImage : null;
 
     static readonly string[] LayoutNames = { "Signal", "Performer" };
-    static readonly int MaskProperty = Shader.PropertyToID("_Mask");
 
+    HeartMonitor _heart;
     PanelRenderer _renderer;
     DashboardView _view;
     Material _material;
@@ -37,6 +41,7 @@ public sealed class DashboardController : MonoBehaviour
 
     void OnEnable()
     {
+        _heart = new HeartMonitor(_heartModel, _heartShader);
         _material = new Material(_monitorShader);
         _renderer = _controls.GetComponent<PanelRenderer>();
         _renderer.RegisterUIReloadCallback(OnUIReload);
@@ -122,6 +127,7 @@ public sealed class DashboardController : MonoBehaviour
         }
         _controls.SetStatus(_source.StatusMessage, _matting.LastError ?? _pose.LastError ?? _audio.Error,
                             _matting.InferenceTime);
+        _heart.Render(Time.time, _audio.Bands[0]);
         _view?.Refresh();
     }
 
@@ -132,10 +138,10 @@ public sealed class DashboardController : MonoBehaviour
         if (target == null || target.width != width)
         {
             Destroy(target);
-            target = new RenderTexture(width, height, 0) { filterMode = FilterMode.Point };
+            target = new RenderTexture(width, height, 0, RenderTextureFormat.ARGB32)
+              { filterMode = FilterMode.Point };
         }
-        _material.SetFloat(MaskProperty, mask ? 1 : 0);
-        Graphics.Blit(source, target, _material);
+        Graphics.Blit(source, target, _material, mask ? 1 : 0);
     }
 
     void OnDisable()
@@ -155,6 +161,7 @@ public sealed class DashboardController : MonoBehaviour
         _view?.Release();
         _view = null;
         _frame = null;
+        _heart.Release();
         Destroy(_cameraImage);
         Destroy(_maskImage);
         Destroy(_material);

@@ -10,7 +10,7 @@ sealed class DashboardView
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // Immutable panel legends.
     static readonly (string title, string unit)[] Legends =
     {
-        ("WIRE HEART", "3D"), ("SPECTRUM", "LOG FFT"), ("INPUT LEVEL", "dBFS"),
+        ("HEART", "3D"), ("SPECTRUM", "LOG FFT"), ("INPUT LEVEL", "dBFS"),
         ("OSCILLOSCOPE", "CH 1"), ("FILTER BANK", "RMS"), ("VIDEO INPUT", "LUMA"),
         ("PERSON MATTE", "RVM"), ("POSE TRACK", "MOVENET"), ("VU METER", "VU")
     };

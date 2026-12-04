@@ -19,9 +19,11 @@ sealed class MonitorPlot : VisualElement
         _input = input;
         pickingMode = PickingMode.Ignore;
         AddToClassList("plot");
-        if (kind == Instrument.Camera || kind == Instrument.Mask)
+        if (kind == Instrument.Heart || kind == Instrument.Camera || kind == Instrument.Mask)
         {
             _image = new Image { scaleMode = ScaleMode.ScaleAndCrop, pickingMode = PickingMode.Ignore };
+            if (kind == Instrument.Heart || kind == Instrument.Camera)
+                _image.AddToClassList("dithered-image");
             _image.StretchToParentSize();
             Add(_image);
         }
@@ -32,7 +34,12 @@ sealed class MonitorPlot : VisualElement
     public void Refresh()
     {
         if (_image != null)
-            _image.image = _kind == Instrument.Camera ? _input.CameraImage : _input.MaskImage;
+            _image.image = _kind switch
+            {
+                Instrument.Heart => _input.HeartImage,
+                Instrument.Camera => _input.CameraImage,
+                _ => _input.MaskImage
+            };
         MarkDirtyRepaint();
     }
 
@@ -47,7 +54,6 @@ sealed class MonitorPlot : VisualElement
         _grid = new Color(_ink.r, _ink.g, _ink.b, 0.13f);
         switch (_kind)
         {
-            case Instrument.Heart: DrawHeart(); break;
             case Instrument.Spectrum: DrawSpectrum(); break;
             case Instrument.Wave: DrawWave(); break;
             case Instrument.Level: DrawMeters(false); break;
@@ -204,74 +210,6 @@ sealed class MonitorPlot : VisualElement
                 Segment(p - Vector2.right * 1.7f, p + Vector2.right * 1.7f);
             }
         _pen.Stroke();
-    }
-
-    // Each section across the width is an ellipse in depth. Its top follows
-    // the two lobes and its bottom tapers to the point, so the wire spacing
-    // stays regular through the cleft as the model rotates.
-    const int Meridians = 32, Parallels = 24;
-    static readonly Vector3[,] Heart = BuildHeart();
-
-    static Vector3[,] BuildHeart()
-    {
-        var mesh = new Vector3[Parallels + 1, Meridians + 1];
-        for (var j = 0; j <= Parallels; j++)
-        {
-            var u = (j / (float)Parallels - 0.5f) * Mathf.PI;
-            var x = Mathf.Sin(u);
-            var ax = Mathf.Abs(x);
-            var height = Mathf.Cos(u);
-            var top = height * (0.42f + 0.78f * (1 - Mathf.Exp(-5 * ax)));
-            var bottom = -height * (1 - 0.78f * ax);
-            for (var i = 0; i <= Meridians; i++)
-            {
-                var v = i * 2 * Mathf.PI / Meridians;
-                var y = Mathf.Lerp(bottom, top, 0.5f + 0.5f * Mathf.Cos(v)) + 0.2f * ax;
-                mesh[j,i] = new(x, y, 0.46f * height * Mathf.Sin(v));
-            }
-        }
-        return mesh;
-    }
-
-    void DrawHeart()
-    {
-        var time = Time.time;
-        var center = new Vector2(_w * 0.5f, _h * 0.52f);
-        var radius = Mathf.Min(_w * 0.40f, _h * 0.41f);
-        var rotation = Quaternion.Euler(12, 18 + 22 * Mathf.Sin(time * 0.35f), -9);
-        var pulse = 1 + _input.Audio.Bands[0] * 0.075f;
-        Begin(_grid);
-        for (var i = 0; i <= 72; i++)
-        {
-            var a = i * Mathf.PI / 36;
-            var orbit = new Vector2(1.19f * Mathf.Cos(a), 0.24f * Mathf.Sin(a) - 0.18f * Mathf.Cos(a));
-            var p = center + radius * orbit;
-            if (i == 0) _pen.MoveTo(p); else _pen.LineTo(p);
-        }
-        _pen.Stroke();
-
-        Vector2 Project(int j, int i)
-        {
-            var v = rotation * Heart[j,i];
-            return center + new Vector2(v.x, -v.y) * (radius * pulse / (1 - 0.13f * v.z));
-        }
-        // Attenuate the far side so that the lattice still reads as a volume
-        // when its front and back meridians cross in projection.
-        var depth = Quaternion.Inverse(rotation) * Vector3.forward;
-        for (var side = 0; side < 2; side++)
-        {
-            Begin(side == 0 ? _grid : _ink, side == 0 ? 0.75f : 1.05f);
-            for (var j = 0; j <= Parallels; j++)
-            for (var i = 0; i < Meridians; i++)
-            {
-                if ((Vector3.Dot(Heart[j,i], depth) > 0) != (side == 1)) continue;
-                if (j > 0 && j < Parallels && j % 2 == 0)
-                    Segment(Project(j, i), Project(j, i + 1));
-                if (i % 2 == 0 && j < Parallels)
-                    Segment(Project(j, i), Project(j + 1, i));
-            }
-            _pen.Stroke();
-        }
     }
 }
 
