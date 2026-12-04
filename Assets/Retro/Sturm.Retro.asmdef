@@ -1,0 +1,8 @@
+{
+  "name": "Sturm.Retro",
+  "rootNamespace": "Sturm.Retro",
+  "references": [
+    "Sturm.Dashboard",
+    "Unity.InputSystem"
+  ]
+}

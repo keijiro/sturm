@@ -1,75 +1,40 @@
-using MoveNet.CoreML;
-using Rvm.CoreML;
-using Sturm.Common;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace Sturm.Dashboard {
 
-public sealed class DashboardController : MonoBehaviour
+public sealed class DashboardController : MonitorController
 {
-    [SerializeField] InputSource _source = null;
-    [SerializeField] MatteGenerator _matting = null;
-    [SerializeField] PoseDetector _pose = null;
-    [SerializeField] DashboardAudio _audio = null;
-    [SerializeField] AppView _controls = null;
-
-    [SerializeField] GameObject _heartModel = null;
-    [SerializeField, HideInInspector] Shader _heartShader = null;
-    [SerializeField, HideInInspector] Shader _audioPlotShader = null;
-
-    public RenderTexture HeartImage => _heart.Image;
-    internal AudioHistoryPlots AudioPlots => _audioPlots;
-    public DashboardAudio Audio => _audio;
-    public PoseDetector Pose => _pose;
-    public bool HasPose => _frame != null && _pose.OutputVersion > _poseFloor;
-    public float FrameAspect => _frame != null ? (float)_frame.width / _frame.height : 1;
-    public Texture CameraImage => _frame;
-    public RenderTexture MaskImage => _frame != null ? _matting.Output : null;
-
     static readonly string[] LayoutNames = { "Signal", "Performer" };
 
-    HeartMonitor _heart;
-    AudioHistoryPlots _audioPlots;
-    PanelRenderer _renderer;
-    DashboardView _view;
-    Texture _frame;
-    bool _pendingMatte, _pendingPose, _paper;
-    ulong _poseFloor;
-    int _layout;
+    [SerializeField, HideInInspector] Shader _audioPlotShader = null;
 
-    void OnEnable()
+    internal AudioHistoryPlots AudioPlots { get; private set; }
+
+    DashboardView _view;
+    int _layout;
+    bool _paper;
+
+    protected override void OnEnable()
     {
-        _heart = new HeartMonitor(_heartModel, _heartShader);
-        _audioPlots = new AudioHistoryPlots(_audioPlotShader, _audio);
-        _audio.WaveReceived += _audioPlots.AppendWave;
-        _renderer = _controls.GetComponent<PanelRenderer>();
-        _renderer.RegisterUIReloadCallback(OnUIReload);
-        _source.Initialize();
-        _source.ResetRequested += ResetInput;
-        _controls.SourceSelected += _source.Select;
-        _controls.EffectSelected += SelectLayout;
-        _controls.SetSources(_source.SourceNames, _source.SelectedIndex);
-        _controls.SetEffects(LayoutNames);
-        _controls.Initialize();
-        _controls.SetVisible(false);
+        AudioPlots = new AudioHistoryPlots(_audioPlotShader, Audio);
+        Audio.WaveReceived += AudioPlots.AppendWave;
+        base.OnEnable();
+        Controls.SetEffects(LayoutNames);
+        Controls.EffectSelected += SelectLayout;
         SelectLayout(_layout);
-        _source.Select(_source.SelectedIndex);
     }
 
-    void OnUIReload(PanelRenderer renderer, VisualElement root, int version)
+    protected override void BindView(VisualElement stage)
     {
-        var stage = root?.Q("stage");
-        if (stage == null) return;
-        _view?.Release();
         _view = new DashboardView(stage, this);
         ApplyLook();
     }
 
     void ApplyLook()
     {
-        _audioPlots.SetPaper(_paper);
+        AudioPlots.SetPaper(_paper);
         _view?.SetLook(_layout, _paper);
     }
 
@@ -77,48 +42,13 @@ public sealed class DashboardController : MonoBehaviour
     {
         _layout = (index + LayoutNames.Length) % LayoutNames.Length;
         ApplyLook();
-        _controls.SetSelectedEffect(_layout);
+        Controls.SetSelectedEffect(_layout);
     }
 
-    void ResetInput()
+    protected override void RefreshView(Keyboard kb)
     {
-        _frame = null;
-        _pendingMatte = _pendingPose = false;
-        _poseFloor = ulong.MaxValue;
-        _pose.ResetTracking();
-        _matting.Reset();
-        // Reset invalidates pending RVM work, but its output texture still
-        // contains the last person's mask until the next result arrives.
-        var previous = RenderTexture.active;
-        if (_matting.Output != null)
-        {
-            RenderTexture.active = _matting.Output;
-            GL.Clear(false, true, Color.clear);
-        }
-        RenderTexture.active = previous;
-    }
-
-    void Update()
-    {
-        if (_source.TryGetFrame(out var frame))
-        {
-            _frame = frame;
-            _pendingMatte = _pendingPose = true;
-        }
-        if (_pendingMatte && _matting.Process(_frame)) _pendingMatte = false;
-        if (_pendingPose && _pose.Process(_frame))
-        {
-            // A result submitted before the reset may still complete. Only
-            // expose joints once the first accepted new frame has returned.
-            if (_poseFloor == ulong.MaxValue) _poseFloor = _pose.OutputVersion;
-            _pendingPose = false;
-        }
-
-        var kb = Keyboard.current;
         if (kb != null)
         {
-            StageScenes.HandleKeyboard(kb);
-            if (kb.tabKey.wasPressedThisFrame) _controls.ToggleVisible();
             if (kb.leftArrowKey.wasPressedThisFrame) SelectLayout(_layout - 1);
             if (kb.rightArrowKey.wasPressedThisFrame) SelectLayout(_layout + 1);
             if (kb.digit1Key.wasPressedThisFrame) SelectLayout(0);
@@ -129,37 +59,26 @@ public sealed class DashboardController : MonoBehaviour
                 ApplyLook();
             }
         }
-        _controls.SetStatus(_source.StatusMessage, _matting.LastError ?? _pose.LastError ?? _audio.Error,
-                            _matting.InferenceTime);
-        _heart.Render(Time.time, _audio.Bands[0]);
     }
 
     void LateUpdate()
     {
         _view?.Refresh();
-        _audioPlots.Render(_audio, Time.unscaledTimeAsDouble);
+        AudioPlots.Render(Audio, Time.unscaledTimeAsDouble);
     }
 
-    void OnDisable()
+    protected override void ReleaseView()
     {
-        if (_renderer != null) _renderer.UnregisterUIReloadCallback(OnUIReload);
-        if (_controls != null)
-        {
-            _controls.EffectSelected -= SelectLayout;
-            _controls.SourceSelected -= _source.Select;
-            _controls.Release();
-        }
-        if (_source != null)
-        {
-            _source.ResetRequested -= ResetInput;
-            _source.Release();
-        }
         _view?.Release();
         _view = null;
-        _frame = null;
-        _heart.Release();
-        _audio.WaveReceived -= _audioPlots.AppendWave;
-        _audioPlots.Release();
+    }
+
+    protected override void OnDisable()
+    {
+        Controls.EffectSelected -= SelectLayout;
+        base.OnDisable();
+        Audio.WaveReceived -= AudioPlots.AppendWave;
+        AudioPlots.Release();
     }
 }
 

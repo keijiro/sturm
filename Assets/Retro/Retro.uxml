@@ -1,0 +1,26 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Template name="Controls" src="../Common/UI/Main.uxml" />
+    <ui:Style src="Retro.uss" />
+    <ui:VisualElement name="stage" picking-mode="Ignore">
+        <ui:VisualElement class="menu">
+            <ui:VisualElement class="heart-icon" />
+            <ui:Label text="File" />
+            <ui:Label text="Edit" />
+            <ui:Label text="View" />
+            <ui:Label text="Special" />
+            <ui:Label name="clock" />
+        </ui:VisualElement>
+        <ui:VisualElement name="desktop">
+            <ui:VisualElement class="desktop-icon drive">
+                <ui:VisualElement class="disk-icon" />
+                <ui:Label text="Sturm HD" />
+            </ui:VisualElement>
+            <ui:VisualElement class="desktop-icon trash">
+                <ui:VisualElement class="trash-icon" />
+                <ui:Label text="Trash" />
+            </ui:VisualElement>
+            <ui:VisualElement name="windows" picking-mode="Ignore" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:Instance template="Controls" class="operator-layer" picking-mode="Ignore" />
+</ui:UXML>

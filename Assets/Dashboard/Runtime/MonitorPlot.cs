@@ -3,17 +3,23 @@ using UnityEngine.UIElements;
 
 namespace Sturm.Dashboard {
 
-sealed class MonitorPlot : VisualElement
+public enum Instrument { Heart, Spectrum, Level, Wave, Bands, Camera, Mask, Pose, Vu, Spectrogram, Spiral }
+
+public sealed class MonitorPlot : VisualElement
 {
     readonly Instrument _kind;
-    readonly DashboardController _input;
+    readonly MonitorController _input;
     readonly Image _image;
+    readonly AudioHistoryPlots _audioPlots;
     Painter2D _pen;
     MeshGenerationContext _context;
     Color _ink, _grid;
     float _w, _h;
 
-    public MonitorPlot(Instrument kind, DashboardController input)
+    internal MonitorPlot(Instrument kind, DashboardController input)
+        : this(kind, input, ScaleMode.ScaleAndCrop) => _audioPlots = input.AudioPlots;
+
+    public MonitorPlot(Instrument kind, MonitorController input, ScaleMode scaleMode = ScaleMode.ScaleAndCrop)
     {
         _kind = kind;
         _input = input;
@@ -22,7 +28,7 @@ sealed class MonitorPlot : VisualElement
         var history = kind == Instrument.Spectrogram || kind == Instrument.Spiral;
         if (history || kind == Instrument.Heart || kind == Instrument.Camera || kind == Instrument.Mask)
         {
-            _image = new Image { scaleMode = history ? ScaleMode.StretchToFill : ScaleMode.ScaleAndCrop,
+            _image = new Image { scaleMode = history ? ScaleMode.StretchToFill : scaleMode,
                                  pickingMode = PickingMode.Ignore };
             _image.AddToClassList(history ? "history-image" : "dithered-image");
             if (kind == Instrument.Mask) _image.AddToClassList("person-matte");
@@ -39,7 +45,7 @@ sealed class MonitorPlot : VisualElement
         {
             if (panel == null) return;
             var size = Vector2Int.RoundToInt(contentRect.size * scaledPixelsPerPoint);
-            _image.image = _input.AudioPlots.GetImage(_kind, size);
+            _image.image = _audioPlots.GetImage(_kind, size);
             return;
         }
         if (_image != null)

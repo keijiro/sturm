@@ -5,8 +5,9 @@ A prototype of real-time visual effects for live concerts.
 ## Running
 
 Open the project in Unity `6000.7.0b11` on macOS 13 or later with Metal.
-Play `Assets/VFX/VFX.unity` for particles or `Assets/Dashboard/Dashboard.unity`
-for the audio / visual monitor. The player starts in VFX.
+Play `Assets/VFX/VFX.unity` for particles, `Assets/Dashboard/Dashboard.unity`
+for the audio / visual monitor, or `Assets/Retro/Retro.unity` for the Classic
+Macintosh desktop. The player starts in VFX.
 
 Choose the input source from the dropdown at the bottom left of the screen. Besides
 the camera (WebCamTexture), any MP4 files under `Assets/StreamingAssets` are listed
@@ -14,7 +15,7 @@ as test sources.
 
 | Key | Action |
 | :-- | :-- |
-| `F1` / `F2` | Switch to VFX / Dashboard |
+| `F1` / `F2` / `F3` | Switch to VFX / Dashboard / Retro |
 | `1`–`9` | Select a VFX preset |
 | `1` / `2` | Select the Signal / Performer dashboard layout |
 | `P` | Invert the dashboard palette |
@@ -28,6 +29,11 @@ or layout. The audio panels use the LASP default input, including when an MP4
 is selected for video. The mask uses RVM and the skeleton uses MoveNet Lightning.
 
 ![Dashboard in Signal layout](Docs/Dashboard.png)
+
+Retro opens and closes instrument windows automatically. It uses the same audio
+and video inputs as Dashboard. Press `Tab` to show the source selector.
+
+![Retro desktop with live instrument windows](Docs/Retro.png)
 
 ## Structure
 
