@@ -5,6 +5,8 @@
     "com.unity.pipeline": "1.0.1",
     "com.unity.render-pipelines.universal": "17.7.0",
     "jp.keijiro.klutter-tools": "2.6.0",
+    "jp.keijiro.lasp": "2.1.9",
+    "jp.keijiro.movenet-coreml": "1.0.0",
     "jp.keijiro.rvm-coreml": "1.0.1",
     "com.unity.modules.localizationruntime": "1.0.0",
     "com.unity.modules.smartstrings": "1.0.0",

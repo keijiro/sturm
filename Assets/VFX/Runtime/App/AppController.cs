@@ -116,6 +116,7 @@ public sealed class AppController : MonoBehaviour
     {
         var kb = Keyboard.current;
         if (kb == null) return;
+        StageScenes.HandleKeyboard(kb);
 
         if (kb.tabKey.wasPressedThisFrame) _view.ToggleVisible();
         if (kb.rightArrowKey.wasPressedThisFrame) SelectEffect(_effectIndex + 1);

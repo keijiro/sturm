@@ -297,6 +297,9 @@ public sealed class InputSource : MonoBehaviour
         _loopCoroutine = null;
     }
 
+    // A scene unload may destroy the input before its controller releases it.
+    void OnDestroy() => StopCurrentSource();
+
     void StopCurrentSource()
     {
         if (_loopCoroutine != null)

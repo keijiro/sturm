@@ -75,9 +75,11 @@ public sealed class AppView : MonoBehaviour
         RefreshCameraPreview();
     }
 
-    public void ToggleVisible()
+    public void ToggleVisible() => SetVisible(!_visible);
+
+    public void SetVisible(bool visible)
     {
-        _visible = !_visible;
+        _visible = visible;
         ApplyVisibility();
     }
 

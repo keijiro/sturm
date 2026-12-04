@@ -8,5 +8,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/VFX/VFX.unity
     guid: ff5702dfe30c34fa2a680f20ba104712
+  - enabled: 1
+    path: Assets/Dashboard/Dashboard.unity
+    guid: 34f97c5d7d4b3477596c86b32b6db235
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

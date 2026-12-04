@@ -1,0 +1,11 @@
+{
+  "name": "Sturm.Dashboard",
+  "rootNamespace": "Sturm.Dashboard",
+  "references": [
+    "Sturm.Common",
+    "Lasp.Runtime",
+    "MoveNet.CoreML",
+    "Rvm.CoreML.Runtime",
+    "Unity.InputSystem"
+  ]
+}

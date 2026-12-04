@@ -4,8 +4,9 @@ A prototype of real-time visual effects for live concerts.
 
 ## Running
 
-Open the project in Unity `6000.7.0b11` and play `Assets/VFX/VFX.unity`. It runs on
-macOS (Metal) only, since it uses RVM through Core ML.
+Open the project in Unity `6000.7.0b11` on macOS 13 or later with Metal.
+Play `Assets/VFX/VFX.unity` for particles or `Assets/Dashboard/Dashboard.unity`
+for the audio / visual monitor. The player starts in VFX.
 
 Choose the input source from the dropdown at the bottom left of the screen. Besides
 the camera (WebCamTexture), any MP4 files under `Assets/StreamingAssets` are listed
@@ -13,12 +14,20 @@ as test sources.
 
 | Key | Action |
 | :-- | :-- |
-| `1`–`9` | Select an effect preset |
-| `←` / `→` | Switch to the previous / next preset |
+| `F1` / `F2` | Switch to VFX / Dashboard |
+| `1`–`9` | Select a VFX preset |
+| `1` / `2` | Select the Signal / Performer dashboard layout |
+| `P` | Invert the dashboard palette |
+| `←` / `→` | Previous / next preset or layout |
 | `Tab` | Toggle the overlay UI |
 
-When you switch presets, the old preset only stops emitting; its existing particles
-stay until the end of their lifetimes, so the two crossfade naturally.
+In VFX, particles from the previous preset live out their lifetimes during a switch.
+
+Dashboard starts with the overlay hidden. Press `Tab` to change the video source
+or layout. The audio panels use the LASP default input, including when an MP4
+is selected for video. The mask uses RVM and the skeleton uses MoveNet Lightning.
+
+![Dashboard in Signal layout](Docs/Dashboard.png)
 
 ## Structure
 
