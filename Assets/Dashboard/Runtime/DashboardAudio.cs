@@ -16,7 +16,7 @@ public sealed class DashboardAudio : MonoBehaviour
     public readonly float[] Bands = new float[3];
     public readonly float[] Spectrum = new float[64];
     public readonly float[] Wave = new float[256];
-    internal event Action<NativeSlice<float>, float> WaveReceived;
+    internal event Action<NativeSlice<float>> WaveReceived;
     public int Channels { get; private set; }
     public string Error { get; private set; }
 
@@ -64,11 +64,12 @@ public sealed class DashboardAudio : MonoBehaviour
                 var db = frames > 0 ? _stream.GetChannelLevel(0, (FilterType)(i + 1)) : -80;
                 Bands[i] = Mathf.InverseLerp(-66, -6, db);
             }
-            // Keep quiet passages legible on stage without amplifying silence.
+            // Keep quiet passages legible on the oscilloscope. The spiral
+            // records raw samples so each peak keeps its original height.
             var gain = Mathf.Pow(10, Mathf.Lerp(40, -6, Levels[0]) / 20);
             for (var i = 0; i < Wave.Length; i++)
                 Wave[i] = frames > 0 ? gain * samples[(i * (frames - 1) / (Wave.Length - 1)) * stride] : 0;
-            if (frames > 0) WaveReceived?.Invoke(_stream.GetChannelDataSlice(0), gain);
+            if (frames > 0) WaveReceived?.Invoke(_stream.GetChannelDataSlice(0));
         }
         catch (InvalidOperationException e)
         {

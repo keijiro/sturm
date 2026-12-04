@@ -1,5 +1,4 @@
 using Unity.Collections;
-using Unity.Collections.LowLevel.Unsafe;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -7,20 +6,23 @@ namespace Sturm.Dashboard {
 
 sealed class AudioHistoryPlots
 {
-    const int RowCount = 48;
-    const int RowsPerSecond = 27;
-    const int WaveCount = 16384;
+    // Keep just over a second of spectrum history at 60 rows per second.
+    const int RowCount = 64;
+    const int RowsPerSecond = 60;
+    const int WaveCount = 32768;
     const int WaveSampleStep = 2;
+    const float NominalTurnsPerSample = 80f / (WaveCount - 1);
 
     readonly GraphicsBuffer _spectrum, _rowLags, _wave;
     readonly int[] _lags = new int[RowCount];
-    readonly NativeArray<float> _waveUpload;
+    NativeArray<Vector2> _waveUpload;
     readonly Material _material;
     readonly CommandBuffer _commands = new() { name = "Dashboard Audio History" };
-    // View the longer FFT history more from the side so its depth can use
+    // View the FFT history from the side so its depth can use
     // the width of a landscape card. Frame both ends at full signal level.
     readonly PlotTarget _spectrogram = new("Dashboard Spectrogram", new(2.70f, 1.17f), Quaternion.Euler(12, -39, 0));
-    readonly PlotTarget _spiral = new("Dashboard Spiral Scope", new(1.44f, 0.98f), Quaternion.Euler(30, -14, 0));
+    // Frame the spiral halfway between silence and a full-scale peak.
+    readonly PlotTarget _spiral = new("Dashboard Spiral Scope", new(2.44f, 1.34f), Quaternion.Euler(20, -14, 0), 0.5f);
     int _waveHead, _waveLength, _nextSample;
     long _lastTick = -1;
 
@@ -28,8 +30,8 @@ sealed class AudioHistoryPlots
     {
         _spectrum = new GraphicsBuffer(GraphicsBuffer.Target.Structured, RowCount * audio.Spectrum.Length, sizeof(float));
         _rowLags = new GraphicsBuffer(GraphicsBuffer.Target.Structured, RowCount, sizeof(int));
-        _wave = new GraphicsBuffer(GraphicsBuffer.Target.Structured, WaveCount, sizeof(float));
-        _waveUpload = new NativeArray<float>(WaveCount, Allocator.Persistent, NativeArrayOptions.UninitializedMemory);
+        _wave = new GraphicsBuffer(GraphicsBuffer.Target.Structured, WaveCount, 2 * sizeof(float));
+        _waveUpload = new NativeArray<Vector2>(WaveCount, Allocator.Persistent, NativeArrayOptions.UninitializedMemory);
         _material = new Material(shader);
         _material.SetBuffer("_Spectrum", _spectrum);
         _material.SetBuffer("_RowLags", _rowLags);
@@ -37,6 +39,7 @@ sealed class AudioHistoryPlots
         _material.SetInteger("_BinCount", audio.Spectrum.Length);
         _material.SetInteger("_RowCount", RowCount);
         _material.SetInteger("_WaveCount", WaveCount);
+        _material.SetFloat("_NominalTurnsPerSample", NominalTurnsPerSample);
     }
 
     public RenderTexture GetImage(Instrument kind, Vector2Int pixels)
@@ -44,7 +47,7 @@ sealed class AudioHistoryPlots
 
     public void SetPaper(bool paper) => _material.SetFloat("_Paper", paper ? 1 : 0);
 
-    public unsafe void AppendWave(NativeSlice<float> samples, float gain)
+    public void AppendWave(NativeSlice<float> samples)
     {
         // Keep the sampling phase across LASP blocks, even when a short
         // block ends before the next retained sample.
@@ -58,17 +61,17 @@ sealed class AudioHistoryPlots
         _nextSample = start + available * WaveSampleStep - samples.Length;
         var count = Mathf.Min(available, WaveCount);
         start += (available - count) * WaveSampleStep;
-        // The LASP channel can already be strided inside interleaved audio.
-        // Gather only the retained samples before uploading the new ring span.
-        UnsafeUtility.MemCpyStride(_waveUpload.GetUnsafePtr(), sizeof(float),
-                                   samples.Slice(start).GetUnsafeReadOnlyPtr(),
-                                   samples.Stride * WaveSampleStep, sizeof(float), count);
+        // Each frame ends at the same angle. Store each sample's phase with
+        // its amplitude so later frames move peaks outward along a fixed ray.
+        var turns = Mathf.Max(1, Mathf.RoundToInt(available * NominalTurnsPerSample));
+        var turnsPerSample = (float)turns / available;
+        for (var i = 0; i < count; i++)
+            _waveUpload[i] = new Vector2(samples[start + i * WaveSampleStep], (count - 1 - i) * turnsPerSample);
         var first = Mathf.Min(count, WaveCount - _waveHead);
         _wave.SetData(_waveUpload, 0, _waveHead, first);
         if (first < count) _wave.SetData(_waveUpload, first, 0, count - first);
         _waveHead = (_waveHead + count) % WaveCount;
         _waveLength = Mathf.Min(_waveLength + count, WaveCount);
-        _material.SetFloat("_WaveGain", gain);
     }
 
     public void Render(DashboardAudio audio, double time)
@@ -98,7 +101,7 @@ sealed class AudioHistoryPlots
         _material.SetInteger("_WaveLength", _waveLength);
 
         _commands.Clear();
-        _spectrogram.Draw(_commands, _material, 0, (bins - 1) * (RowCount - 1));
+        _spectrogram.Draw(_commands, _material, 0, (bins - 1) * RowCount);
         _spiral.Draw(_commands, _material, 1, WaveCount - 1);
         Graphics.ExecuteCommandBuffer(_commands);
     }
@@ -123,11 +126,12 @@ sealed class AudioHistoryPlots
         readonly MaterialPropertyBlock _properties = new();
         RenderTexture _image;
 
-        public PlotTarget(string name, Vector2 halfSize, Quaternion rotation)
+        public PlotTarget(string name, Vector2 halfSize, Quaternion rotation, float centerHeight = 0)
         {
             _name = name;
             _halfSize = halfSize;
-            _view = Matrix4x4.Scale(new Vector3(1, 1, -1)) * Matrix4x4.Rotate(Quaternion.Inverse(rotation));
+            _view = Matrix4x4.Scale(new Vector3(1, 1, -1)) * Matrix4x4.Rotate(Quaternion.Inverse(rotation))
+                  * Matrix4x4.Translate(Vector3.down * centerHeight);
         }
 
         public RenderTexture Resize(Vector2Int pixels)
@@ -140,7 +144,8 @@ sealed class AudioHistoryPlots
             if (_image != null && _image.width == pixels.x && _image.height == pixels.y) return _image;
 
             Release();
-            var desc = new RenderTextureDescriptor(pixels.x, pixels.y, RenderTextureFormat.ARGB32, 16)
+            // Both histories fade below one 8-bit alpha step before they expire.
+            var desc = new RenderTextureDescriptor(pixels.x, pixels.y, RenderTextureFormat.ARGBHalf, 16)
               { msaaSamples = 4 };
             desc.msaaSamples = SystemInfo.GetRenderTextureSupportedMSAASampleCount(desc);
             _image = new RenderTexture(desc) { name = _name, wrapMode = TextureWrapMode.Clamp };
