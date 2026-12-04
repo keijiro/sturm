@@ -3,17 +3,19 @@ using UnityEngine.UIElements;
 
 namespace Sturm.Dashboard {
 
-sealed class MonitorPlot : VisualElement
+public enum Instrument { Heart, Spectrum, Level, Wave, Bands, Camera, Mask, Pose, Vu }
+
+public sealed class MonitorPlot : VisualElement
 {
     readonly Instrument _kind;
-    readonly DashboardController _input;
+    readonly MonitorController _input;
     readonly Image _image;
     Painter2D _pen;
     MeshGenerationContext _context;
     Color _ink, _grid;
     float _w, _h;
 
-    public MonitorPlot(Instrument kind, DashboardController input)
+    public MonitorPlot(Instrument kind, MonitorController input, ScaleMode scaleMode = ScaleMode.ScaleAndCrop)
     {
         _kind = kind;
         _input = input;
@@ -21,7 +23,7 @@ sealed class MonitorPlot : VisualElement
         AddToClassList("plot");
         if (kind == Instrument.Heart || kind == Instrument.Camera || kind == Instrument.Mask)
         {
-            _image = new Image { scaleMode = ScaleMode.ScaleAndCrop, pickingMode = PickingMode.Ignore };
+            _image = new Image { scaleMode = scaleMode, pickingMode = PickingMode.Ignore };
             _image.AddToClassList("dithered-image");
             if (kind == Instrument.Mask) _image.AddToClassList("person-matte");
             _image.StretchToParentSize();

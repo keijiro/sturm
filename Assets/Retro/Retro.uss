@@ -1,0 +1,90 @@
+#stage {
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 0;
+    color: #171717;
+    -unity-font-definition: url("Art/DepartureMono-Regular.otf");
+    font-size: 16px;
+}
+#stage Label { margin: 0; padding: 0; }
+.menu {
+    flex-direction: row;
+    align-items: center;
+    height: 32px;
+    flex-shrink: 0;
+    padding: 0 14px;
+    background-color: white;
+    border-bottom-width: 2px;
+    border-color: black;
+}
+#stage .menu Label { margin-left: 20px; }
+.heart-icon {
+    width: 26px; height: 24px;
+    background-image: url("Art/Heart.png");
+}
+#stage #clock { margin-left: auto; }
+#desktop {
+    flex-grow: 1;
+    background-image: url("Art/Desktop.png");
+    background-size: 128px 128px;
+    background-repeat: repeat;
+    overflow: hidden;
+}
+.desktop-icon { position: absolute; width: 88px; right: 6px; align-items: center; }
+.drive { top: 24px; }
+.trash { bottom: 16px; }
+.disk-icon {
+    width: 50px; height: 22px;
+    background-image: url("Art/Disk.png");
+}
+.trash-icon {
+    width: 40px; height: 32px;
+    background-image: url("Art/Trash.png");
+}
+#stage .desktop-icon Label {
+    background-color: white;
+    margin-top: 5px;
+    padding: 0 4px;
+    font-size: 13px;
+}
+#windows { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.window { position: absolute; padding: 0 3px 3px 0; }
+.frame {
+    flex-grow: 1; background-color: white;
+    border-width: 2px; border-color: #171717; overflow: hidden;
+}
+.shadow { position: absolute; top: 3px; left: 3px; right: 0; bottom: 0; background-color: #171717; }
+.title-bar {
+    height: 27px; flex-shrink: 0; justify-content: center; align-items: center;
+    border-bottom-width: 1px; border-color: #171717;
+}
+.stripes { position: absolute; left: 4px; right: 4px; height: 15px; justify-content: space-between; }
+.stripe { height: 1px; background-color: #b7b7b7; }
+.front .stripe { background-color: #171717; }
+#stage .window-title { background-color: white; padding: 0 8px; font-size: 15px; }
+.close-box {
+    position: absolute; left: 9px; width: 13px; height: 13px;
+    border-width: 2px; border-color: #171717; background-color: white;
+    display: none;
+}
+.front .close-box { display: flex; }
+.plot {
+    flex-grow: 1; margin: 8px; overflow: hidden;
+}
+.graticule { background-image: url("Art/Grid.png"); background-repeat: repeat; background-size: 96px 96px; }
+.picture { background-color: #171717; margin: 3px; }
+.dithered-image {
+    -unity-material: url("../Dashboard/Runtime/MonitorDither.mat");
+    --unity-image-tint-color: white;
+}
+.person-matte { -unity-material: url("../Dashboard/Runtime/MatteDither.mat"); }
+.status-strip {
+    height: 20px; flex-shrink: 0; flex-direction: row; align-items: center;
+    border-top-width: 1px; border-color: #171717;
+}
+#stage .status-strip Label { flex-grow: 1; padding-left: 7px; font-size: 11px; }
+.grip {
+    width: 12px; height: 12px; margin-right: 3px;
+    background-image: url("Art/Grip.png");
+}
+.operator-layer { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.operator-layer .effect-control { display: none; }

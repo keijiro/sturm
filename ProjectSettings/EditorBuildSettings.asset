@@ -11,5 +11,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Dashboard/Dashboard.unity
     guid: 34f97c5d7d4b3477596c86b32b6db235
+  - enabled: 1
+    path: Assets/Retro/Retro.unity
+    guid: 75ca90ba91644001a6692fcdf51e6dfe
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

@@ -3,8 +3,6 @@ using UnityEngine.UIElements;
 
 namespace Sturm.Dashboard {
 
-enum Instrument { Heart, Spectrum, Level, Wave, Bands, Camera, Mask, Pose, Vu }
-
 sealed class DashboardView
 {
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // Immutable panel legends.
