@@ -37,6 +37,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats: []
-    m_Colors: []
+    m_Colors:
+    - _ChannelWeights: {r: 0.2126, g: 0.7152, b: 0.0722, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
