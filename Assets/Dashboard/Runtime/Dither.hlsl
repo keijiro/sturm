@@ -3,10 +3,11 @@
 
 void MonitorGrid_float(float2 UV, float2 Pixel, out float2 SampleUV, out float Threshold)
 {
-    // Sample the center of each 4x4 screen tile, following the Image's cropped
+    // Sample the center of each screen tile, following the Image's cropped
     // UVs. The pixel derivatives account for the render target's Y direction.
-    float2 cell = floor(Pixel / 4);
-    float2 offset = cell * 4 + 2 - Pixel;
+    const float tileSize = 2;
+    float2 cell = floor(Pixel / tileSize);
+    float2 offset = (cell + 0.5) * tileSize - Pixel;
     SampleUV = saturate(UV + ddx(UV) * (offset.x * ddx(Pixel.x))
                            + ddy(UV) * (offset.y * ddy(Pixel.y)));
 
