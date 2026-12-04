@@ -34,6 +34,14 @@ choice exists over comments that restate what the code visibly does.
 Keep changes coherent: code, comments, and any affected documentation should agree in
 the same edit.
 
+Unity AI assets
+---------------
+
+When importing a Unity AI asset into `Assets/`, copy its matching
+`.unityai.json` sidecar alongside it so the generation and edit history stays
+with the asset in version control. Use the imported filename, including its
+extension, as the sidecar's basename (for example, `Heart.glb.unityai.json`).
+
 Commit messages
 ---------------
 

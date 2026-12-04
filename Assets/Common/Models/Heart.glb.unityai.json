@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "name": "unity-ai",
+    "version": "0.4.0-alpha.2"
+  },
+  "digitalSourceType": "trainedAlgorithmicMedia",
+  "modelId": "model3d-tripo-p2",
+  "orgId": "12815",
+  "jobId": "01a23fbb-262c-74d4-834a-d972f76d2a0e",
+  "assetId": "01a23fbc-c7d2-70fa-85b0-49089d5accc7",
+  "approval": "yes",
+  "modelName": "Tripo P2",
+  "modality": "Model3d",
+  "params": {
+    "face_limit": 128,
+    "orientation": "align_image",
+    "targetFormat": "glb",
+    "reference_image": "01a23fbb-1e20-745e-8498-4e302f520d17"
+  },
+  "inputs": [
+    {
+      "param": "reference_image",
+      "file": "low-poly-heart-concept.png",
+      "assetId": "01a23fbb-1e20-745e-8498-4e302f520d17"
+    }
+  ],
+  "output": {
+    "format": "glb",
+    "sha256": "11da09bb1e3de68302d880374def7cdfd77c79fc8ff65fcfc95bb26ebb5bbffb",
+    "generationId": "01a23fbb-262c-74d4-834a-d972f76d2a0e"
+  },
+  "edits": [
+    {
+      "kind": "flat-shading",
+      "at": "2026-12-04T06:29:11.8930700+00:00",
+      "from": [
+        {
+          "file": "low-poly-heart.glb",
+          "sha256": "81e38885a875122ce924e31e10a2c5fba22752e02f9b932e51ba124f817bc73c"
+        }
+      ],
+      "detail": "Flat face normals on the original 128 triangles"
+    },
+    {
+      "kind": "mesh-repair",
+      "at": "2026-12-04T06:32:30.3185630+00:00",
+      "from": [
+        {
+          "file": "low-poly-heart-faceted.glb",
+          "sha256": "3a7607d02df76f9a0f254a6d194660c7748d626a5a05e1271b012a74764abad3"
+        }
+      ],
+      "detail": "Remove overlapping upper-lobe faces and close three narrow mesh seams"
+    }
+  ],
+  "createdAt": "2026-12-04T06:32:30.3185630+00:00"
+}
