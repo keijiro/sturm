@@ -1,0 +1,7 @@
+{
+  "name": "Sturm.Common",
+  "rootNamespace": "Sturm.Common",
+  "references": [
+    "Unity.Mathematics"
+  ]
+}

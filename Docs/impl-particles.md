@@ -1,6 +1,6 @@
 # Particles: where the arguments live
 
-All under `Assets/Sturm/Runtime/Particles/`.
+All under `Assets/VFX/Runtime/Particles/`.
 
 | Topic | File · symbol |
 | :-- | :-- |

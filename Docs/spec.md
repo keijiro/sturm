@@ -1,10 +1,10 @@
 # Specification
 
-Sturm turns a performer on stage into a particle-lit silhouette in real time.
+The VFX scene turns a performer on stage into a particle-lit silhouette in real time.
 Its output goes straight to the stage screen, so everything the operator
 touches lives in a small overlay that can be hidden.
 
-Target: macOS (Metal) on Unity 6000.6. Matting runs RVM through Core ML
+Target: macOS (Metal) on Unity 6000.7. Matting runs RVM through Core ML
 (`jp.keijiro.rvm-coreml`), which ties the project to Apple platforms.
 
 ## Input
@@ -57,4 +57,4 @@ with a dash and moves the message to the tooltip.
 ## Output
 
 The picture is linear HDR. Light above one is meant to bloom, and the bloom is
-URP's own (`Assets/Sturm/PostProcess.asset`), not part of the effects.
+URP's own (`Assets/VFX/PostProcess.asset`), not part of the effects.

@@ -1,6 +1,6 @@
 # Silhouette: where the arguments live
 
-All under `Assets/Sturm/Runtime/Silhouette/`.
+All under `Assets/VFX/Runtime/Silhouette/`.
 
 | Topic | File · symbol |
 | :-- | :-- |

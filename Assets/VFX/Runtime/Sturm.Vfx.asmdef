@@ -1,0 +1,9 @@
+{
+  "name": "Sturm.Vfx",
+  "rootNamespace": "Sturm.Vfx",
+  "references": [
+    "Sturm.Common",
+    "Rvm.CoreML.Runtime",
+    "Unity.InputSystem"
+  ]
+}
