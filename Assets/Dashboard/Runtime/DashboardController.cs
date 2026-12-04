@@ -14,7 +14,6 @@ public sealed class DashboardController : MonoBehaviour
     [SerializeField] PoseDetector _pose = null;
     [SerializeField] DashboardAudio _audio = null;
     [SerializeField] AppView _controls = null;
-    [SerializeField, HideInInspector] Shader _monitorShader = null;
 
     [SerializeField] GameObject _heartModel = null;
     [SerializeField, HideInInspector] Shader _heartShader = null;
@@ -24,17 +23,15 @@ public sealed class DashboardController : MonoBehaviour
     public PoseDetector Pose => _pose;
     public bool HasPose => _frame != null && _pose.OutputVersion > _poseFloor;
     public float FrameAspect => _frame != null ? (float)_frame.width / _frame.height : 1;
-    public RenderTexture CameraImage => _frame != null ? _cameraImage : null;
-    public RenderTexture MaskImage => _frame != null ? _maskImage : null;
+    public Texture CameraImage => _frame;
+    public RenderTexture MaskImage => _frame != null ? _matting.Output : null;
 
     static readonly string[] LayoutNames = { "Signal", "Performer" };
 
     HeartMonitor _heart;
     PanelRenderer _renderer;
     DashboardView _view;
-    Material _material;
     Texture _frame;
-    RenderTexture _cameraImage, _maskImage;
     bool _pendingMatte, _pendingPose, _paper;
     ulong _poseFloor;
     int _layout;
@@ -42,7 +39,6 @@ public sealed class DashboardController : MonoBehaviour
     void OnEnable()
     {
         _heart = new HeartMonitor(_heartModel, _heartShader);
-        _material = new Material(_monitorShader);
         _renderer = _controls.GetComponent<PanelRenderer>();
         _renderer.RegisterUIReloadCallback(OnUIReload);
         _source.Initialize();
@@ -97,7 +93,6 @@ public sealed class DashboardController : MonoBehaviour
         {
             _frame = frame;
             _pendingMatte = _pendingPose = true;
-            BlitMonitor(_frame, ref _cameraImage, false);
         }
         if (_pendingMatte && _matting.Process(_frame)) _pendingMatte = false;
         if (_pendingPose && _pose.Process(_frame))
@@ -107,8 +102,6 @@ public sealed class DashboardController : MonoBehaviour
             if (_poseFloor == ulong.MaxValue) _poseFloor = _pose.OutputVersion;
             _pendingPose = false;
         }
-        if (_frame != null && _matting.Output != null)
-            BlitMonitor(_matting.Output, ref _maskImage, true);
 
         var kb = Keyboard.current;
         if (kb != null)
@@ -131,19 +124,6 @@ public sealed class DashboardController : MonoBehaviour
         _view?.Refresh();
     }
 
-    void BlitMonitor(Texture source, ref RenderTexture target, bool mask)
-    {
-        const int height = 96;
-        var width = Mathf.Clamp(Mathf.RoundToInt((float)source.width / source.height * height), 1, 1024);
-        if (target == null || target.width != width)
-        {
-            Destroy(target);
-            target = new RenderTexture(width, height, 0, RenderTextureFormat.ARGB32)
-              { filterMode = FilterMode.Point };
-        }
-        Graphics.Blit(source, target, _material, mask ? 1 : 0);
-    }
-
     void OnDisable()
     {
         if (_renderer != null) _renderer.UnregisterUIReloadCallback(OnUIReload);
@@ -162,9 +142,6 @@ public sealed class DashboardController : MonoBehaviour
         _view = null;
         _frame = null;
         _heart.Release();
-        Destroy(_cameraImage);
-        Destroy(_maskImage);
-        Destroy(_material);
     }
 }
 

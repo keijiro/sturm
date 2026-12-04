@@ -8,7 +8,6 @@ Shader "Hidden/Sturm/Dashboard/HeartMonitor"
 HLSLINCLUDE
 
 #include "UnityCG.cginc"
-#include "Dither.hlsl"
 
 sampler2D _MainTex;
 float4x4 _Projection;
@@ -22,23 +21,19 @@ void VertHeart(float4 position : POSITION, float3 normal : NORMAL, float2 uv : T
     outUV = uv;
 }
 
-float4 FragHeart(float4 position : SV_Position, float3 normal : TEXCOORD0,
-                 float2 uv : TEXCOORD1) : SV_Target
+float4 FragHeart(float3 normal : TEXCOORD0, float2 uv : TEXCOORD1) : SV_Target
 {
     float3 color = tex2D(_MainTex, uv).rgb;
     float diffuse = saturate(dot(normalize(normal), normalize(float3(-0.5, 0.8, 0.7))));
     float luma = dot(color, float3(0.2126, 0.7152, 0.0722));
     float shade = sqrt(luma) * (0.35 + 1.6 * diffuse);
 
-    // The panel supplies ink and paper. Store only the coverage of the ink.
-    return float4(1, 1, 1, step(DitherThreshold(position.xy), shade));
+    return float4(shade.xxx, 1);
 }
 
-float4 FragOrbit(float4 position : SV_Position) : SV_Target
+float4 FragOrbit() : SV_Target
 {
-    // Gaps in the line must leave the heart underneath visible.
-    clip(0.44 - DitherThreshold(position.xy));
-    return 1;
+    return float4(0.44, 0.44, 0.44, 1);
 }
 
 ENDHLSL
@@ -57,6 +52,9 @@ ENDHLSL
         Pass
         {
             Name "Orbit"
+            // Keep the brighter shade so gaps in the dither reveal the heart.
+            Blend One One
+            BlendOp Max
             HLSLPROGRAM
             #pragma vertex VertHeart
             #pragma fragment FragOrbit

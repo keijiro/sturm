@@ -368,7 +368,6 @@ MonoBehaviour:
   _pose: {fileID: 1534866975}
   _audio: {fileID: 1900884953}
   _controls: {fileID: 1529278596}
-  _monitorShader: {fileID: 4800000, guid: 3b6a98722440a4f3aa04a7124dd596a8, type: 3}
   _heartModel: {fileID: -8150428798448403706, guid: 6290fde3e86a741c5aa0870dec611df1, type: 3}
   _heartShader: {fileID: 4800000, guid: 9e80e1fd84f234691b211b950b2ac43e, type: 3}
 --- !u!114 &1529278596

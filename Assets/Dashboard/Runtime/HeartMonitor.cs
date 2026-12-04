@@ -48,9 +48,8 @@ sealed class HeartMonitor
         _satellite = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
         _satelliteSurface.SetTexture("_MainTex", Texture2D.grayTexture);
 
-        // Keep the dither grid fixed as the UI crops and scales the image.
         Image = new RenderTexture(192, 160, 16, RenderTextureFormat.ARGB32)
-          { name = "Dashboard Heart", filterMode = FilterMode.Point };
+          { name = "Dashboard Heart", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
         const float halfHeight = 0.58f;
         var halfWidth = halfHeight * Image.width / Image.height;
         var projection = Matrix4x4.Ortho(-halfWidth, halfWidth, -halfHeight, halfHeight, -1, 1);

@@ -22,8 +22,8 @@ sealed class MonitorPlot : VisualElement
         if (kind == Instrument.Heart || kind == Instrument.Camera || kind == Instrument.Mask)
         {
             _image = new Image { scaleMode = ScaleMode.ScaleAndCrop, pickingMode = PickingMode.Ignore };
-            if (kind == Instrument.Heart || kind == Instrument.Camera)
-                _image.AddToClassList("dithered-image");
+            _image.AddToClassList("dithered-image");
+            if (kind == Instrument.Mask) _image.AddToClassList("person-matte");
             _image.StretchToParentSize();
             Add(_image);
         }
