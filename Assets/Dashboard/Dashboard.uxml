@@ -2,13 +2,6 @@
     <ui:Template name="Controls" src="../Common/UI/Main.uxml" />
     <ui:Style src="Dashboard.uss" />
     <ui:VisualElement name="stage" picking-mode="Ignore">
-        <ui:VisualElement class="masthead" picking-mode="Ignore">
-            <ui:Label text="STURM" class="wordmark" />
-            <ui:Label text="Audio / Visual Monitor" class="subtitle" />
-            <ui:VisualElement class="spacer" />
-            <ui:Label name="date" />
-            <ui:Label name="clock" />
-        </ui:VisualElement>
         <ui:VisualElement name="instruments" picking-mode="Ignore" />
     </ui:VisualElement>
     <ui:Instance template="Controls" class="operator-layer" picking-mode="Ignore" />

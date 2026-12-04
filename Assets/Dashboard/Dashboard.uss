@@ -1,3 +1,6 @@
+:root {
+    -unity-font-definition: url("Fonts/TurretRoad-Regular.ttf");
+}
 #stage {
     position: absolute;
     left: 0; right: 0; top: 0; bottom: 0;
@@ -13,38 +16,40 @@
     --ink: #171818;
     --rule: #81817b;
 }
-.masthead {
-    flex-direction: row;
-    align-items: center;
-    border-bottom-width: 2px;
-    border-bottom-color: var(--ink);
-    margin: 0 3px 6px 3px;
-    padding-bottom: 5px;
-}
-.wordmark { font-size: 29px; -unity-font-style: bold; letter-spacing: 2px; }
-.subtitle { font-size: 15px; margin-left: 12px; }
-.spacer { flex-grow: 1; }
-#date { font-size: 13px; }
-#clock { font-size: 25px; margin-left: 12px; }
 #instruments { flex-grow: 1; }
 .instrument {
     position: absolute;
-    padding: 5px 8px 6px 8px;
-    border-width: 1px;
+    padding: 6px 9px 7px 9px;
     border-color: var(--rule);
     overflow: hidden;
 }
 .legend {
     flex-direction: row;
     align-items: center;
+    font-size: 12px;
     border-bottom-width: 1px;
     border-bottom-color: var(--rule);
     padding-bottom: 3px;
     margin-bottom: 4px;
 }
-.caption { flex-grow: 1; -unity-font-style: bold; font-size: 13px; letter-spacing: 1px; }
-.unit { font-size: 10px; }
+.caption {
+    flex-grow: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    -unity-font-definition: url("Fonts/TurretRoad-Bold.ttf");
+    letter-spacing: 1px;
+}
+.unit { font-size: 9px; }
+.slashes {
+    color: var(--rule);
+    flex-shrink: 0;
+    width: 28px;
+    height: 12px;
+    margin: 0 4px;
+}
 .plot { flex-grow: 1; overflow: hidden; }
 .operator-layer { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
 .compact .unit { display: none; }
-.compact .caption { font-size: 11px; }
+.compact .legend { font-size: 10px; }
+.compact .slashes { width: 24px; height: 10px; }

@@ -21,11 +21,12 @@ sealed class MonitorPlot : VisualElement
         AddToClassList("plot");
         if (kind == Instrument.Camera || kind == Instrument.Mask)
         {
-            _image = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            _image = new Image { scaleMode = ScaleMode.ScaleAndCrop, pickingMode = PickingMode.Ignore };
             _image.StretchToParentSize();
             Add(_image);
         }
-        generateVisualContent += Draw;
+        else
+            generateVisualContent += Draw;
     }
 
     public void Refresh()
@@ -53,7 +54,6 @@ sealed class MonitorPlot : VisualElement
             case Instrument.Bands: DrawMeters(true); break;
             case Instrument.Vu: DrawVu(); break;
             case Instrument.Pose: DrawPose(); break;
-            default: Grid(8, 4); break;
         }
         _pen = null;
         _context = null;

@@ -1,5 +1,3 @@
-using System;
-using System.Globalization;
 using MoveNet.CoreML;
 using Rvm.CoreML;
 using Sturm.Common;
@@ -36,7 +34,6 @@ public sealed class DashboardController : MonoBehaviour
     bool _pendingMatte, _pendingPose, _paper;
     ulong _poseFloor;
     int _layout;
-    long _lastSecond = -1;
 
     void OnEnable()
     {
@@ -62,7 +59,6 @@ public sealed class DashboardController : MonoBehaviour
         _view?.Release();
         _view = new DashboardView(stage, this);
         _view.SetLook(_layout, _paper);
-        _lastSecond = -1;
     }
 
     void SelectLayout(int index)
@@ -126,16 +122,7 @@ public sealed class DashboardController : MonoBehaviour
         }
         _controls.SetStatus(_source.StatusMessage, _matting.LastError ?? _pose.LastError ?? _audio.Error,
                             _matting.InferenceTime);
-        if (_view == null) return;
-        var now = DateTime.Now;
-        var second = now.Ticks / TimeSpan.TicksPerSecond;
-        if (second != _lastSecond)
-        {
-            _view.SetClock(now.ToString("yyyy.MM.dd", CultureInfo.InvariantCulture),
-                           now.ToString("HH:mm:ss", CultureInfo.InvariantCulture));
-            _lastSecond = second;
-        }
-        _view.Refresh();
+        _view?.Refresh();
     }
 
     void BlitMonitor(Texture source, ref RenderTexture target, bool mask)
