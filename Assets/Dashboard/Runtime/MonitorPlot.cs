@@ -72,22 +72,11 @@ sealed class MonitorPlot : VisualElement
         _pen.LineTo(b);
     }
 
-    void Grid(int columns, int rows)
-    {
-        Begin(_grid, 0.65f);
-        for (var i = 0; i <= columns; i++)
-            Segment(new(_w * i / columns, 0), new(_w * i / columns, _h));
-        for (var i = 0; i <= rows; i++)
-            Segment(new(0, _h * i / rows), new(_w, _h * i / rows));
-        _pen.Stroke();
-    }
-
     void Text(string value, float x, float y, float size = 15)
         => _context.DrawText(value, new Vector2(x, y), size, _ink, null);
 
     void DrawSpectrum()
     {
-        Grid(8, 4);
         var bins = _input.Audio.Spectrum;
         var step = _w / bins.Length;
         var bottom = _h - 15;
@@ -104,7 +93,6 @@ sealed class MonitorPlot : VisualElement
 
     void DrawWave()
     {
-        Grid(12, 4);
         var wave = _input.Audio.Wave;
         Begin(_ink, 1.4f);
         for (var i = 0; i < wave.Length; i++)
@@ -196,7 +184,6 @@ sealed class MonitorPlot : VisualElement
 
     void DrawPose()
     {
-        Grid(8, 4);
         if (!_input.HasPose) return;
         var points = _input.Pose.Keypoints;
         var h = Mathf.Min(_h, _w / _input.FrameAspect);
