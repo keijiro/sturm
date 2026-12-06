@@ -1,5 +1,4 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-    <ui:Template name="Controls" src="../Common/UI/Main.uxml" />
     <ui:Style src="Retro.uss" />
     <ui:VisualElement name="stage" picking-mode="Ignore">
         <ui:VisualElement class="menu">
@@ -23,5 +22,4 @@
             <ui:VisualElement name="zoom" picking-mode="Ignore" />
         </ui:VisualElement>
     </ui:VisualElement>
-    <ui:Instance template="Controls" class="operator-layer" picking-mode="Ignore" />
 </ui:UXML>

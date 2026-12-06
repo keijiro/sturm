@@ -1,6 +1,8 @@
 #stage {
     position: absolute;
     left: 0; right: 0; top: 0; bottom: 0;
+    overflow: hidden;
+    border-radius: 6px;
     color: #171717;
     -unity-font-definition: url("Art/ChicagoFLF.ttf");
     font-size: 16px;
@@ -9,16 +11,17 @@
 .menu {
     flex-direction: row;
     align-items: center;
-    height: 32px;
+    height: 20px;
     flex-shrink: 0;
-    padding: 0 14px;
+    padding: 0 8px;
+    font-size: 13px;
     background-color: white;
-    border-bottom-width: 2px;
+    border-bottom-width: 1px;
     border-color: black;
 }
-#stage .menu Label { margin-left: 20px; }
+#stage .menu Label { margin-left: 12px; margin-bottom: 2px; }
 .heart-icon {
-    width: 26px; height: 24px;
+    width: 15px; height: 13px;
     background-image: url("Art/Heart.png");
 }
 #stage #clock { margin-left: auto; }
@@ -57,16 +60,11 @@
     height: 27px; flex-shrink: 0; justify-content: center; align-items: center;
     border-bottom-width: 1px; border-color: #171717;
 }
-.stripes { position: absolute; left: 4px; right: 4px; height: 15px; justify-content: space-between; }
-.stripe { height: 1px; background-color: #b7b7b7; }
+/* Six 1px rules on a 3px pitch keep every edge on a desktop pixel. */
+.stripes { position: absolute; left: 4px; right: 4px; top: 5px; }
+.stripe { height: 1px; margin-bottom: 2px; background-color: #777; }
 .front .stripe { background-color: #171717; }
 #stage .window-title { background-color: white; padding: 0 8px; font-size: 15px; }
-.close-box {
-    position: absolute; left: 9px; width: 13px; height: 13px;
-    border-width: 2px; border-color: #171717; background-color: white;
-    display: none;
-}
-.front .close-box { display: flex; }
 .plot {
     flex-grow: 1; margin: 8px; overflow: hidden;
 }
@@ -86,5 +84,5 @@
     width: 12px; height: 12px; margin-right: 3px;
     background-image: url("Art/Grip.png");
 }
-.operator-layer { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.display, .operator-layer { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
 .operator-layer .effect-control { display: none; }

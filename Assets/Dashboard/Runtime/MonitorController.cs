@@ -26,6 +26,7 @@ public abstract class MonitorController : MonoBehaviour
     public Texture CameraImage => _frame;
     public RenderTexture MaskImage => _frame != null ? _matting.Output : null;
 
+    protected virtual PanelRenderer StageRenderer => _controls.GetComponent<PanelRenderer>();
     protected AppView Controls => _controls;
 
     protected abstract void BindView(VisualElement stage);
@@ -41,7 +42,7 @@ public abstract class MonitorController : MonoBehaviour
     protected virtual void OnEnable()
     {
         _heart = new HeartMonitor(_heartModel, _heartShader);
-        _renderer = _controls.GetComponent<PanelRenderer>();
+        _renderer = StageRenderer;
         _renderer.RegisterUIReloadCallback(OnUIReload);
         _source.Initialize();
         _source.ResetRequested += ResetInput;
