@@ -20,6 +20,7 @@
                 <ui:Label text="Trash" />
             </ui:VisualElement>
             <ui:VisualElement name="windows" picking-mode="Ignore" />
+            <ui:VisualElement name="zoom" picking-mode="Ignore" />
         </ui:VisualElement>
     </ui:VisualElement>
     <ui:Instance template="Controls" class="operator-layer" picking-mode="Ignore" />
