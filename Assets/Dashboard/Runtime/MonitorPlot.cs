@@ -10,14 +10,14 @@ public sealed class MonitorPlot : VisualElement
     readonly Instrument _kind;
     readonly MonitorController _input;
     readonly Image _image;
-    readonly AudioHistoryPlots _audioPlots;
+    readonly AudioHistoryPlots.PageTargets _history;
     Painter2D _pen;
     MeshGenerationContext _context;
     Color _ink, _grid;
     float _w, _h;
 
-    internal MonitorPlot(Instrument kind, DashboardController input)
-        : this(kind, input, ScaleMode.ScaleAndCrop) => _audioPlots = input.AudioPlots;
+    internal MonitorPlot(Instrument kind, DashboardController input, AudioHistoryPlots.PageTargets history)
+        : this(kind, input, ScaleMode.ScaleAndCrop) => _history = history;
 
     public MonitorPlot(Instrument kind, MonitorController input, ScaleMode scaleMode = ScaleMode.ScaleAndCrop)
     {
@@ -45,7 +45,7 @@ public sealed class MonitorPlot : VisualElement
         {
             if (panel == null) return;
             var size = Vector2Int.RoundToInt(contentRect.size * scaledPixelsPerPoint);
-            _image.image = _audioPlots.GetImage(_kind, size);
+            _image.image = _history.GetImage(_kind, size);
             return;
         }
         if (_image != null)

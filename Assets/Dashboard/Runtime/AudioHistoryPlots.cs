@@ -18,11 +18,6 @@ sealed class AudioHistoryPlots
     NativeArray<Vector2> _waveUpload;
     readonly Material _material;
     readonly CommandBuffer _commands = new() { name = "Dashboard Audio History" };
-    // View the FFT history from the side so its depth can use
-    // the width of a landscape card. Frame both ends at full signal level.
-    readonly PlotTarget _spectrogram = new("Dashboard Spectrogram", new(2.70f, 1.17f), Quaternion.Euler(12, -39, 0));
-    // Frame the spiral halfway between silence and a full-scale peak.
-    readonly PlotTarget _spiral = new("Dashboard Spiral Scope", new(2.44f, 1.34f), Quaternion.Euler(20, -14, 0), 0.5f);
     int _waveHead, _waveLength, _nextSample;
     long _lastTick = -1;
 
@@ -41,9 +36,6 @@ sealed class AudioHistoryPlots
         _material.SetInteger("_WaveCount", WaveCount);
         _material.SetFloat("_NominalTurnsPerSample", NominalTurnsPerSample);
     }
-
-    public RenderTexture GetImage(Instrument kind, Vector2Int pixels)
-      => (kind == Instrument.Spectrogram ? _spectrogram : _spiral).Resize(pixels);
 
     public void SetPaper(bool paper) => _material.SetFloat("_Paper", paper ? 1 : 0);
 
@@ -74,7 +66,7 @@ sealed class AudioHistoryPlots
         _waveLength = Mathf.Min(_waveLength + count, WaveCount);
     }
 
-    public void Render(DashboardAudio audio, double time)
+    public void Render(DashboardAudio audio, double time, PageTargets current, PageTargets incoming)
     {
         var bins = audio.Spectrum.Length;
         var tick = (long)(time * RowsPerSecond);
@@ -101,8 +93,8 @@ sealed class AudioHistoryPlots
         _material.SetInteger("_WaveLength", _waveLength);
 
         _commands.Clear();
-        _spectrogram.Draw(_commands, _material, 0, (bins - 1) * RowCount);
-        _spiral.Draw(_commands, _material, 1, WaveCount - 1);
+        current?.Draw(_commands, _material, bins);
+        incoming?.Draw(_commands, _material, bins);
         Graphics.ExecuteCommandBuffer(_commands);
     }
 
@@ -114,8 +106,32 @@ sealed class AudioHistoryPlots
         _wave.Dispose();
         _waveUpload.Dispose();
         Object.Destroy(_material);
-        _spectrogram.Release();
-        _spiral.Release();
+    }
+
+    // Both pages read the same live history during a scroll, but each card
+    // needs a projection and pixel size fitted to its own rectangle.
+    public sealed class PageTargets
+    {
+        // View the FFT history from the side so its depth can use
+        // the width of a landscape card. Frame both ends at full signal level.
+        readonly PlotTarget _spectrogram = new("Dashboard Spectrogram", new(2.70f, 1.17f), Quaternion.Euler(12, -39, 0));
+        // Frame the spiral halfway between silence and a full-scale peak.
+        readonly PlotTarget _spiral = new("Dashboard Spiral Scope", new(2.44f, 1.34f), Quaternion.Euler(20, -14, 0), 0.5f);
+
+        public RenderTexture GetImage(Instrument kind, Vector2Int pixels)
+          => (kind == Instrument.Spectrogram ? _spectrogram : _spiral).Resize(pixels);
+
+        public void Draw(CommandBuffer commands, Material material, int bins)
+        {
+            _spectrogram.Draw(commands, material, 0, (bins - 1) * RowCount);
+            _spiral.Draw(commands, material, 1, WaveCount - 1);
+        }
+
+        public void Release()
+        {
+            _spectrogram.Release();
+            _spiral.Release();
+        }
     }
 
     sealed class PlotTarget

@@ -17,19 +17,18 @@ as test sources.
 | :-- | :-- |
 | `F1` / `F2` / `F3` | Switch to VFX / Dashboard / Retro |
 | `1`–`9` | Select a VFX preset |
-| `1` / `2` | Select the Signal / Performer dashboard layout |
-| `R` | Generate a new dashboard layout with a random selection of instruments |
+| Arrow keys | Slide a new random dashboard layout in from the indicated edge |
 | `P` | Invert the dashboard palette |
-| `←` / `→` | Previous / next preset or layout |
+| `←` / `→` | Previous / next VFX preset |
 | `Tab` | Toggle the overlay UI |
 
 In VFX, particles from the previous preset live out their lifetimes during a switch.
 
-Dashboard starts with the overlay hidden. Press `Tab` to change the video source
-or layout. The audio panels use the LASP default input, including when an MP4
+Dashboard starts with the overlay hidden. Press `Tab` to change the video source.
+The audio panels use the LASP default input, including when an MP4
 is selected for video. The mask uses RVM and the skeleton uses MoveNet Lightning.
 
-![Dashboard in Signal layout](Docs/Dashboard.png)
+![Dashboard instruments](Docs/Dashboard.png)
 
 Retro opens and closes instrument windows automatically. It uses the same audio
 and video inputs as Dashboard. Press `Tab` to show the source selector.
