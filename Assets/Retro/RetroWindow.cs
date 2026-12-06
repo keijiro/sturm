@@ -27,7 +27,6 @@ sealed class RetroWindow : VisualElement
         var caption = new Label(title);
         caption.AddToClassList("window-title");
         bar.Add(caption);
-        AddPart(bar, "close-box");
 
         var fit = kind == Instrument.Heart ? ScaleMode.ScaleToFit : ScaleMode.ScaleAndCrop;
         _plot = new MonitorPlot(kind, input, fit);

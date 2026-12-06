@@ -40,6 +40,58 @@ public sealed class RetroController : MonitorController
     int _minute;
     float _nextChange;
 
+    // One layout point is one desktop pixel, including Painter2D strokes.
+    [SerializeField] Vector2Int _resolution = new(640, 360);
+
+    [SerializeField] PanelRenderer _desktopRenderer = null;
+    protected override PanelRenderer StageRenderer => _desktopRenderer;
+
+    Image _display;
+    RenderTexture _screen;
+
+    protected override void OnEnable()
+    {
+        ResizeScreen();
+        GetComponent<PanelRenderer>().RegisterUIReloadCallback(BindDisplay);
+        base.OnEnable();
+    }
+
+    void ResizeScreen()
+    {
+        var width = Mathf.Max(1, _resolution.x);
+        var height = Mathf.Max(1, _resolution.y);
+        if (_screen != null && _screen.width == width && _screen.height == height) return;
+
+        var previous = _screen;
+        _screen = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32)
+        {
+            name = "Retro Desktop",
+            filterMode = FilterMode.Point,
+            wrapMode = TextureWrapMode.Clamp
+        };
+        _screen.Create();
+        _desktopRenderer.panelSettings.targetTexture = _screen;
+        if (_display != null) _display.image = _screen;
+        if (previous != null) Destroy(previous);
+    }
+
+    void BindDisplay(PanelRenderer renderer, VisualElement root, int version)
+    {
+        _display = root?.Q<Image>("display");
+        if (_display != null) _display.image = _screen;
+    }
+
+    protected override void OnDisable()
+    {
+        base.OnDisable();
+        GetComponent<PanelRenderer>().UnregisterUIReloadCallback(BindDisplay);
+        if (_display != null) _display.image = null;
+        _display = null;
+        _desktopRenderer.panelSettings.targetTexture = null;
+        Destroy(_screen);
+        _screen = null;
+    }
+
     protected override void BindView(VisualElement stage)
     {
         _desktop = stage.Q("windows");
@@ -136,6 +188,7 @@ public sealed class RetroController : MonitorController
 
     protected override void RefreshView(Keyboard keyboard)
     {
+        ResizeScreen();
         if (_desktop == null) return;
         var now = DateTime.Now;
         if (now.Minute != _minute)
