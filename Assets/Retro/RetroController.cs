@@ -29,6 +29,13 @@ public sealed class RetroController : MonitorController
     readonly List<RetroWindow> _open = new();
     readonly List<RetroWindow> _closed = new();
     VisualElement _desktop;
+    VisualElement _driveIcon, _zoom;
+    RetroWindow _zoomWindow;
+    bool _opening;
+    float _zoomStart;
+    int _zoomStep;
+    const int ZoomSteps = 8, ZoomOutlines = 3;
+    const float ZoomStepTime = 0.04f;
     Label _clock;
     int _minute;
     float _nextChange;
@@ -36,6 +43,9 @@ public sealed class RetroController : MonitorController
     protected override void BindView(VisualElement stage)
     {
         _desktop = stage.Q("windows");
+        _driveIcon = stage.Q(className: "disk-icon");
+        _zoom = stage.Q("zoom");
+        _zoom.generateVisualContent += DrawZoom;
         _clock = stage.Q<Label>("clock");
         _minute = -1;
         foreach (var (kind, title, legend, placement) in Catalog)
@@ -64,6 +74,66 @@ public sealed class RetroController : MonitorController
         foreach (var window in _open) window.Place(evt.newRect.size);
     }
 
+    void BeginZoom(RetroWindow window, bool opening)
+    {
+        _zoomWindow = window;
+        _opening = opening;
+        _zoomStart = Time.unscaledTime;
+        _zoomStep = -1;
+        // A hidden window still participates in layout, so its outline lands
+        // on the actual frame even if the desktop resizes during the zoom.
+        window.visible = false;
+    }
+
+    void UpdateZoom()
+    {
+        var step = Mathf.FloorToInt((Time.unscaledTime - _zoomStart) / ZoomStepTime);
+        if (step == _zoomStep) return;
+        _zoomStep = step;
+        if (step >= ZoomSteps + ZoomOutlines)
+        {
+            if (!_opening)
+            {
+                _zoomWindow.RemoveFromHierarchy();
+                _open.Remove(_zoomWindow);
+                _closed.Add(_zoomWindow);
+                _open[^1].AddToClassList("front");
+            }
+            _zoomWindow.visible = true;
+            _zoomWindow = null;
+        }
+        _zoom.MarkDirtyRepaint();
+    }
+
+    void DrawZoom(MeshGenerationContext context)
+    {
+        if (_zoomWindow == null) return;
+        var icon = _zoom.WorldToLocal(_driveIcon.worldBound);
+        var window = _zoom.WorldToLocal(_zoomWindow.worldBound);
+        var pen = context.painter2D;
+        for (var i = 0; i < ZoomOutlines; i++)
+        {
+            var step = _zoomStep - i;
+            if (step < 0 || step > ZoomSteps) continue;
+            var t = (float)(_opening ? step : ZoomSteps - step) / ZoomSteps;
+            var min = Vector2Int.RoundToInt(Vector2.Lerp(icon.min, window.min, t));
+            var max = Vector2Int.RoundToInt(Vector2.Lerp(icon.max, window.max, t));
+            pen.BeginPath();
+            pen.MoveTo(new(min.x, min.y));
+            pen.LineTo(new(max.x, min.y));
+            pen.LineTo(new(max.x, max.y));
+            pen.LineTo(new(min.x, max.y));
+            pen.ClosePath();
+            // The light edge keeps the hairline legible over dark instruments.
+            pen.strokeColor = Color.white;
+            pen.lineWidth = 3;
+            pen.Stroke();
+            pen.strokeColor = Color.black;
+            pen.lineWidth = 1;
+            pen.Stroke();
+        }
+    }
+
     protected override void RefreshView(Keyboard keyboard)
     {
         if (_desktop == null) return;
@@ -74,22 +144,21 @@ public sealed class RetroController : MonitorController
             _minute = now.Minute;
         }
 
-        if (Time.unscaledTime >= _nextChange)
+        if (_zoomWindow == null && Time.unscaledTime >= _nextChange)
         {
             // Keep enough instruments visible for the stage picture to read,
             // and leave enough exposed desktop for each new arrival to register.
             if (_open.Count <= 3 || (_open.Count < 6 && Random.value < 0.5f))
-                Open(_closed[Random.Range(0, _closed.Count)], Random.insideUnitCircle * 0.28f);
-            else
             {
-                var window = _open[Random.Range(0, _open.Count)];
-                window.RemoveFromHierarchy();
-                _open.Remove(window);
-                _closed.Add(window);
-                _open[^1].AddToClassList("front");
+                var window = _closed[Random.Range(0, _closed.Count)];
+                Open(window, Random.insideUnitCircle * 0.28f);
+                BeginZoom(window, true);
             }
+            else
+                BeginZoom(_open[Random.Range(0, _open.Count)], false);
             _nextChange = Time.unscaledTime + Random.Range(1.8f, 4.4f);
         }
+        if (_zoomWindow != null) UpdateZoom();
         foreach (var window in _open) window.Refresh();
     }
 
@@ -97,12 +166,15 @@ public sealed class RetroController : MonitorController
     {
         if (_desktop != null)
         {
+            _zoom.generateVisualContent -= DrawZoom;
             _desktop.UnregisterCallback<GeometryChangedEvent>(OnResize);
             _desktop.Clear();
         }
         _open.Clear();
         _closed.Clear();
         _desktop = null;
+        _zoom = _driveIcon = null;
+        _zoomWindow = null;
         _clock = null;
     }
 }
