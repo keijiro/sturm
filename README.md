@@ -18,6 +18,7 @@ as test sources.
 | `F1` / `F2` / `F3` | Switch to VFX / Dashboard / Retro |
 | `1`–`9` | Select a VFX preset |
 | `1` / `2` | Select the Signal / Performer dashboard layout |
+| `R` | Generate a new dashboard layout with a random selection of instruments |
 | `P` | Invert the dashboard palette |
 | `←` / `→` | Previous / next preset or layout |
 | `Tab` | Toggle the overlay UI |

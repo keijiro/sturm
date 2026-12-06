@@ -28,7 +28,53 @@ sealed class DashboardView
 
     readonly VisualElement _stage, _grid;
     readonly MonitorPlot[] _plots = new MonitorPlot[Legends.Length];
-    int _layout;
+    RectInt[] _cells = Layouts[0];
+    Vector2Int _gridSize = new(12, 10);
+    static readonly Vector2Int RandomGridSize = new(4, 3);
+
+    public static RectInt[] GenerateLayout(System.Random random)
+    {
+        // Splitting occupied rectangles keeps every tile covered, even when
+        // a single instrument spans several rows or columns.
+        var cells = new RectInt[Legends.Length];
+        cells[0] = new RectInt(Vector2Int.zero, RandomGridSize);
+        var count = random.Next(3, cells.Length + 1);
+        for (var i = 1; i < count; i++)
+        {
+            var largest = 0;
+            for (var j = 1; j < i; j++)
+                if (cells[j].width * cells[j].height > cells[largest].width * cells[largest].height)
+                    largest = j;
+
+            var cell = cells[largest];
+            var rest = cell;
+            if (cell.height == 1 || (cell.width > 1 && random.Next(2) == 0))
+            {
+                cell.width = random.Next(1, cell.width);
+                rest.xMin = cell.xMax;
+            }
+            else
+            {
+                cell.height = random.Next(1, cell.height);
+                rest.yMin = cell.yMax;
+            }
+            cells[largest] = cell;
+            cells[i] = rest;
+        }
+
+        // Reshuffle only the instrument assignments so requiring a video
+        // panel doesn't bias the panel count or the shape of the layout.
+        do
+        {
+            for (var i = cells.Length - 1; i > 0; i--)
+            {
+                var j = random.Next(i + 1);
+                (cells[i], cells[j]) = (cells[j], cells[i]);
+            }
+        }
+        while (cells[(int)Instrument.Camera].width == 0 && cells[(int)Instrument.Mask].width == 0);
+        return cells;
+    }
 
     public DashboardView(VisualElement stage, DashboardController controller)
     {
@@ -114,11 +160,12 @@ sealed class DashboardView
         var portrait = size.y > size.x;
         for (var i = 0; i < _plots.Length; i++)
         {
-            var cell = Layouts[_layout][i];
-            var x = portrait ? cell.y / 10f : cell.x / 12f;
-            var y = portrait ? cell.x / 12f : cell.y / 10f;
-            var w = portrait ? cell.height / 10f : cell.width / 12f;
-            var h = portrait ? cell.width / 12f : cell.height / 10f;
+            var cell = _cells[i];
+            if (cell.width == 0) continue;
+            var x = portrait ? cell.y / (float)_gridSize.y : cell.x / (float)_gridSize.x;
+            var y = portrait ? cell.x / (float)_gridSize.x : cell.y / (float)_gridSize.y;
+            var w = portrait ? cell.height / (float)_gridSize.y : cell.width / (float)_gridSize.x;
+            var h = portrait ? cell.width / (float)_gridSize.x : cell.height / (float)_gridSize.y;
             var card = _plots[i].parent;
             card.EnableInClassList("compact", w * size.x < 160);
             var style = card.style;
@@ -129,16 +176,20 @@ sealed class DashboardView
         }
     }
 
-    public void SetLook(int layout, bool paper)
+    public void SetLook(int layout, RectInt[] randomCells, bool paper)
     {
-        _layout = layout;
+        _cells = randomCells ?? Layouts[layout];
+        _gridSize = randomCells != null ? RandomGridSize : new Vector2Int(12, 10);
+        for (var i = 0; i < _plots.Length; i++)
+            _plots[i].parent.style.display = _cells[i].width > 0 ? DisplayStyle.Flex : DisplayStyle.None;
         _stage.EnableInClassList("paper", paper);
         Arrange(_grid.contentRect.size);
     }
 
     public void Refresh()
     {
-        foreach (var plot in _plots) plot.Refresh();
+        for (var i = 0; i < _plots.Length; i++)
+            if (_cells[i].width > 0) _plots[i].Refresh();
     }
 }
 
