@@ -45,7 +45,7 @@ public sealed class AppView : MonoBehaviour
     {
         _effectChoices.Clear();
         if (names != null) _effectChoices.AddRange(names);
-        BindDropdown(_effectDropdown, _effectChoices, _effectIndex, OnEffectChanged);
+        BindEffects();
     }
 
     public void SetSelectedSource(int index)
@@ -115,10 +115,17 @@ public sealed class AppView : MonoBehaviour
         _statusLabel = root.Q<Label>("statusLabel");
 
         BindDropdown(_sourceDropdown, _sourceChoices, _sourceIndex, OnSourceChanged);
-        BindDropdown(_effectDropdown, _effectChoices, _effectIndex, OnEffectChanged);
+        BindEffects();
         ApplyVisibility();
         RefreshCameraPreview();
         RefreshStatus();
+    }
+
+    void BindEffects()
+    {
+        if (_effectDropdown == null) return;
+        _effectDropdown.parent.style.display = _effectChoices.Count > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+        BindDropdown(_effectDropdown, _effectChoices, _effectIndex, OnEffectChanged);
     }
 
     void UnbindUI()

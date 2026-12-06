@@ -6,8 +6,8 @@ A prototype of real-time visual effects for live concerts.
 
 Open the project in Unity `6000.7.0b11` on macOS 13 or later with Metal.
 Play `Assets/VFX/VFX.unity` for particles, `Assets/Dashboard/Dashboard.unity`
-for the audio / visual monitor, or `Assets/Retro/Retro.unity` for the Classic
-Macintosh desktop. The player starts in VFX.
+for the audio / visual monitor, `Assets/Retro/Retro.unity` for the Classic
+Macintosh desktop, or `Assets/Aqua/Aqua.unity` for a watercolor portrait. The player starts in VFX.
 
 Choose the input source from the dropdown at the bottom left of the screen. Besides
 the camera (WebCamTexture), any MP4 files under `Assets/StreamingAssets` are listed
@@ -15,7 +15,7 @@ as test sources.
 
 | Key | Action |
 | :-- | :-- |
-| `F1` / `F2` / `F3` | Switch to VFX / Dashboard / Retro |
+| `F1` / `F2` / `F3` / `F4` | Switch to VFX / Dashboard / Retro / Aqua |
 | `1`–`9` | Select a VFX preset |
 | Arrow keys | Slide a new random dashboard layout in from the indicated edge |
 | `P` | Invert the dashboard palette |
@@ -34,6 +34,9 @@ Retro opens and closes instrument windows automatically. It uses the same audio
 and video inputs as Dashboard. Press `Tab` to show the source selector.
 
 ![Retro desktop with live instrument windows](Docs/Retro.png)
+
+Aqua composites the RVM foreground over white paper and applies KinoAqua to the
+result. Press `Tab` to show the source selector.
 
 ## Structure
 

@@ -155,6 +155,15 @@
         "com.unity.modules.jsonserialize": "1.0.0"
       }
     },
+    "jp.keijiro.kino.aqua.universal": {
+      "version": "4.0.0",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {
+        "com.unity.render-pipelines.universal": "17.3.0"
+      },
+      "url": "https://registry.npmjs.com"
+    },
     "jp.keijiro.klutter-tools": {
       "version": "2.6.0",
       "depth": 0,

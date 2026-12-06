@@ -1,0 +1,9 @@
+{
+  "name": "Sturm.Aqua",
+  "rootNamespace": "Sturm.Aqua",
+  "references": [
+    "Sturm.Common",
+    "Rvm.CoreML.Runtime",
+    "Unity.InputSystem"
+  ]
+}
