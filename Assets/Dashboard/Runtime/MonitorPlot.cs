@@ -164,7 +164,7 @@ public sealed class MonitorPlot : VisualElement
 
     void DrawVu()
     {
-        var count = _input.Audio.Channels == 2 ? 2 : 1;
+        var count = _input.Audio.Channels > 0 ? ChannelLabels.Length : 1;
         var width = _w / count;
         var r = Mathf.Min(width * 0.46f, (_h - 20) * 0.79f);
         if (r < 2) return;

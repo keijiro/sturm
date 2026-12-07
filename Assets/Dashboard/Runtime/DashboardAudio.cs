@@ -51,9 +51,15 @@ public sealed class DashboardAudio : MonoBehaviour
             Error = null;
             _analyzer.enabled = stride > 0;
             var frames = stride > 0 ? samples.Length / stride : 0;
-            for (var ch = 0; ch < 2; ch++)
+            for (var ch = 0; ch < Levels.Length; ch++)
             {
-                var db = ch < Channels && frames > 0 ? _stream.GetChannelLevel(ch) : -80;
+                if (ch == 1 && Channels == 1)
+                {
+                    Levels[1] = Levels[0];
+                    Needles[1] = Needles[0];
+                    continue;
+                }
+                var db = frames > 0 ? _stream.GetChannelLevel(ch) : -80;
                 Levels[ch] = Mathf.InverseLerp(-60, 0, db);
                 // The needle integrates more slowly than the segment meter.
                 var target = Mathf.Clamp01(Mathf.Pow(10, (db + 15) / 20));
