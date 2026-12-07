@@ -1,8 +1,7 @@
 # VFX scene specification
 
 The VFX scene turns a performer on stage into a particle-lit silhouette in real time.
-The current prototype places its controls in a hideable overlay. The intended
-concert setup is described in the [live concert design](live-show.md).
+The display and control layout follows the [live concert design](live-show.md).
 
 Target: macOS (Metal) on Unity 6000.7. Matting runs RVM through Core ML
 (`jp.keijiro.rvm-coreml`), which ties the project to Apple platforms.
@@ -42,15 +41,12 @@ Target: macOS (Metal) on Unity 6000.7. Matting runs RVM through Core ML
 
 | Input | Action |
 | :-- | :-- |
-| `1`–`9` | Select preset |
-| `←` / `→` | Previous / next preset |
-| `Tab` | Show or hide the overlay |
+| Scene button | Switch scene |
 | Source dropdown | Switch input |
-| Effect dropdown | Select preset |
+| Effect button | Select preset |
 
-The controls sit at the bottom left, and the overlay passes clicks through
-everywhere else. When a camera is active, its input appears at the bottom right
-at its original aspect ratio.
+The operator sees the final picture alongside the controls and a preview of
+the active camera input.
 The status line shows RVM inference time. An error replaces the inference time
 with a dash and moves the message to the tooltip.
 

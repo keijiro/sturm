@@ -1,6 +1,4 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-    <ui:Template name="Controls" src="../Common/UI/Main.uxml" />
     <ui:Style src="Retro.uss" />
     <ui:Image name="display" class="display" scale-mode="StretchToFill" picking-mode="Ignore" />
-    <ui:Instance template="Controls" class="operator-layer" picking-mode="Ignore" />
 </ui:UXML>

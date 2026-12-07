@@ -1,7 +1,6 @@
 using Rvm.CoreML;
 using Sturm.Common;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace Sturm.Aqua {
 
@@ -24,7 +23,6 @@ public sealed class AquaController : MonoBehaviour
         _controls.SourceSelected += _source.Select;
         _controls.SetSources(_source.SourceNames, _source.SelectedIndex);
         _controls.Initialize();
-        _controls.SetVisible(false);
         _source.Select(_source.SelectedIndex);
     }
 
@@ -56,12 +54,6 @@ public sealed class AquaController : MonoBehaviour
             }
         }
 
-        var kb = Keyboard.current;
-        if (kb != null)
-        {
-            StageScenes.HandleKeyboard(kb);
-            if (kb.tabKey.wasPressedThisFrame) _controls.ToggleVisible();
-        }
         _controls.SetStatus(_source.StatusMessage, _matting.LastError, _matting.InferenceTime);
     }
 

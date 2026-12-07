@@ -3,16 +3,12 @@ using Rvm.CoreML;
 using Sturm.Common;
 using UnityEngine;
 using UnityEngine.Experimental.Rendering;
-using UnityEngine.InputSystem;
 
 namespace Sturm.Vfx
 {
 
 // Wires the input, matting, silhouette and particle effects together and
 // handles the operator's controls.
-//
-// Keys: 1-9 select a preset, Left/Right step through them, Tab toggles the
-// overlay UI.
 public sealed class AppController : MonoBehaviour
 {
     [SerializeField] InputSource _source = null;
@@ -91,7 +87,6 @@ public sealed class AppController : MonoBehaviour
         if (_pendingFrame != null && _generator.Process(_pendingFrame))
             _pendingFrame = null;
 
-        HandleKeyboard();
         UpdateRimLight();
 
         _view.SetStatus(_source.StatusMessage, _generator.LastError,
@@ -111,20 +106,6 @@ public sealed class AppController : MonoBehaviour
     // Rim light changes glide over about a second, in step with the particle
     // cross-fade.
     const float RimTransitionRate = 3;
-
-    void HandleKeyboard()
-    {
-        var kb = Keyboard.current;
-        if (kb == null) return;
-        StageScenes.HandleKeyboard(kb);
-
-        if (kb.tabKey.wasPressedThisFrame) _view.ToggleVisible();
-        if (kb.rightArrowKey.wasPressedThisFrame) SelectEffect(_effectIndex + 1);
-        if (kb.leftArrowKey.wasPressedThisFrame) SelectEffect(_effectIndex - 1);
-
-        for (var i = 0; i < 9; i++)
-            if (kb[Key.Digit1 + i].wasPressedThisFrame) SelectEffect(i);
-    }
 
     // Only the selected preset emits; the others fade out on their own (see
     // ParticleEffect.Emitting).

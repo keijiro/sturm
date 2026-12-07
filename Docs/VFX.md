@@ -1,12 +1,11 @@
 # VFX
 
-The player starts in [VFX](../Assets/VFX/VFX.unity). Press `F1` to return
+The player starts in [VFX](../Assets/VFX/VFX.unity). Use the VFX button to return
 to it from another scene. The scene uses RVM to isolate the performer and
 emits GPU particles along the silhouette.
 
-Use the overlay to select a webcam or an MP4 from `Assets/StreamingAssets`.
-Press `Tab` to toggle the overlay. Use `1`–`9` to select a preset or the left
-and right arrow keys to step through presets. When the preset changes, its
+Use the input selector to choose a webcam or an MP4 from `Assets/StreamingAssets`.
+Select an effect with its preset button. When the preset changes, its
 existing particles live out their lifetimes.
 
 ## Structure

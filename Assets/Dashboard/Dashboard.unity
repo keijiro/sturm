@@ -342,7 +342,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1529278598}
   - component: {fileID: 1529278597}
-  - component: {fileID: 1529278596}
   - component: {fileID: 1529278595}
   m_Layer: 0
   m_Name: Dashboard
@@ -367,22 +366,10 @@ MonoBehaviour:
   _matting: {fileID: 360301258}
   _pose: {fileID: 1534866975}
   _audio: {fileID: 1900884953}
-  _controls: {fileID: 1529278596}
+  _controls: {fileID: 1775276935}
   _heartModel: {fileID: -8150428798448403706, guid: 6290fde3e86a741c5aa0870dec611df1, type: 3}
   _heartShader: {fileID: 4800000, guid: 9e80e1fd84f234691b211b950b2ac43e, type: 3}
   _audioPlotShader: {fileID: 4800000, guid: 5899543074e843278531b70554d15bdc, type: 3}
---- !u!114 &1529278596
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1529278594}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c29d37b6c68234a23aef586f47d3be59, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Sturm.Common::Sturm.Common.AppView
 --- !u!1931382934 &1529278597
 PanelRenderer:
   m_ObjectHideFlags: 0
@@ -432,7 +419,7 @@ PanelRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   serializedVersion: 1
-  m_PanelSettings: {fileID: 11400000, guid: baee66811cd131440a1088b4bf5187ed, type: 2}
+  m_PanelSettings: {fileID: 11400000, guid: 6e844d34715f243769937c347dcbd17f, type: 2}
   sourceAsset: {fileID: 9197481963319205126, guid: 46e33b18b8f3e4b46a5d8a2b1ec0eeca, type: 3}
   m_ParentUI: {fileID: 0}
   m_WorldSpaceSizeMode: 1
@@ -508,6 +495,74 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1775276934
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 99727197229121595, guid: fd05a797f89fc459abc7e0bfc34e264f, type: 3}
+      propertyPath: m_Name
+      value: Show Output
+      objectReference: {fileID: 0}
+    - target: {fileID: 7112715567072519303, guid: fd05a797f89fc459abc7e0bfc34e264f, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7112715567072519303, guid: fd05a797f89fc459abc7e0bfc34e264f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7112715567072519303, guid: fd05a797f89fc459abc7e0bfc34e264f, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7112715567072519303, guid: fd05a797f89fc459abc7e0bfc34e264f, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7112715567072519303, guid: fd05a797f89fc459abc7e0bfc34e264f, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7112715567072519303, guid: fd05a797f89fc459abc7e0bfc34e264f, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7112715567072519303, guid: fd05a797f89fc459abc7e0bfc34e264f, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7112715567072519303, guid: fd05a797f89fc459abc7e0bfc34e264f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7112715567072519303, guid: fd05a797f89fc459abc7e0bfc34e264f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7112715567072519303, guid: fd05a797f89fc459abc7e0bfc34e264f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: fd05a797f89fc459abc7e0bfc34e264f, type: 3}
+--- !u!114 &1775276935 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3138309477491864589, guid: fd05a797f89fc459abc7e0bfc34e264f, type: 3}
+  m_PrefabInstance: {fileID: 1775276934}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c29d37b6c68234a23aef586f47d3be59, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Sturm.Common::Sturm.Common.AppView
 --- !u!1 &1900884952
 GameObject:
   m_ObjectHideFlags: 0
@@ -582,3 +637,4 @@ SceneRoots:
   - {fileID: 360301259}
   - {fileID: 1534866976}
   - {fileID: 1529278598}
+  - {fileID: 1775276934}

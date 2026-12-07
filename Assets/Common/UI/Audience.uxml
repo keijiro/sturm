@@ -1,0 +1,4 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Image name="picture" scale-mode="ScaleToFit" picking-mode="Ignore"
+              style="position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: black;" />
+</ui:UXML>

@@ -13,9 +13,11 @@ components across scenes as each effect requires.
 
 ## Video output
 
-The final picture has a fixed resolution of 1920 × 1080 (Full HD). The
-intended rendering path is to render the scene into a Unity `RenderTexture`
-at that resolution and use the same texture on both displays.
+The final picture has a fixed resolution of 1920 × 1080 (Full HD). Each
+scene renders into the shared `Assets/Common/UI/StagePicture.renderTexture`.
+VFX and Aqua assign it to their stage camera. Dashboard and Retro use
+`StageSettings` to draw the final UI Toolkit panel into it. The
+`Show Output` prefab presents that texture on both displays.
 
 - The primary display shows a preview of the final picture alongside the
   operator controls.
@@ -27,3 +29,7 @@ Use buttons on the primary display for routine operations, including scene
 changes and effect selection. Reserve keyboard bindings for cues that the
 operator needs to trigger at a precise moment in the music. For example,
 Dashboard uses the four arrow keys to cue directional layout transitions.
+
+The scene buttons follow the enabled scenes in Build Settings. Include the
+`Show Output` prefab when adding a scene and connect its `AppView` to the
+scene controller for input and effect selection.

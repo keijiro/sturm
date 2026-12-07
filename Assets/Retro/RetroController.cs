@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using Sturm.Dashboard;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 using Random = UnityEngine.Random;
 
@@ -186,7 +185,7 @@ public sealed class RetroController : MonitorController
         }
     }
 
-    protected override void RefreshView(Keyboard keyboard)
+    protected override void RefreshView()
     {
         ResizeScreen();
         if (_desktop == null) return;

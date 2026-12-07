@@ -1,19 +1,18 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <ui:Style src="Main.uss" />
-    <ui:VisualElement name="root" class="screen" picking-mode="Ignore">
-        <ui:VisualElement name="overlay" class="overlay" picking-mode="Ignore">
-            <ui:VisualElement class="controls" picking-mode="Ignore">
-                <ui:VisualElement class="dropdown-control source-control">
-                    <ui:DropdownField name="sourceDropdown" class="dropdown" />
-                    <ui:Label text="▾" picking-mode="Ignore" class="dropdown-icon" />
-                </ui:VisualElement>
-                <ui:VisualElement class="dropdown-control effect-control">
-                    <ui:DropdownField name="effectDropdown" class="dropdown" />
-                    <ui:Label text="▾" picking-mode="Ignore" class="dropdown-icon" />
-                </ui:VisualElement>
-                <ui:Label name="statusLabel" class="status" />
+    <ui:VisualElement class="console">
+        <ui:Image name="picture" class="preview" scale-mode="ScaleToFit" picking-mode="Ignore" />
+        <ui:ScrollView class="sidebar">
+            <ui:Label text="SCENE" />
+            <ui:VisualElement name="scenes" />
+            <ui:Label text="VIDEO INPUT" />
+            <ui:DropdownField name="sourceDropdown" />
+            <ui:Image name="cameraPreview" scale-mode="ScaleToFit" picking-mode="Ignore" />
+            <ui:Label name="statusLabel" />
+            <ui:VisualElement name="effectSection">
+                <ui:Label name="effectLabel" />
+                <ui:VisualElement name="effects" />
             </ui:VisualElement>
-            <ui:Image name="cameraPreview" class="camera-preview" scale-mode="ScaleToFit" picking-mode="Ignore" />
-        </ui:VisualElement>
+        </ui:ScrollView>
     </ui:VisualElement>
 </ui:UXML>

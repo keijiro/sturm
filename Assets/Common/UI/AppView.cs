@@ -1,17 +1,19 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
 namespace Sturm.Common
 {
 
-// Operator overlay: camera preview, input and effect selectors, and a status
-// line. Kept in a corner and hideable, since the output goes straight to the
-// stage screen.
 [RequireComponent(typeof(PanelRenderer))]
 public sealed class AppView : MonoBehaviour
 {
+    [SerializeField] RenderTexture _picture = null;
+    [SerializeField] PanelRenderer _audience = null;
+
     // Public members
 
     public event Action<int> SourceSelected;
@@ -19,6 +21,9 @@ public sealed class AppView : MonoBehaviour
 
     public void Initialize()
     {
+        if (Display.displays.Length > 1 && !Display.displays[1].active)
+            Display.displays[1].Activate();
+        _audience.RegisterUIReloadCallback(BindAudience);
         _uiVersion = -1;
         _panelRenderer = GetComponent<PanelRenderer>();
         _panelRenderer.RegisterUIReloadCallback(OnUIReload);
@@ -26,6 +31,7 @@ public sealed class AppView : MonoBehaviour
 
     public void Release()
     {
+        if (_audience != null) _audience.UnregisterUIReloadCallback(BindAudience);
         if (_panelRenderer != null)
             _panelRenderer.UnregisterUIReloadCallback(OnUIReload);
         _panelRenderer = null;
@@ -41,8 +47,9 @@ public sealed class AppView : MonoBehaviour
         BindDropdown(_sourceDropdown, _sourceChoices, _sourceIndex, OnSourceChanged);
     }
 
-    public void SetEffects(IReadOnlyList<string> names)
+    public void SetEffects(IReadOnlyList<string> names, string label = "EFFECT")
     {
+        _effectLabel = label;
         _effectChoices.Clear();
         if (names != null) _effectChoices.AddRange(names);
         BindEffects();
@@ -57,7 +64,7 @@ public sealed class AppView : MonoBehaviour
     public void SetSelectedEffect(int index)
     {
         _effectIndex = index;
-        SetDropdownValue(_effectDropdown, _effectChoices, index);
+        RefreshEffectSelection();
     }
 
     public void SetStatus(string status, string error, double inferenceTime)
@@ -75,29 +82,20 @@ public sealed class AppView : MonoBehaviour
         RefreshCameraPreview();
     }
 
-    public void ToggleVisible() => SetVisible(!_visible);
-
-    public void SetVisible(bool visible)
-    {
-        _visible = visible;
-        ApplyVisibility();
-    }
-
     // Private members
 
     readonly List<string> _sourceChoices = new();
     readonly List<string> _effectChoices = new();
     PanelRenderer _panelRenderer;
-    VisualElement _overlay;
+    VisualElement _root;
+    string _effectLabel;
     Image _cameraPreview;
     Texture _cameraFrame;
     DropdownField _sourceDropdown;
-    DropdownField _effectDropdown;
     Label _statusLabel;
     int _uiVersion = -1;
     int _sourceIndex = -1;
     int _effectIndex = -1;
-    bool _visible = true;
     string _status;
     string _error;
     double _inferenceTime;
@@ -108,34 +106,65 @@ public sealed class AppView : MonoBehaviour
         _uiVersion = version;
 
         UnbindUI();
-        _overlay = root.Q<VisualElement>("overlay");
+        _root = root;
+        root.Q<Image>("picture").image = _picture;
+        var scenes = root.Q("scenes");
+        scenes.Clear();
+        for (var i = 0; i < SceneManager.sceneCountInBuildSettings; i++)
+        {
+            var index = i;
+            var path = SceneUtility.GetScenePathByBuildIndex(i);
+            var button = new Button(() => SceneManager.LoadScene(index))
+              { text = Path.GetFileNameWithoutExtension(path) };
+            button.SetEnabled(i != SceneManager.GetActiveScene().buildIndex);
+            scenes.Add(button);
+        }
         _cameraPreview = root.Q<Image>("cameraPreview");
         _sourceDropdown = root.Q<DropdownField>("sourceDropdown");
-        _effectDropdown = root.Q<DropdownField>("effectDropdown");
         _statusLabel = root.Q<Label>("statusLabel");
 
         BindDropdown(_sourceDropdown, _sourceChoices, _sourceIndex, OnSourceChanged);
         BindEffects();
-        ApplyVisibility();
         RefreshCameraPreview();
         RefreshStatus();
     }
 
+    void BindAudience(PanelRenderer renderer, VisualElement root, int version)
+    {
+        if (root?.Q<Image>("picture") is Image image) image.image = _picture;
+    }
+
     void BindEffects()
     {
-        if (_effectDropdown == null) return;
-        _effectDropdown.parent.style.display = _effectChoices.Count > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-        BindDropdown(_effectDropdown, _effectChoices, _effectIndex, OnEffectChanged);
+        if (_root == null) return;
+        _root.Q("effectSection").style.display = _effectChoices.Count > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+        _root.Q<Label>("effectLabel").text = _effectLabel;
+        var effects = _root.Q("effects");
+        effects.Clear();
+        for (var i = 0; i < _effectChoices.Count; i++)
+        {
+            var index = i;
+            effects.Add(new Button(() => EffectSelected?.Invoke(index)) { text = _effectChoices[i] });
+        }
+        RefreshEffectSelection();
+    }
+
+    void RefreshEffectSelection()
+    {
+        var effects = _root?.Q("effects");
+        if (effects == null) return;
+        for (var i = 0; i < effects.childCount; i++)
+            effects[i].SetEnabled(i != _effectIndex);
     }
 
     void UnbindUI()
     {
         _sourceDropdown?.UnregisterValueChangedCallback(OnSourceChanged);
-        _effectDropdown?.UnregisterValueChangedCallback(OnEffectChanged);
-        _overlay = null;
+        _root?.Q("scenes")?.Clear();
+        _root?.Q("effects")?.Clear();
+        _root = null;
         _cameraPreview = null;
         _sourceDropdown = null;
-        _effectDropdown = null;
         _statusLabel = null;
     }
 
@@ -161,18 +190,6 @@ public sealed class AppView : MonoBehaviour
     {
         _sourceIndex = _sourceDropdown.index;
         SourceSelected?.Invoke(_sourceIndex);
-    }
-
-    void OnEffectChanged(ChangeEvent<string> change)
-    {
-        _effectIndex = _effectDropdown.index;
-        EffectSelected?.Invoke(_effectIndex);
-    }
-
-    void ApplyVisibility()
-    {
-        if (_overlay == null) return;
-        _overlay.style.display = _visible ? DisplayStyle.Flex : DisplayStyle.None;
     }
 
     void RefreshCameraPreview()

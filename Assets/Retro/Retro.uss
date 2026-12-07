@@ -84,5 +84,4 @@
     width: 12px; height: 12px; margin-right: 3px;
     background-image: url("Art/Grip.png");
 }
-.display, .operator-layer { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
-.operator-layer .effect-control { display: none; }
+.display { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }

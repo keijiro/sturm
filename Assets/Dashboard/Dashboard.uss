@@ -56,8 +56,6 @@
     --unity-image-tint-color: var(--ink);
 }
 .person-matte { -unity-material: url("Runtime/MatteDither.mat"); }
-.operator-layer { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
-.operator-layer .effect-control { display: none; }
 .compact .unit { display: none; }
 .compact .legend { font-size: 10px; }
 .compact .slashes { width: 24px; height: 10px; }

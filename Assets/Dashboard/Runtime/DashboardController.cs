@@ -26,6 +26,9 @@ public sealed class DashboardController : MonitorController
         _audioPlots = new AudioHistoryPlots(_audioPlotShader, Audio);
         Audio.WaveReceived += _audioPlots.AppendWave;
         _layout = DashboardView.GenerateLayout(_random);
+        Controls.SetEffects(new[] { "Dark", "Paper" }, "PALETTE");
+        Controls.EffectSelected += SelectPalette;
+        Controls.SetSelectedEffect(_paper ? 1 : 0);
         base.OnEnable();
     }
 
@@ -46,19 +49,22 @@ public sealed class DashboardController : MonitorController
         _stage?.EnableInClassList("paper", _paper);
     }
 
-    protected override void RefreshView(Keyboard kb)
+    protected override void RefreshView()
     {
+        var kb = Keyboard.current;
         if (kb == null || _current == null) return;
         // The next page enters from the arrow's edge. UI Toolkit's Y axis points down.
         if (kb.upArrowKey.wasPressedThisFrame) _directions.Enqueue(Vector2.up);
         if (kb.downArrowKey.wasPressedThisFrame) _directions.Enqueue(Vector2.down);
         if (kb.leftArrowKey.wasPressedThisFrame) _directions.Enqueue(Vector2.right);
         if (kb.rightArrowKey.wasPressedThisFrame) _directions.Enqueue(Vector2.left);
-        if (kb.pKey.wasPressedThisFrame)
-        {
-            _paper = !_paper;
-            ApplyPalette();
-        }
+    }
+
+    void SelectPalette(int index)
+    {
+        _paper = index == 1;
+        Controls.SetSelectedEffect(index);
+        ApplyPalette();
     }
 
     void LateUpdate()
@@ -111,6 +117,7 @@ public sealed class DashboardController : MonitorController
 
     protected override void OnDisable()
     {
+        Controls.EffectSelected -= SelectPalette;
         base.OnDisable();
         Audio.WaveReceived -= _audioPlots.AppendWave;
         _audioPlots.Release();

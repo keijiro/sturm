@@ -2,7 +2,6 @@ using MoveNet.CoreML;
 using Rvm.CoreML;
 using Sturm.Common;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace Sturm.Dashboard {
@@ -26,11 +25,11 @@ public abstract class MonitorController : MonoBehaviour
     public Texture CameraImage => _frame;
     public RenderTexture MaskImage => _frame != null ? _matting.Output : null;
 
-    protected virtual PanelRenderer StageRenderer => _controls.GetComponent<PanelRenderer>();
+    protected virtual PanelRenderer StageRenderer => GetComponent<PanelRenderer>();
     protected AppView Controls => _controls;
 
     protected abstract void BindView(VisualElement stage);
-    protected abstract void RefreshView(Keyboard keyboard);
+    protected abstract void RefreshView();
     protected abstract void ReleaseView();
 
     HeartMonitor _heart;
@@ -49,7 +48,6 @@ public abstract class MonitorController : MonoBehaviour
         _controls.SourceSelected += _source.Select;
         _controls.SetSources(_source.SourceNames, _source.SelectedIndex);
         _controls.Initialize();
-        _controls.SetVisible(false);
         _source.Select(_source.SelectedIndex);
     }
 
@@ -95,16 +93,10 @@ public abstract class MonitorController : MonoBehaviour
             _pendingPose = false;
         }
 
-        var kb = Keyboard.current;
-        if (kb != null)
-        {
-            StageScenes.HandleKeyboard(kb);
-            if (kb.tabKey.wasPressedThisFrame) _controls.ToggleVisible();
-        }
         _controls.SetStatus(_source.StatusMessage, _matting.LastError ?? _pose.LastError ?? _audio.Error,
                             _matting.InferenceTime);
         _heart.Render(Time.time, _audio.Bands[0]);
-        RefreshView(kb);
+        RefreshView();
     }
 
     protected virtual void OnDisable()
