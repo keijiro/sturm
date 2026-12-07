@@ -1,8 +1,8 @@
-# Specification
+# VFX scene specification
 
 The VFX scene turns a performer on stage into a particle-lit silhouette in real time.
-Its output goes straight to the stage screen, so everything the operator
-touches lives in a small overlay that can be hidden.
+The current prototype places its controls in a hideable overlay. The intended
+concert setup is described in the [live concert design](live-show.md).
 
 Target: macOS (Metal) on Unity 6000.7. Matting runs RVM through Core ML
 (`jp.keijiro.rvm-coreml`), which ties the project to Apple platforms.

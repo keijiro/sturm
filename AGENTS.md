@@ -1,6 +1,9 @@
 Development Guidelines
 ======================
 
+Follow the [live concert design](Docs/live-show.md) when developing scenes,
+shared input components, video output, or operator controls.
+
 Where the reasoning lives
 -------------------------
 
