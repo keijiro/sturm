@@ -10,6 +10,7 @@ public sealed class MonitorPlot : VisualElement
     readonly Instrument _kind;
     readonly MonitorController _input;
     readonly Image _image;
+    readonly bool _compact;
     readonly AudioHistoryPlots.PageTargets _history;
     Painter2D _pen;
     MeshGenerationContext _context;
@@ -19,9 +20,11 @@ public sealed class MonitorPlot : VisualElement
     internal MonitorPlot(Instrument kind, DashboardController input, AudioHistoryPlots.PageTargets history)
         : this(kind, input, ScaleMode.ScaleAndCrop) => _history = history;
 
-    public MonitorPlot(Instrument kind, MonitorController input, ScaleMode scaleMode = ScaleMode.ScaleAndCrop)
+    public MonitorPlot(Instrument kind, MonitorController input, ScaleMode scaleMode = ScaleMode.ScaleAndCrop,
+                       bool compact = false)
     {
         _kind = kind;
+        _compact = compact;
         _input = input;
         pickingMode = PickingMode.Ignore;
         AddToClassList("plot");
@@ -93,23 +96,25 @@ public sealed class MonitorPlot : VisualElement
         _pen.LineTo(b);
     }
 
-    void Text(string value, float x, float y, float size = 15)
-        => _context.DrawText(value, new Vector2(x, y), size, _ink, null);
+    void Text(string value, float x, float y)
+        => _context.DrawText(value, new Vector2(x, y), _compact ? 11 : 15, _ink, null);
 
     void DrawSpectrum()
     {
         var bins = _input.Audio.Spectrum;
-        var step = _w / bins.Length;
+        var count = _compact ? bins.Length / 2 : bins.Length;
+        var step = _w / count;
         var bottom = _h - 15;
         Begin(_ink, Mathf.Max(1, step * 0.67f));
-        for (var i = 0; i < bins.Length; i++)
+        for (var i = 0; i < count; i++)
         {
+            var peak = _compact ? Mathf.Max(bins[2 * i], bins[2 * i + 1]) : bins[i];
             var x = (i + 0.5f) * step;
-            Segment(new(x, bottom), new(x, bottom - 1 - bins[i] * (bottom - 3)));
+            Segment(new(x, bottom), new(x, bottom - 1 - peak * (bottom - 3)));
         }
         _pen.Stroke();
         Text("LOW", 1, bottom + 1);
-        Text("HIGH", _w - 26, bottom + 1);
+        Text("HIGH", _w - (_compact ? 30 : 26), bottom + 1);
     }
 
     void DrawWave()
@@ -132,14 +137,14 @@ public sealed class MonitorPlot : VisualElement
     {
         var values = filtered ? _input.Audio.Bands : _input.Audio.Levels;
         var labels = filtered ? BandLabels : ChannelLabels;
-        var left = filtered ? 33 : 18;
+        var left = filtered ? (_compact ? 31 : 33) : 18;
         var height = (_h - 16) / values.Length;
         var step = (_w - left - 2) / 28;
         if (step <= 0 || height <= 1) return;
         for (var row = 0; row < values.Length; row++)
         {
             var y = height * (row + 0.5f);
-            Text(labels[row], 0, y - 6);
+            Text(labels[row], 0, y - (_compact ? 7 : 6));
             var active = Mathf.RoundToInt(values[row] * 28);
             for (var layer = 0; layer < 2; layer++)
             {
@@ -153,7 +158,7 @@ public sealed class MonitorPlot : VisualElement
             }
         }
         Text(filtered ? "−66" : "−60", left, _h - 14);
-        Text(filtered ? "−6" : "0", _w - 15, _h - 14);
+        Text(filtered ? "−6" : "0", _w - (_compact ? 18 : 15), _h - 14);
     }
 
     static Vector2 DialDirection(float t)
@@ -166,7 +171,10 @@ public sealed class MonitorPlot : VisualElement
     {
         var count = _input.Audio.Channels > 0 ? ChannelLabels.Length : 1;
         var width = _w / count;
-        var r = Mathf.Min(width * 0.46f, (_h - 20) * 0.79f);
+        // On the small desktop the ticks and scale sit above the arc, and
+        // the channel caption needs a full line below the needle pivot.
+        var r = _compact ? Mathf.Min(width * 0.42f, _h - 32)
+                         : Mathf.Min(width * 0.46f, (_h - 20) * 0.79f);
         if (r < 2) return;
         for (var ch = 0; ch < count; ch++)
         {
@@ -183,12 +191,12 @@ public sealed class MonitorPlot : VisualElement
                 Segment(center + d * r, center + d * (r + (i % 3 == 0 ? 5 : 2)));
             }
             _pen.Stroke();
-            if (r > 30)
+            if (r > (_compact ? 20 : 30))
             {
                 var low = center + DialDirection(0.07f) * (r + 9);
                 var zero = center + DialDirection(0.71f) * (r + 9);
-                Text("−20", low.x - 6, low.y - 8);
-                Text("0", zero.x - 2, zero.y - 9);
+                Text("−20", _compact ? Mathf.Max(ch * width, low.x - 10) : low.x - 6, low.y - (_compact ? 12 : 8));
+                Text("0", zero.x - 2, zero.y - (_compact ? 12 : 9));
             }
             Begin(_ink, 2);
             Segment(center, center + DialDirection(_input.Audio.Needles[ch]) * (r - 2));

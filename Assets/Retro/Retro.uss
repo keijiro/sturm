@@ -71,10 +71,10 @@
 .graticule { background-image: url("Art/Grid.png"); background-repeat: repeat; background-size: 96px 96px; }
 .picture { background-color: #171717; margin: 3px; }
 .dithered-image {
-    -unity-material: url("../Dashboard/Runtime/MonitorDither.mat");
+    -unity-material: url("MonitorDither.mat");
     --unity-image-tint-color: white;
 }
-.person-matte { -unity-material: url("../Dashboard/Runtime/MatteDither.mat"); }
+.person-matte { -unity-material: url("MatteDither.mat"); }
 .status-strip {
     height: 20px; flex-shrink: 0; flex-direction: row; align-items: center;
     border-top-width: 1px; border-color: #171717;

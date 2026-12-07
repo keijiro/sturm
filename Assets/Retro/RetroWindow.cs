@@ -29,7 +29,7 @@ sealed class RetroWindow : VisualElement
         bar.Add(caption);
 
         var fit = kind == Instrument.Heart ? ScaleMode.ScaleToFit : ScaleMode.ScaleAndCrop;
-        _plot = new MonitorPlot(kind, input, fit);
+        _plot = new MonitorPlot(kind, input, fit, compact: true);
         if (kind is Instrument.Wave or Instrument.Pose or Instrument.Spectrum)
             _plot.AddToClassList("graticule");
         if (kind is Instrument.Heart or Instrument.Camera or Instrument.Mask)
@@ -55,7 +55,15 @@ sealed class RetroWindow : VisualElement
         var portrait = size.y > size.x;
         var desk = new Vector2(size.x - Mathf.Min(82, size.x * 0.12f), size.y);
         var w = Mathf.Min(desk.x, Mathf.Max(180, desk.x * _placement.width * (portrait ? 1.65f : 1)));
-        var h = Mathf.Min(desk.y, Mathf.Max(100, desk.y * _placement.height * (portrait ? 0.73f : 1)));
+        // Reserve a row for each meter and its scale inside the window chrome.
+        var minHeight = Kind switch
+        {
+            Instrument.Level => 116,
+            Instrument.Bands => 132,
+            Instrument.Vu => 136,
+            _ => 100
+        };
+        var h = Mathf.Min(desk.y, Mathf.Max(minHeight, desk.y * _placement.height * (portrait ? 0.73f : 1)));
         var anchor = portrait ? new Vector2(_placement.y, _placement.x) : _placement.position;
         style.width = Mathf.Round(w);
         style.height = Mathf.Round(h);

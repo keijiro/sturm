@@ -16,7 +16,7 @@ public sealed class RetroController : MonitorController
     static readonly (Instrument kind, string title, string legend, Rect placement)[] Catalog =
     {
         (Instrument.Heart, "Heart", "Object viewer", new(.07f, .12f, .47f, .59f)),
-        (Instrument.Spectrum, "Spectrum Analyzer", "64 bands  /  Log frequency", new(.88f, .88f, .45f, .37f)),
+        (Instrument.Spectrum, "Spectrum Analyzer", "32 bands  /  Log frequency", new(.88f, .88f, .45f, .37f)),
         (Instrument.Level, "Input Levels", "Stereo  /  dBFS", new(.14f, .80f, .35f, .29f)),
         (Instrument.Wave, "Oscilloscope", "Channel 1  /  256 samples", new(.94f, .12f, .48f, .35f)),
         (Instrument.Bands, "Filter Bank", "Low, mid, high  /  RMS", new(.88f, .66f, .36f, .35f)),
