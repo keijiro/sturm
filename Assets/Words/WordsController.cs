@@ -1,4 +1,3 @@
-using Lasp;
 using Rvm.CoreML;
 using Sturm.Common;
 using UnityEngine;
@@ -14,9 +13,7 @@ public sealed class WordsController : MonoBehaviour
     [SerializeField] InputSource _source = null;
     [SerializeField] MatteGenerator _matting = null;
     [SerializeField] AppView _controls = null;
-    [SerializeField] AudioLevelTracker _low = null;
-    [SerializeField] AudioLevelTracker _mid = null;
-    [SerializeField] AudioLevelTracker _high = null;
+    [SerializeField] AudioBands _bands = null;
     [SerializeField] Texture2D _atlas = null;
     [SerializeField, HideInInspector] Shader _shader = null;
     [SerializeField, HideInInspector] Shader _scanShader = null;
@@ -59,7 +56,7 @@ public sealed class WordsController : MonoBehaviour
         _controls.SetSources(_source.SourceNames, _source.SelectedIndex);
         _controls.SetEffects(new[] { "Halftone Scan (Space)" }, "CUE");
         _controls.EffectSelected += OnCueSelected;
-        _particles = new Toggle { text = "Background Particles", value = true };
+        _particles = new Toggle { text = "Background Particles", value = false };
         _slits = new Toggle { text = "Audio Slits", value = true };
         var backgrounds = new VisualElement();
         backgrounds.Add(_particles);
@@ -143,7 +140,7 @@ public sealed class WordsController : MonoBehaviour
             shadowCastingMode = ShadowCastingMode.Off,
             receiveShadows = false
         };
-        var bands = new Vector3(_low.normalizedLevel, _mid.normalizedLevel, _high.normalizedLevel);
+        var bands = _bands.Levels;
         if (_slits.value && bands.sqrMagnitude > 0)
         {
             _slitsMaterial.SetVector("_Bands", bands);

@@ -135,17 +135,18 @@ public sealed class MonitorPlot : VisualElement
 
     void DrawMeters(bool filtered)
     {
-        var values = filtered ? _input.Audio.Bands : _input.Audio.Levels;
+        var bands = _input.BandLevels;
         var labels = filtered ? BandLabels : ChannelLabels;
         var left = filtered ? (_compact ? 31 : 33) : 18;
-        var height = (_h - 16) / values.Length;
+        var height = (_h - 16) / labels.Length;
         var step = (_w - left - 2) / 28;
         if (step <= 0 || height <= 1) return;
-        for (var row = 0; row < values.Length; row++)
+        for (var row = 0; row < labels.Length; row++)
         {
             var y = height * (row + 0.5f);
             Text(labels[row], 0, y - (_compact ? 7 : 6));
-            var active = Mathf.RoundToInt(values[row] * 28);
+            var level = filtered ? bands[row] : _input.Audio.Levels[row];
+            var active = Mathf.RoundToInt(level * 28);
             for (var layer = 0; layer < 2; layer++)
             {
                 Begin(layer == 0 ? _grid : _ink, Mathf.Max(0.75f, step * 0.72f));
@@ -157,8 +158,9 @@ public sealed class MonitorPlot : VisualElement
                 _pen.Stroke();
             }
         }
-        Text(filtered ? "−66" : "−60", left, _h - 14);
-        Text(filtered ? "−6" : "0", _w - (_compact ? 18 : 15), _h - 14);
+        Text(filtered ? "0" : "−60", left, _h - 14);
+        var rightInset = filtered ? (_compact ? 32 : 42) : (_compact ? 18 : 15);
+        Text(filtered ? "100%" : "0", _w - rightInset, _h - 14);
     }
 
     static Vector2 DialDirection(float t)

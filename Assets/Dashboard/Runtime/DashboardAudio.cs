@@ -13,7 +13,6 @@ public sealed class DashboardAudio : MonoBehaviour
 {
     public readonly float[] Levels = new float[2];
     public readonly float[] Needles = new float[2];
-    public readonly float[] Bands = new float[3];
     public readonly float[] Spectrum = new float[64];
     public readonly float[] Wave = new float[256];
     internal event Action<NativeSlice<float>> WaveReceived;
@@ -65,11 +64,6 @@ public sealed class DashboardAudio : MonoBehaviour
                 var target = Mathf.Clamp01(Mathf.Pow(10, (db + 15) / 20));
                 Needles[ch] = Mathf.Lerp(Needles[ch], target, 1 - Mathf.Exp(-Time.deltaTime * 8));
             }
-            for (var i = 0; i < Bands.Length; i++)
-            {
-                var db = frames > 0 ? _stream.GetChannelLevel(0, (FilterType)(i + 1)) : -80;
-                Bands[i] = Mathf.InverseLerp(-66, -6, db);
-            }
             // Keep quiet passages legible on the oscilloscope. The spiral
             // records raw samples so each peak keeps its original height.
             var gain = Mathf.Pow(10, Mathf.Lerp(40, -6, Levels[0]) / 20);
@@ -100,7 +94,6 @@ public sealed class DashboardAudio : MonoBehaviour
         _analyzer.enabled = false;
         Array.Clear(Levels, 0, Levels.Length);
         Array.Clear(Needles, 0, Needles.Length);
-        Array.Clear(Bands, 0, Bands.Length);
         Array.Clear(Wave, 0, Wave.Length);
         Array.Clear(Spectrum, 0, Spectrum.Length);
     }

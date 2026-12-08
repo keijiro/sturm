@@ -11,6 +11,7 @@ public abstract class MonitorController : MonoBehaviour
     [SerializeField] InputSource _source = null;
     [SerializeField] MatteGenerator _matting = null;
     [SerializeField] PoseDetector _pose = null;
+    [SerializeField] AudioBands _bands = null;
     [SerializeField] DashboardAudio _audio = null;
     [SerializeField] AppView _controls = null;
 
@@ -18,6 +19,7 @@ public abstract class MonitorController : MonoBehaviour
     [SerializeField, HideInInspector] Shader _heartShader = null;
 
     public RenderTexture HeartImage => _heart.Image;
+    public Vector3 BandLevels => _bands.Levels;
     public DashboardAudio Audio => _audio;
     public PoseDetector Pose => _pose;
     public bool HasPose => _frame != null && _pose.OutputVersion > _poseFloor;
@@ -95,7 +97,7 @@ public abstract class MonitorController : MonoBehaviour
 
         _controls.SetStatus(_source.StatusMessage, _matting.LastError ?? _pose.LastError ?? _audio.Error,
                             _matting.InferenceTime);
-        _heart.Render(Time.time, _audio.Bands[0]);
+        _heart.Render(Time.time, BandLevels.x);
         RefreshView();
     }
 

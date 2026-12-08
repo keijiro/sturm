@@ -18,7 +18,7 @@ public sealed class RetroController : MonitorController
         (Instrument.Spectrum, "Spectrum Analyzer", "32 bands  /  Log frequency", new(.88f, .88f, .45f, .37f)),
         (Instrument.Level, "Input Levels", "Stereo  /  dBFS", new(.14f, .80f, .35f, .29f)),
         (Instrument.Wave, "Oscilloscope", "Channel 1  /  256 samples", new(.94f, .12f, .48f, .35f)),
-        (Instrument.Bands, "Filter Bank", "Low, mid, high  /  RMS", new(.88f, .66f, .36f, .35f)),
+        (Instrument.Bands, "Filter Bank", "Low, mid, high  /  %", new(.88f, .66f, .36f, .35f)),
         (Instrument.Camera, "Video Input", "Video digitizer  /  Luma", new(.10f, .64f, .49f, .55f)),
         (Instrument.Mask, "Silhouette", "Person matte  /  RVM", new(.82f, .46f, .37f, .55f)),
         (Instrument.Pose, "Motion Tracker", "17 landmarks  /  MoveNet", new(.47f, .22f, .41f, .57f)),

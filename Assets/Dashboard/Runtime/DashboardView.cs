@@ -9,7 +9,7 @@ sealed class DashboardView
     static readonly (string title, string unit)[] Legends =
     {
         ("HEART", "3D"), ("SPECTRUM", "LOG FFT"), ("INPUT LEVEL", "dBFS"),
-        ("OSCILLOSCOPE", "CH 1"), ("FILTER BANK", "RMS"), ("VIDEO INPUT", "LUMA"),
+        ("OSCILLOSCOPE", "CH 1"), ("FILTER BANK", "%"), ("VIDEO INPUT", "LUMA"),
         ("PERSON MATTE", "RVM"), ("POSE TRACK", "MOVENET"), ("VU METER", "VU"),
         ("SPECTROGRAM", "LOG FFT"), ("SPIRAL SCOPE", "CH 1")
     };

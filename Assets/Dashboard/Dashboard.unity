@@ -119,6 +119,74 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1001 &319528284
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 6806347827272028973, guid: 60c6d3e38d98743718cd1d92cfbb2c59, type: 3}
+      propertyPath: m_Name
+      value: Audio Bands
+      objectReference: {fileID: 0}
+    - target: {fileID: 8408721124846828202, guid: 60c6d3e38d98743718cd1d92cfbb2c59, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8408721124846828202, guid: 60c6d3e38d98743718cd1d92cfbb2c59, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8408721124846828202, guid: 60c6d3e38d98743718cd1d92cfbb2c59, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8408721124846828202, guid: 60c6d3e38d98743718cd1d92cfbb2c59, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8408721124846828202, guid: 60c6d3e38d98743718cd1d92cfbb2c59, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8408721124846828202, guid: 60c6d3e38d98743718cd1d92cfbb2c59, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8408721124846828202, guid: 60c6d3e38d98743718cd1d92cfbb2c59, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8408721124846828202, guid: 60c6d3e38d98743718cd1d92cfbb2c59, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8408721124846828202, guid: 60c6d3e38d98743718cd1d92cfbb2c59, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8408721124846828202, guid: 60c6d3e38d98743718cd1d92cfbb2c59, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 60c6d3e38d98743718cd1d92cfbb2c59, type: 3}
+--- !u!114 &319528285 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4276261377110900013, guid: 60c6d3e38d98743718cd1d92cfbb2c59, type: 3}
+  m_PrefabInstance: {fileID: 319528284}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 315eda26e8d5c46e0b3db0b117679b58, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Sturm.Common::Sturm.Common.AudioBands
 --- !u!1 &360301257
 GameObject:
   m_ObjectHideFlags: 0
@@ -365,6 +433,7 @@ MonoBehaviour:
   _source: {fileID: 486764436}
   _matting: {fileID: 360301258}
   _pose: {fileID: 1534866975}
+  _bands: {fileID: 319528285}
   _audio: {fileID: 1900884953}
   _controls: {fileID: 1775276935}
   _heartModel: {fileID: -8150428798448403706, guid: 6290fde3e86a741c5aa0870dec611df1, type: 3}
@@ -638,3 +707,4 @@ SceneRoots:
   - {fileID: 1534866976}
   - {fileID: 1529278598}
   - {fileID: 1775276934}
+  - {fileID: 319528284}

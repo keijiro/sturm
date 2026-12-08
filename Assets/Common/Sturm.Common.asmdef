@@ -2,6 +2,7 @@
   "name": "Sturm.Common",
   "rootNamespace": "Sturm.Common",
   "references": [
+    "Lasp.Runtime",
     "Unity.Mathematics",
     "Unity.InputSystem"
   ]

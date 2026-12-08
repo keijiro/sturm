@@ -1,5 +1,5 @@
 {
   "name": "Sturm.Words",
   "rootNamespace": "Sturm.Words",
-  "references": ["Sturm.Common", "Lasp.Runtime", "Rvm.CoreML.Runtime", "Unity.InputSystem"]
+  "references": ["Sturm.Common", "Rvm.CoreML.Runtime", "Unity.InputSystem"]
 }

@@ -13,8 +13,8 @@ the stage after two seconds. Trigger it again to restart at the bottom.
 
 Small white particles drift toward the camera at different speeds across
 the black background. The performer occludes them throughout the scan.
-Use **Background Particles** on the operator panel to stop or resume emission.
-Particles already in flight finish their paths. Emission starts enabled.
+Turn on **Background Particles** on the operator panel to start emission.
+Turning it off lets particles already in flight finish their paths.
 
 **Audio Slits** adds moving white slits behind the performer. The low, mid
 and high bands of the default LASP input light up progressively coarser
@@ -29,8 +29,9 @@ with Times for English and Hiragino Mincho ProN for Japanese.
 
 ## Adjusting the effect
 
-To tune the audio response, select the Words GameObject and adjust its
-three LASP Audio Level Trackers (Low Pass, Band Pass and High Pass).
+Tune the three LASP Audio Level Trackers on the shared
+[Audio Bands prefab](../Assets/Common/Input/Audio%20Bands.prefab). These
+settings also drive Heart and Filter Bank in Dashboard and Retro.
 
 To change the density, edit `WordCount` in
 [WordsController.cs](../Assets/Words/WordsController.cs). To tune the
