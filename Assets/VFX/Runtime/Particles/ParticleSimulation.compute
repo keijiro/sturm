@@ -82,6 +82,15 @@ void Emit(uint id : SV_DispatchThreadID)
         float density = e.r * lerp(1, e.a, _RimBias);
         if (NextRandom(seed) >= density) continue;
 
+        // Test luminance once per silhouette hit. Retrying a dark pixel
+        // would bring a dim performer's emission rate back toward full.
+        float3 color = _ColorMap.SampleLevel(linear_clamp_sampler, uv, 0).rgb;
+        float luminance = dot(color, float3(0.2126, 0.7152, 0.0722));
+        // Keep a sparse layer over black clothing while preserving the
+        // brightness gradient across the shadows.
+        float emissionChance = lerp(0.15, 1.0, saturate(luminance));
+        if (NextRandom(seed) >= emissionChance) break;
+
         float3 local = float3((uv - 0.5) * _EmitterSize,
                               (NextRandom(seed) - 0.5) * _EmitterThickness);
 
@@ -97,7 +106,7 @@ void Emit(uint id : SV_DispatchThreadID)
         p.life = max(_Lifetime.x * (1 - _Lifetime.y * NextRandom(seed)), 1e-3);
         // The camera color is kept raw. The renderer decides per effect how
         // it shows through (tint, brightness or added light).
-        p.color = _ColorMap.SampleLevel(linear_clamp_sampler, uv, 0).rgb;
+        p.color = color;
         p.random = NextRandom(seed);
         break;
     }
