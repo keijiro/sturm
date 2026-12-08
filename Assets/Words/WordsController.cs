@@ -44,7 +44,7 @@ public sealed class WordsController : MonoBehaviour
         _controls.SetSources(_source.SourceNames, _source.SelectedIndex);
         _controls.SetEffects(new[] { "Halftone Scan (Space)" }, "CUE");
         _controls.EffectSelected += OnCueSelected;
-        _particles = new Toggle { text = "Background Particles", value = true, focusable = false };
+        _particles = new Toggle { text = "Background Particles", value = true };
         _controls.Initialize(effectToggle: _particles);
         _source.Select(_source.SelectedIndex);
     }

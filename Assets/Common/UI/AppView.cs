@@ -155,7 +155,15 @@ public sealed class AppView : MonoBehaviour
             effects.Add(new Button(() => EffectSelected?.Invoke(index)) { text = _effectChoices[i] });
         }
         RefreshEffectSelection();
+        DisableFocus(_root);
     }
+
+    // The keyboard belongs to timed cues, so nothing on the console may take
+    // focus: a focused control would answer Space, Enter and the arrow keys
+    // as well. With no focusable element, navigation events find no target,
+    // and a click no longer leaves a selection behind.
+    static void DisableFocus(VisualElement root)
+      => root.Query<VisualElement>().ForEach(e => e.focusable = false);
 
     void RefreshEffectSelection()
     {

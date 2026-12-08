@@ -1,25 +1,29 @@
 .console {
-    --surface: #191919;
-    --control: #303030;
-    --hover: #424242;
-    --line: #383838;
+    --surface: #161616;
+    --control: #2a2a2a;
+    --hover: #383838;
+    --pressed: #4a4a4a;
+    --lit: #e8e8e8;
+    --lit-hover: #ffffff;
+    --line: #2c2c2c;
     --ink: #ebebeb;
+    --dim: #8c8c8c;
     position: absolute;
     left: 0; right: 0; top: 0; bottom: 0;
     flex-direction: row;
-    background-color: #090909;
+    background-color: #080808;
     color: var(--ink);
-    font-size: 13px;
+    font-size: 16px;
 }
 
 .monitor { flex-grow: 1; flex-basis: 0; min-width: 0; }
 .monitor-bar {
     height: 30px;
-    padding: 0 12px;
+    padding: 0 14px;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    background-color: #141414;
+    background-color: #121212;
     border-bottom-width: 1px;
     border-bottom-color: var(--line);
 }
@@ -27,14 +31,17 @@
 .caption, .format, .readout {
     margin: 0;
     padding: 0;
-    color: #bcbcbc;
-    font-size: 11px;
+    color: var(--dim);
+    font-size: 14px;
 }
-.caption { letter-spacing: 1.4px; -unity-font-style: bold; }
-.format, .readout { letter-spacing: 0.5px; }
+.caption {
+    -unity-font-definition: url("Fonts/Economica-Bold.ttf");
+    letter-spacing: 2.5px;
+}
+.format, .readout { letter-spacing: 1px; }
 
 .sidebar {
-    width: 210px;
+    width: 220px;
     max-width: 42%;
     flex-shrink: 0;
     background-color: var(--surface);
@@ -42,82 +49,124 @@
     border-left-color: var(--line);
 }
 .section {
-    padding: 9px 10px 10px;
+    padding: 12px 12px 14px;
     border-bottom-width: 1px;
     border-bottom-color: var(--line);
 }
-.section > .caption { margin-bottom: 7px; }
-#scenes, #effects { flex-direction: row; flex-wrap: wrap; }
+.section > .caption { margin: 0 1px 8px; }
+#scenes, #effects { flex-direction: row; flex-wrap: wrap; margin: -2px; }
+
+/*
+Buttons and toggles share one shape. A selected scene or effect is a
+disabled button and an enabled toggle is checked; both light up, so the
+operator reads every active state from the same fill.
+*/
+.sidebar Button, .section Toggle > .unity-toggle__input {
+    min-height: 30px;
+    padding: 3px 10px;
+    border-width: 0;
+    border-radius: 4px;
+    background-image: none;
+    background-color: var(--control);
+    color: var(--ink);
+    transition-property: background-color, color;
+    transition-duration: 0.12s;
+}
 .sidebar Button {
     flex-grow: 1;
     flex-basis: 45%;
     min-width: 0;
-    min-height: 26px;
-    margin: 1px;
-    padding: 3px 7px;
-    border-width: 1px;
-    border-color: var(--control);
-    border-radius: 0;
-    background-image: none;
-    background-color: var(--control);
-    color: var(--ink);
-    font-size: 13px;
+    margin: 2px;
+    font-size: 16px;
     white-space: normal;
     -unity-text-align: middle-left;
 }
-.sidebar Button:hover { background-color: var(--hover); }
-.sidebar Button:focus { border-color: #bcbcbc; }
-.sidebar Button:active { background-color: #545454; }
-.sidebar Button:disabled {
-    background-color: #dedede;
-    border-color: #dedede;
-    color: #151515;
-    -unity-font-style: bold;
+.sidebar Button:hover, .section Toggle:hover > .unity-toggle__input {
+    background-color: var(--hover);
+}
+.sidebar Button:active, .section Toggle:active > .unity-toggle__input {
+    background-color: var(--pressed);
+}
+.sidebar Button:disabled, .section Toggle:checked > .unity-toggle__input {
+    background-color: var(--lit);
+    color: #101010;
+    -unity-font-definition: url("Fonts/Economica-Bold.ttf");
     opacity: 1;
+}
+.section Toggle:checked:hover > .unity-toggle__input { background-color: var(--lit-hover); }
+
+.section Toggle { margin: 6px 0 0; }
+.section Toggle > .unity-toggle__input { flex-grow: 1; align-items: center; }
+.section Toggle .unity-toggle__checkmark { display: none; }
+.section Toggle .unity-toggle__text {
+    flex-grow: 1;
+    margin: 0;
+    padding: 0;
+    color: var(--ink);
+    font-size: 16px;
+}
+.section Toggle:checked .unity-toggle__text {
+    color: #101010;
+    -unity-font-definition: url("Fonts/Economica-Bold.ttf");
 }
 
 #sourceDropdown { min-width: 0; margin: 0; }
 #sourceDropdown .unity-base-popup-field__input {
-    height: 28px;
+    height: 30px;
     margin: 0;
-    padding: 0 7px;
-    border-radius: 0;
-    border-width: 1px;
-    border-color: #4c4c4c;
+    padding: 0 10px;
+    border-width: 0;
+    border-radius: 4px;
     background-image: none;
     background-color: var(--control);
+    transition-property: background-color;
+    transition-duration: 0.12s;
 }
 #sourceDropdown:hover .unity-base-popup-field__input { background-color: var(--hover); }
-#sourceDropdown:focus .unity-base-popup-field__input { border-color: #bcbcbc; }
 #sourceDropdown .unity-base-popup-field__text {
     flex-grow: 1;
     min-width: 0;
     margin: 0;
     padding: 0;
     color: var(--ink);
-    font-size: 13px;
+    font-size: 16px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 #sourceDropdown .unity-base-popup-field__arrow {
     background-image: none;
-    width: 7px; height: 7px;
-    margin: 0 3px 3px 6px;
+    width: 6px; height: 6px;
+    margin: 0 3px 3px 8px;
     border-width: 0 1px 1px 0;
-    border-color: var(--ink);
+    border-color: var(--dim);
     rotate: 45deg;
 }
-#cameraPreview { margin-top: 6px; height: 96px; background-color: #090909; }
-.readout { margin-top: 5px; }
-.section Toggle { margin: 6px 1px 0; color: var(--ink); font-size: 13px; }
-.section Toggle .unity-toggle__checkmark {
-    border-radius: 0;
-    border-color: #777777;
-    background-color: var(--control);
+#cameraPreview {
+    margin-top: 8px;
+    height: 104px;
+    border-radius: 4px;
+    background-color: #080808;
 }
-.section Toggle:checked .unity-toggle__checkmark {
-    border-color: #dedede;
-    background-color: #dedede;
-    -unity-background-image-tint-color: #151515;
+.readout { margin: 6px 1px 0; }
+
+/* A thin rail replaces the default scroller and its arrow buttons. */
+.sidebar .unity-scroller--vertical {
+    width: 6px;
+    min-width: 6px;
+    border-width: 0;
+    background-color: transparent;
+}
+.sidebar .unity-scroller--vertical .unity-repeat-button { display: none; }
+.sidebar .unity-scroller--vertical .unity-base-slider__tracker {
+    border-width: 0;
+    background-color: transparent;
+}
+.sidebar .unity-scroller--vertical .unity-base-slider__dragger {
+    left: 1px;
+    width: 4px;
+    margin: 0;
+    border-width: 0;
+    border-radius: 2px;
+    background-color: #3e3e3e;
 }
