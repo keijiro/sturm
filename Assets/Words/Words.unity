@@ -187,6 +187,105 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c29d37b6c68234a23aef586f47d3be59, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Sturm.Common::Sturm.Common.AppView
+--- !u!1 &1592951555
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1592951559}
+  - component: {fileID: 1592951558}
+  - component: {fileID: 1592951557}
+  - component: {fileID: 1592951556}
+  m_Layer: 0
+  m_Name: Video Input
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1592951556
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1592951555}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 74b4b7f0895c4c4aa839931256235a84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Rvm.CoreML.Runtime::Rvm.CoreML.MatteGenerator
+  _preprocessShader: {fileID: 4800000, guid: a893605a8835f42bcb03057f06bf6899, type: 3}
+  _outputShader: {fileID: 4800000, guid: b02889cedf2547b1b7d9d35fb554cf47, type: 3}
+  <Input>k__BackingField: {fileID: 0}
+  <Output>k__BackingField: {fileID: 0}
+  <ComputeUnits>k__BackingField: 2
+--- !u!114 &1592951557
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1592951555}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7aee9c99f7694f2880fcb41cf10527c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Sturm.Common::Sturm.Common.InputSource
+--- !u!328 &1592951558
+VideoPlayer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1592951555}
+  m_Enabled: 1
+  m_VideoClip: {fileID: 0}
+  m_TargetCameraAlpha: 1
+  m_TargetCamera3DLayout: 0
+  m_TargetCamera: {fileID: 0}
+  m_TargetTexture: {fileID: 0}
+  m_TimeReference: 0
+  m_TargetMaterialRenderer: {fileID: 0}
+  m_TargetMaterialProperty: <noninit>
+  m_RenderMode: 2
+  m_AspectRatio: 2
+  m_DataSource: 0
+  m_TimeUpdateMode: 2
+  m_PlaybackSpeed: 1
+  m_AudioOutputMode: 2
+  m_TargetAudioSources:
+  - {fileID: 0}
+  m_DirectAudioVolumes:
+  - 1
+  m_Url: 
+  m_EnabledAudioTracks: 01o
+  m_DirectAudioMutes: 00o
+  m_ControlledAudioTrackCount: 1
+  m_PlayOnAwake: 0
+  m_SkipOnDrop: 1
+  m_Looping: 0
+  m_WaitForFirstFrame: 1
+  m_FrameReadyEventEnabled: 0
+  m_VideoShaders: []
+--- !u!4 &1592951559
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1592951555}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1763152099
 GameObject:
   m_ObjectHideFlags: 0
@@ -300,6 +399,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Sturm.Words::Sturm.Words.WordsController
   _camera: {fileID: 1763152100}
+  _source: {fileID: 1592951557}
+  _matting: {fileID: 1592951556}
   _controls: {fileID: 1138729215}
   _atlas: {fileID: 2800000, guid: 693f86a9cba6d4eb6840981fbe66ab32, type: 3}
   _shader: {fileID: 4800000, guid: 4f34f028c1c004583831c94e14b0b1bb, type: 3}
@@ -325,3 +426,4 @@ SceneRoots:
   - {fileID: 1763152101}
   - {fileID: 1138729214}
   - {fileID: 1808224887}
+  - {fileID: 1592951559}

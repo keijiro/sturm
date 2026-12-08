@@ -3,6 +3,7 @@ Shader "Hidden/Sturm/Words/WordFlight"
     Properties
     {
         _Atlas("Word Atlas", 2D) = "black" {}
+        _Matte("Performer Matte", 2D) = "black" {}
         _Segments("Strip Segments", Integer) = 32
     }
 
@@ -12,6 +13,8 @@ HLSLINCLUDE
 
 TEXTURE2D(_Atlas);
 SAMPLER(sampler_Atlas);
+TEXTURE2D(_Matte);
+SAMPLER(sampler_Matte);
 uint _Segments;
 
 float Random01(uint word, uint salt)
@@ -125,10 +128,12 @@ void VertWord(uint vertex : SV_VertexID, uint word : SV_InstanceID,
     outInk = fade * exp2(-depth * 0.046) * lerp(0.09, 1.5, facing * facing);
 }
 
-float4 FragWord(float2 uv : TEXCOORD0, float ink : TEXCOORD1) : SV_Target
+float4 FragWord(float4 position : SV_Position,
+                float2 uv : TEXCOORD0, float ink : TEXCOORD1) : SV_Target
 {
     float coverage = SAMPLE_TEXTURE2D(_Atlas, sampler_Atlas, uv).r;
-    return float4((coverage * ink).xxx, 0);
+    float matte = SAMPLE_TEXTURE2D(_Matte, sampler_Matte, GetNormalizedScreenSpaceUV(position)).a;
+    return float4((coverage * ink * matte).xxx, 0);
 }
 
 ENDHLSL

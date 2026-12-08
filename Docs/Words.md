@@ -1,8 +1,9 @@
 # Words
 
-Select **Words** on the operator panel to start the scene. It runs
-automatically, independently of camera and audio input. The stage camera
-sends the animation to the shared operator preview and audience display.
+Select **Words** on the operator panel and choose a webcam or a rehearsal
+MP4 as the video input. RVM tracks the performer so the flying words
+appear only inside their silhouette. The stage camera sends the animation
+to the shared operator preview and audience display.
 See the [Words scene](../Assets/Words/Words.unity) and the
 [live concert output layout](live-show.md#video-output).
 
