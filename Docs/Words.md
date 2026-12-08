@@ -16,6 +16,11 @@ the black background. The performer occludes them throughout the scan.
 Use **Background Particles** on the operator panel to stop or resume emission.
 Particles already in flight finish their paths. Emission starts enabled.
 
+**Audio Slits** adds moving white slits behind the performer. The low, mid
+and high bands of the default LASP input light up progressively coarser
+patterns, including when a rehearsal MP4 supplies the picture. The effect
+starts enabled and can be toggled independently of the particles.
+
 Each word bends and
 twists like a short ribbon as it approaches the camera. The letters follow
 one another around turns while other words cross their path in different
@@ -23,6 +28,9 @@ directions. The scene draws 225 instances from a vocabulary of 30 words,
 with Times for English and Hiragino Mincho ProN for Japanese.
 
 ## Adjusting the effect
+
+To tune the audio response, select the Words GameObject and adjust its
+three LASP Audio Level Trackers (Low Pass, Band Pass and High Pass).
 
 To change the density, edit `WordCount` in
 [WordsController.cs](../Assets/Words/WordsController.cs). To tune the

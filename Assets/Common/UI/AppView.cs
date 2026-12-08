@@ -19,9 +19,9 @@ public sealed class AppView : MonoBehaviour
     public event Action<int> SourceSelected;
     public event Action<int> EffectSelected;
 
-    public void Initialize(bool showVideoInput = true, Toggle effectToggle = null)
+    public void Initialize(bool showVideoInput = true, VisualElement effectControls = null)
     {
-        _effectToggle = effectToggle;
+        _effectControls = effectControls;
         _showVideoInput = showVideoInput;
         if (Display.displays.Length > 1 && !Display.displays[1].active)
             Display.displays[1].Activate();
@@ -91,7 +91,7 @@ public sealed class AppView : MonoBehaviour
     PanelRenderer _panelRenderer;
     VisualElement _root;
     string _effectLabel;
-    Toggle _effectToggle;
+    VisualElement _effectControls;
     Image _cameraPreview;
     Texture _cameraFrame;
     DropdownField _sourceDropdown;
@@ -143,9 +143,9 @@ public sealed class AppView : MonoBehaviour
     {
         if (_root == null) return;
         var section = _root.Q("effectSection");
-        section.style.display = _effectChoices.Count > 0 || _effectToggle != null
+        section.style.display = _effectChoices.Count > 0 || _effectControls != null
                               ? DisplayStyle.Flex : DisplayStyle.None;
-        if (_effectToggle != null) section.Add(_effectToggle);
+        if (_effectControls != null) section.Add(_effectControls);
         _root.Q<Label>("effectLabel").text = _effectLabel;
         var effects = _root.Q("effects");
         effects.Clear();
@@ -175,7 +175,7 @@ public sealed class AppView : MonoBehaviour
 
     void UnbindUI()
     {
-        _effectToggle?.RemoveFromHierarchy();
+        _effectControls?.RemoveFromHierarchy();
         _sourceDropdown?.UnregisterValueChangedCallback(OnSourceChanged);
         _root?.Q("scenes")?.Clear();
         _root?.Q("effects")?.Clear();

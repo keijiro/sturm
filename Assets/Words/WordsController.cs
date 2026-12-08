@@ -1,3 +1,4 @@
+using Lasp;
 using Rvm.CoreML;
 using Sturm.Common;
 using UnityEngine;
@@ -13,10 +14,14 @@ public sealed class WordsController : MonoBehaviour
     [SerializeField] InputSource _source = null;
     [SerializeField] MatteGenerator _matting = null;
     [SerializeField] AppView _controls = null;
+    [SerializeField] AudioLevelTracker _low = null;
+    [SerializeField] AudioLevelTracker _mid = null;
+    [SerializeField] AudioLevelTracker _high = null;
     [SerializeField] Texture2D _atlas = null;
     [SerializeField, HideInInspector] Shader _shader = null;
     [SerializeField, HideInInspector] Shader _scanShader = null;
     [SerializeField, HideInInspector] Shader _particleShader = null;
+    [SerializeField, HideInInspector] Shader _slitsShader = null;
 
     const float ScanDuration = 2;
     const int Segments = 32;
@@ -28,7 +33,9 @@ public sealed class WordsController : MonoBehaviour
     Material _material;
     Material _scanMaterial;
     Material _particleMaterial;
+    Material _slitsMaterial;
     Toggle _particles;
+    Toggle _slits;
     double _scanStart;
     Texture _pendingFrame;
     RenderTexture _matte;
@@ -40,6 +47,7 @@ public sealed class WordsController : MonoBehaviour
             _flights[i] = (Mathf.Lerp(0.156f, 0.456f, (float)random.NextDouble()),
                            (float)random.NextDouble(), -1, false);
         _scanStart = double.NegativeInfinity;
+        _slitsMaterial = new Material(_slitsShader);
         _particleMaterial = new Material(_particleShader);
         _scanMaterial = new Material(_scanShader);
         _material = new Material(_shader);
@@ -52,7 +60,11 @@ public sealed class WordsController : MonoBehaviour
         _controls.SetEffects(new[] { "Halftone Scan (Space)" }, "CUE");
         _controls.EffectSelected += OnCueSelected;
         _particles = new Toggle { text = "Background Particles", value = true };
-        _controls.Initialize(effectToggle: _particles);
+        _slits = new Toggle { text = "Audio Slits", value = true };
+        var backgrounds = new VisualElement();
+        backgrounds.Add(_particles);
+        backgrounds.Add(_slits);
+        _controls.Initialize(effectControls: backgrounds);
         _source.Select(_source.SelectedIndex);
     }
 
@@ -95,6 +107,7 @@ public sealed class WordsController : MonoBehaviour
         RenderTexture.active = previous;
         _material.SetTexture("_Matte", _matte);
         _particleMaterial.SetTexture("_Matte", _matte);
+        _slitsMaterial.SetTexture("_Matte", _matte);
         _scanMaterial.SetTexture("_Matte", _matte);
     }
 
@@ -123,7 +136,6 @@ public sealed class WordsController : MonoBehaviour
     void LateUpdate()
     {
         var drawParticles = UpdateParticleFlights();
-        if (_matte == null) return;
         var draw = new RenderParams(_material)
         {
             camera = _camera,
@@ -131,6 +143,17 @@ public sealed class WordsController : MonoBehaviour
             shadowCastingMode = ShadowCastingMode.Off,
             receiveShadows = false
         };
+        var bands = new Vector3(_low.normalizedLevel, _mid.normalizedLevel, _high.normalizedLevel);
+        if (_slits.value && bands.sqrMagnitude > 0)
+        {
+            _slitsMaterial.SetVector("_Bands", bands);
+            _slitsMaterial.SetFloat("_HasMatte", _matte != null ? 1 : 0);
+            draw.material = _slitsMaterial;
+            Graphics.RenderPrimitives(draw, MeshTopology.Triangles, 3);
+        }
+
+        if (_matte == null) return;
+        draw.material = _material;
         Graphics.RenderPrimitives(draw, MeshTopology.Triangles, Segments * 6, WordCount);
 
         if (drawParticles)
@@ -161,6 +184,7 @@ public sealed class WordsController : MonoBehaviour
         }
         _pendingFrame = null;
         _matte = null;
+        Destroy(_slitsMaterial);
         Destroy(_material);
         Destroy(_scanMaterial);
         Destroy(_particleMaterial);

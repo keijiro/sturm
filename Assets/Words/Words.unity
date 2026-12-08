@@ -379,6 +379,9 @@ GameObject:
   m_Component:
   - component: {fileID: 1808224887}
   - component: {fileID: 1808224886}
+  - component: {fileID: 1808224890}
+  - component: {fileID: 1808224889}
+  - component: {fileID: 1808224888}
   m_Layer: 0
   m_Name: Words
   m_TagString: Untagged
@@ -402,10 +405,14 @@ MonoBehaviour:
   _source: {fileID: 1592951557}
   _matting: {fileID: 1592951556}
   _controls: {fileID: 1138729215}
+  _low: {fileID: 1808224890}
+  _mid: {fileID: 1808224889}
+  _high: {fileID: 1808224888}
   _atlas: {fileID: 2800000, guid: 693f86a9cba6d4eb6840981fbe66ab32, type: 3}
   _shader: {fileID: 4800000, guid: 4f34f028c1c004583831c94e14b0b1bb, type: 3}
   _scanShader: {fileID: 4800000, guid: 7b46db311d764bae905345c7def3255a, type: 3}
   _particleShader: {fileID: 4800000, guid: bb07c2588f4a4a2babe6414ccc9d3ee4, type: 3}
+  _slitsShader: {fileID: 4800000, guid: 79c914ecb7b84b5a9619931bed79552a, type: 3}
 --- !u!4 &1808224887
 Transform:
   m_ObjectHideFlags: 0
@@ -421,6 +428,81 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1808224888
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1808224885}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 74c3e183ec27ba64d83e010bf18edb92, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Lasp.Runtime::Lasp.AudioLevelTracker
+  _useDefaultDevice: 1
+  _deviceID: 
+  _channel: 0
+  _filterType: 3
+  _autoGain: 1
+  _gain: 6
+  _dynamicRange: 6
+  _smoothFall: 1
+  _fallSpeed: 0.4
+  _propertyBinders: []
+  references:
+    version: 2
+    RefIds: []
+--- !u!114 &1808224889
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1808224885}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 74c3e183ec27ba64d83e010bf18edb92, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Lasp.Runtime::Lasp.AudioLevelTracker
+  _useDefaultDevice: 1
+  _deviceID: 
+  _channel: 0
+  _filterType: 2
+  _autoGain: 1
+  _gain: 6
+  _dynamicRange: 5
+  _smoothFall: 1
+  _fallSpeed: 0.4
+  _propertyBinders: []
+  references:
+    version: 2
+    RefIds: []
+--- !u!114 &1808224890
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1808224885}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 74c3e183ec27ba64d83e010bf18edb92, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Lasp.Runtime::Lasp.AudioLevelTracker
+  _useDefaultDevice: 1
+  _deviceID: 
+  _channel: 0
+  _filterType: 1
+  _autoGain: 1
+  _gain: 6
+  _dynamicRange: 8
+  _smoothFall: 1
+  _fallSpeed: 0.4
+  _propertyBinders: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
