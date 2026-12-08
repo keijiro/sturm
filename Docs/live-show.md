@@ -15,7 +15,7 @@ components across scenes as each effect requires.
 
 The final picture has a fixed resolution of 1920 × 1080 (Full HD). Each
 scene renders into the shared `Assets/Common/UI/StagePicture.renderTexture`.
-VFX and Aqua assign it to their stage camera. Dashboard and Retro use
+VFX, Aqua and [Words](Words.md) assign it to their stage camera. Dashboard and Retro use
 `StageSettings` to draw the final UI Toolkit panel into it. The
 `Show Output` prefab presents that texture on both displays.
 

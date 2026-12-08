@@ -5,10 +5,12 @@
         <ui:ScrollView class="sidebar">
             <ui:Label text="SCENE" />
             <ui:VisualElement name="scenes" />
-            <ui:Label text="VIDEO INPUT" />
-            <ui:DropdownField name="sourceDropdown" />
-            <ui:Image name="cameraPreview" scale-mode="ScaleToFit" picking-mode="Ignore" />
-            <ui:Label name="statusLabel" />
+            <ui:VisualElement name="videoSection">
+                <ui:Label text="VIDEO INPUT" />
+                <ui:DropdownField name="sourceDropdown" />
+                <ui:Image name="cameraPreview" scale-mode="ScaleToFit" picking-mode="Ignore" />
+                <ui:Label name="statusLabel" />
+            </ui:VisualElement>
             <ui:VisualElement name="effectSection">
                 <ui:Label name="effectLabel" />
                 <ui:VisualElement name="effects" />

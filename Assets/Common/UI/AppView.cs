@@ -19,8 +19,9 @@ public sealed class AppView : MonoBehaviour
     public event Action<int> SourceSelected;
     public event Action<int> EffectSelected;
 
-    public void Initialize()
+    public void Initialize(bool showVideoInput = true)
     {
+        _showVideoInput = showVideoInput;
         if (Display.displays.Length > 1 && !Display.displays[1].active)
             Display.displays[1].Activate();
         _audience.RegisterUIReloadCallback(BindAudience);
@@ -93,6 +94,7 @@ public sealed class AppView : MonoBehaviour
     Texture _cameraFrame;
     DropdownField _sourceDropdown;
     Label _statusLabel;
+    bool _showVideoInput;
     int _uiVersion = -1;
     int _sourceIndex = -1;
     int _effectIndex = -1;
@@ -119,6 +121,7 @@ public sealed class AppView : MonoBehaviour
             button.SetEnabled(i != SceneManager.GetActiveScene().buildIndex);
             scenes.Add(button);
         }
+        root.Q("videoSection").style.display = _showVideoInput ? DisplayStyle.Flex : DisplayStyle.None;
         _cameraPreview = root.Q<Image>("cameraPreview");
         _sourceDropdown = root.Q<DropdownField>("sourceDropdown");
         _statusLabel = root.Q<Label>("statusLabel");

@@ -17,5 +17,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Aqua/Aqua.unity
     guid: aa4fef7861804f57943a5e00c8e46d7b
+  - enabled: 1
+    path: Assets/Words/Words.unity
+    guid: 30378c2296b2442f89391b31cacc6300
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

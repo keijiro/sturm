@@ -1,0 +1,38 @@
+# Words
+
+Select **Words** on the operator panel to start the scene. It runs
+automatically, independently of camera and audio input. The stage camera
+sends the animation to the shared operator preview and audience display.
+See the [Words scene](../Assets/Words/Words.unity) and the
+[live concert output layout](live-show.md#video-output).
+
+Only the white lettering is visible against black. Each word bends and
+twists like a short ribbon as it approaches the camera. The letters follow
+one another around turns while other words cross their path in different
+directions. The scene draws 225 instances from a vocabulary of 30 words,
+with Times for English and Hiragino Mincho ProN for Japanese.
+
+## Adjusting the effect
+
+To change the density, edit `WordCount` in
+[WordsController.cs](../Assets/Words/WordsController.cs). To tune the
+maximum speed of a word's center across the picture, edit `MaxSpeed` in
+[WordFlight.shader](../Assets/Words/WordFlight.shader). The shader measures
+speed in half-heights of the stage per second.
+
+## Updating the words or typefaces
+
+Edit the `words` list or font selections in
+[bake_atlas.py](../AgentScripts/Words/bake_atlas.py). From the project root
+on a Mac with Python 3, Pillow and the selected fonts installed, run
+
+```sh
+python3 AgentScripts/Words/bake_atlas.py
+```
+
+The script rebuilds [WordAtlas.png](../Assets/Words/WordAtlas.png) in place.
+Unity imports this 4096 × 2048 texture for playback. Replacing a word in its
+existing cell only requires rebuilding the atlas. If the vocabulary grows
+or shrinks, also update the word count used for cell selection in
+`VertWord`. Its UV calculation must match the atlas grid, currently four
+columns by eight rows.

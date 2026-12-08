@@ -1,0 +1,5 @@
+{
+  "name": "Sturm.Words",
+  "rootNamespace": "Sturm.Words",
+  "references": ["Sturm.Common"]
+}
