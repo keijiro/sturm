@@ -1,18 +1,26 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <ui:Style src="Main.uss" />
     <ui:VisualElement class="console">
-        <ui:Image name="picture" class="preview" scale-mode="ScaleToFit" picking-mode="Ignore" />
+        <ui:VisualElement class="monitor">
+            <ui:VisualElement class="monitor-bar">
+                <ui:Label text="PROGRAM" class="caption" />
+                <ui:Label text="1920 × 1080" class="format" />
+            </ui:VisualElement>
+            <ui:Image name="picture" class="preview" scale-mode="ScaleToFit" picking-mode="Ignore" />
+        </ui:VisualElement>
         <ui:ScrollView class="sidebar">
-            <ui:Label text="SCENE" />
-            <ui:VisualElement name="scenes" />
-            <ui:VisualElement name="videoSection">
-                <ui:Label text="VIDEO INPUT" />
+            <ui:VisualElement class="section">
+                <ui:Label text="SCENE" class="caption" />
+                <ui:VisualElement name="scenes" />
+            </ui:VisualElement>
+            <ui:VisualElement name="videoSection" class="section">
+                <ui:Label text="VIDEO INPUT" class="caption" />
                 <ui:DropdownField name="sourceDropdown" />
                 <ui:Image name="cameraPreview" scale-mode="ScaleToFit" picking-mode="Ignore" />
-                <ui:Label name="statusLabel" />
+                <ui:Label name="statusLabel" class="readout" />
             </ui:VisualElement>
-            <ui:VisualElement name="effectSection">
-                <ui:Label name="effectLabel" />
+            <ui:VisualElement name="effectSection" class="section">
+                <ui:Label name="effectLabel" class="caption" />
                 <ui:VisualElement name="effects" />
             </ui:VisualElement>
         </ui:ScrollView>

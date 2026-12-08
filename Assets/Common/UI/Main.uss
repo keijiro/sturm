@@ -1,30 +1,123 @@
 .console {
+    --surface: #191919;
+    --control: #303030;
+    --hover: #424242;
+    --line: #383838;
+    --ink: #ebebeb;
     position: absolute;
     left: 0; right: 0; top: 0; bottom: 0;
     flex-direction: row;
-    background-color: #090a0b;
-    color: #ededed;
+    background-color: #090909;
+    color: var(--ink);
+    font-size: 13px;
 }
-.preview { flex-grow: 1; flex-basis: 0; min-width: 0; }
+
+.monitor { flex-grow: 1; flex-basis: 0; min-width: 0; }
+.monitor-bar {
+    height: 30px;
+    padding: 0 12px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #141414;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--line);
+}
+.preview { flex-grow: 1; flex-basis: 0; min-height: 0; }
+.caption, .format, .readout {
+    margin: 0;
+    padding: 0;
+    color: #bcbcbc;
+    font-size: 11px;
+}
+.caption { letter-spacing: 1.4px; -unity-font-style: bold; }
+.format, .readout { letter-spacing: 0.5px; }
+
 .sidebar {
-    width: 220px;
+    width: 210px;
     max-width: 42%;
-    padding: 12px;
-    background-color: #222426;
+    flex-shrink: 0;
+    background-color: var(--surface);
+    border-left-width: 1px;
+    border-left-color: var(--line);
 }
-.sidebar Label { margin-top: 12px; margin-bottom: 4px; }
+.section {
+    padding: 9px 10px 10px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--line);
+}
+.section > .caption { margin-bottom: 7px; }
 #scenes, #effects { flex-direction: row; flex-wrap: wrap; }
 .sidebar Button {
-    width: 47%;
-    min-height: 28px;
-    margin: 2px 1%;
-    padding: 0 4px;
-    background-color: #34383b;
-    color: #f2f3f4;
+    flex-grow: 1;
+    flex-basis: 45%;
+    min-width: 0;
+    min-height: 26px;
+    margin: 1px;
+    padding: 3px 7px;
+    border-width: 1px;
+    border-color: var(--control);
+    border-radius: 0;
+    background-image: none;
+    background-color: var(--control);
+    color: var(--ink);
+    font-size: 13px;
+    white-space: normal;
+    -unity-text-align: middle-left;
 }
-.sidebar Button:disabled { color: white; background-color: #466354; opacity: 1; }
-#cameraPreview { height: 108px; }
+.sidebar Button:hover { background-color: var(--hover); }
+.sidebar Button:focus { border-color: #bcbcbc; }
+.sidebar Button:active { background-color: #545454; }
+.sidebar Button:disabled {
+    background-color: #dedede;
+    border-color: #dedede;
+    color: #151515;
+    -unity-font-style: bold;
+    opacity: 1;
+}
+
 #sourceDropdown { min-width: 0; margin: 0; }
-#statusLabel { font-size: 12px; color: #c6c8ca; }
-.sidebar Button:hover { background-color: #484d50; }
-#sourceDropdown .unity-base-popup-field__input { background-color: #34383b; color: #f2f3f4; }
+#sourceDropdown .unity-base-popup-field__input {
+    height: 28px;
+    margin: 0;
+    padding: 0 7px;
+    border-radius: 0;
+    border-width: 1px;
+    border-color: #4c4c4c;
+    background-image: none;
+    background-color: var(--control);
+}
+#sourceDropdown:hover .unity-base-popup-field__input { background-color: var(--hover); }
+#sourceDropdown:focus .unity-base-popup-field__input { border-color: #bcbcbc; }
+#sourceDropdown .unity-base-popup-field__text {
+    flex-grow: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    color: var(--ink);
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+#sourceDropdown .unity-base-popup-field__arrow {
+    background-image: none;
+    width: 7px; height: 7px;
+    margin: 0 3px 3px 6px;
+    border-width: 0 1px 1px 0;
+    border-color: var(--ink);
+    rotate: 45deg;
+}
+#cameraPreview { margin-top: 6px; height: 96px; background-color: #090909; }
+.readout { margin-top: 5px; }
+.section Toggle { margin: 6px 1px 0; color: var(--ink); font-size: 13px; }
+.section Toggle .unity-toggle__checkmark {
+    border-radius: 0;
+    border-color: #777777;
+    background-color: var(--control);
+}
+.section Toggle:checked .unity-toggle__checkmark {
+    border-color: #dedede;
+    background-color: #dedede;
+    -unity-background-image-tint-color: #151515;
+}

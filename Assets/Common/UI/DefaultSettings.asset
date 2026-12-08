@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 19101, guid: 0000000000000000e000000000000000, type: 0}
   m_Name: DefaultSettings
   m_EditorClassIdentifier: 
-  themeUss: {fileID: -4733365628477956816, guid: fc13e98ced2863a498ac563b785f68af, type: 3}
+  themeUss: {fileID: -4733365628477956816, guid: 8ecc7b7b224a4703b9f4f45bea2932c4, type: 3}
   m_DisableNoThemeWarning: 0
   m_TargetTexture: {fileID: 0}
   m_RenderMode: 0
