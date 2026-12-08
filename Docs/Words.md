@@ -7,7 +7,16 @@ to the shared operator preview and audience display.
 See the [Words scene](../Assets/Words/Words.unity) and the
 [live concert output layout](live-show.md#video-output).
 
-Only the white lettering is visible against black. Each word bends and
+Press **Halftone Scan** or **Space** to sweep a monochrome halftone of
+the performer up the silhouette. The band clears behind itself and leaves
+the stage after two seconds. Trigger it again to restart at the bottom.
+
+Small white particles drift toward the camera at different speeds across
+the black background. The performer occludes them throughout the scan.
+Use **Background Particles** on the operator panel to hide or show them.
+They are visible when the scene opens.
+
+Each word bends and
 twists like a short ribbon as it approaches the camera. The letters follow
 one another around turns while other words cross their path in different
 directions. The scene draws 225 instances from a vocabulary of 30 words,
