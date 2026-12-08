@@ -13,8 +13,8 @@ the stage after two seconds. Trigger it again to restart at the bottom.
 
 Small white particles drift toward the camera at different speeds across
 the black background. The performer occludes them throughout the scan.
-Use **Background Particles** on the operator panel to hide or show them.
-They are visible when the scene opens.
+Use **Background Particles** on the operator panel to stop or resume emission.
+Particles already in flight finish their paths. Emission starts enabled.
 
 Each word bends and
 twists like a short ribbon as it approaches the camera. The letters follow

@@ -22,6 +22,9 @@ public sealed class WordsController : MonoBehaviour
     const int Segments = 32;
     const int WordCount = 225;
     const int ParticleCount = 360;
+    readonly (float speed, float offset, int cycle, bool alive)[] _flights =
+        new (float, float, int, bool)[ParticleCount];
+    readonly float[] _particleTravel = new float[ParticleCount];
     Material _material;
     Material _scanMaterial;
     Material _particleMaterial;
@@ -32,6 +35,10 @@ public sealed class WordsController : MonoBehaviour
 
     void OnEnable()
     {
+        var random = new System.Random(0);
+        for (var i = 0; i < ParticleCount; i++)
+            _flights[i] = (Mathf.Lerp(0.156f, 0.456f, (float)random.NextDouble()),
+                           (float)random.NextDouble(), -1, false);
         _scanStart = double.NegativeInfinity;
         _particleMaterial = new Material(_particleShader);
         _scanMaterial = new Material(_scanShader);
@@ -91,8 +98,31 @@ public sealed class WordsController : MonoBehaviour
         _scanMaterial.SetTexture("_Matte", _matte);
     }
 
+    bool UpdateParticleFlights()
+    {
+        var time = Time.timeSinceLevelLoad;
+        var anyAlive = false;
+        for (var i = 0; i < ParticleCount; i++)
+        {
+            ref var flight = ref _flights[i];
+            var travel = time * flight.speed + flight.offset;
+            var cycle = Mathf.FloorToInt(travel);
+            // Latch emission at each birth so later cues cannot interrupt or revive a flight.
+            if (cycle != flight.cycle)
+            {
+                flight.cycle = cycle;
+                flight.alive = _particles.value;
+            }
+            _particleTravel[i] = flight.alive ? travel : -1;
+            anyAlive |= flight.alive;
+        }
+        if (anyAlive) _particleMaterial.SetFloatArray("_ParticleTravel", _particleTravel);
+        return anyAlive;
+    }
+
     void LateUpdate()
     {
+        var drawParticles = UpdateParticleFlights();
         if (_matte == null) return;
         var draw = new RenderParams(_material)
         {
@@ -103,7 +133,7 @@ public sealed class WordsController : MonoBehaviour
         };
         Graphics.RenderPrimitives(draw, MeshTopology.Triangles, Segments * 6, WordCount);
 
-        if (_particles.value)
+        if (drawParticles)
         {
             draw.material = _particleMaterial;
             Graphics.RenderPrimitives(draw, MeshTopology.Triangles, 6, ParticleCount);
