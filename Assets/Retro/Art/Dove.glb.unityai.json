@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "name": "unity-ai",
+    "version": "0.4.0-alpha.2"
+  },
+  "digitalSourceType": "trainedAlgorithmicMedia",
+  "modelId": "model3d-tripo-p2",
+  "orgId": "12815",
+  "jobId": "01a25971-d383-7c43-99a5-ed0a12e50d03",
+  "assetId": "01a25973-086f-7166-b010-189b52b8d459",
+  "approval": "yes",
+  "modelName": "Tripo P2",
+  "modality": "Model3d",
+  "params": {
+    "face_limit": 384,
+    "orientation": "align_image",
+    "reference_image": "01a25971-cae8-7544-8fcc-c2997051dcfa"
+  },
+  "inputs": [
+    {
+      "param": "reference_image",
+      "file": "Dove.png",
+      "assetId": "01a25971-cae8-7544-8fcc-c2997051dcfa"
+    }
+  ],
+  "output": {
+    "format": "glb",
+    "sha256": "81c70ceb7579dd86448e6d82ae4b803fc4e1d4bee97bd5faa08128aa60acdfd7",
+    "generationId": "01a25971-d383-7c43-99a5-ed0a12e50d03"
+  },
+  "edits": [
+    {
+      "kind": "flat-shading",
+      "at": "2026-12-09T06:18:43.7566180+00:00",
+      "from": [
+        {
+          "file": "Dove.glb",
+          "sha256": "85bc133d0526c71f89166f9228275f4df3f879b60d169226fe06b3beb2aa37c9"
+        }
+      ],
+      "detail": "Use a constant face normal on each generated triangle for the Retro object viewer."
+    }
+  ],
+  "createdAt": "2026-12-09T06:18:43.7566180+00:00"
+}

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Sturm.Dashboard;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 using Random = UnityEngine.Random;
 
@@ -15,15 +16,22 @@ public sealed class RetroController : MonitorController
     static readonly (Instrument kind, string title, string legend, Rect placement)[] Catalog =
     {
         (Instrument.Heart, "Heart", "Object viewer", new(.07f, .12f, .47f, .59f)),
+        (Instrument.Dove, "Dove", "Object viewer", new(.82f, .12f, .47f, .59f)),
+        (Instrument.Handshake, "Handshake", "Object viewer", new(.14f, .82f, .47f, .59f)),
+        (Instrument.Smiley, "Smiley", "Object viewer", new(.82f, .82f, .47f, .59f)),
         (Instrument.Spectrum, "Spectrum Analyzer", "32 bands  /  Log frequency", new(.88f, .88f, .45f, .37f)),
         (Instrument.Level, "Input Levels", "Stereo  /  dBFS", new(.14f, .80f, .35f, .29f)),
         (Instrument.Wave, "Oscilloscope", "Channel 1  /  256 samples", new(.94f, .12f, .48f, .35f)),
         (Instrument.Bands, "Filter Bank", "Low, mid, high  /  %", new(.88f, .66f, .36f, .35f)),
-        (Instrument.Camera, "Video Input", "Video digitizer  /  Luma", new(.10f, .64f, .49f, .55f)),
+        (Instrument.Camera, "Video Input", "Video digitizer  /  Luma", new(.045f, .5f, .56f, .66f)),
         (Instrument.Mask, "Silhouette", "Person matte  /  RVM", new(.82f, .46f, .37f, .55f)),
         (Instrument.Pose, "Motion Tracker", "17 landmarks  /  MoveNet", new(.47f, .22f, .41f, .57f)),
-        (Instrument.Vu, "VU Meter", "Volume units", new(.23f, .95f, .35f, .34f))
+        (Instrument.Vu, "VU Meter", "Volume units", new(.95f, .5f, .35f, .40f))
     };
+
+    [SerializeField] GameObject _dove = null;
+    [SerializeField] GameObject _handshake = null;
+    [SerializeField] GameObject _smiley = null;
 
     readonly List<RetroWindow> _open = new();
     readonly List<RetroWindow> _closed = new();
@@ -37,7 +45,11 @@ public sealed class RetroController : MonitorController
     const float ZoomStepTime = 0.04f;
     Label _clock;
     int _minute;
-    float _nextChange;
+    int _pendingCues;
+    Toggle _dance, _confettiToggle;
+    RetroConfetti _confetti;
+    VisualElement _effects;
+    protected override VisualElement EffectControls => _effects;
 
     // One layout point is one desktop pixel, including Painter2D strokes.
     [SerializeField] Vector2Int _resolution = new(640, 360);
@@ -45,13 +57,25 @@ public sealed class RetroController : MonitorController
     [SerializeField] PanelRenderer _desktopRenderer = null;
     protected override PanelRenderer StageRenderer => _desktopRenderer;
 
+    PanelSettings _desktopSettings;
     Image _display;
     RenderTexture _screen;
 
     protected override void OnEnable()
     {
+        RegisterModel(Instrument.Dove, _dove);
+        RegisterModel(Instrument.Handshake, _handshake);
+        RegisterModel(Instrument.Smiley, _smiley);
+        _desktopSettings = _desktopRenderer.panelSettings;
         ResizeScreen();
         GetComponent<PanelRenderer>().RegisterUIReloadCallback(BindDisplay);
+        _dance = new Toggle { text = "Dance" };
+        _confettiToggle = new Toggle { text = "Confetti" };
+        _effects = new VisualElement();
+        _effects.Add(_dance);
+        _effects.Add(_confettiToggle);
+        Controls.SetEffects(new[] { "Switch Window (Space)" }, "CUE");
+        Controls.EffectSelected += OnWindowCue;
         base.OnEnable();
     }
 
@@ -69,7 +93,7 @@ public sealed class RetroController : MonitorController
             wrapMode = TextureWrapMode.Clamp
         };
         _screen.Create();
-        _desktopRenderer.panelSettings.targetTexture = _screen;
+        _desktopSettings.targetTexture = _screen;
         if (_display != null) _display.image = _screen;
         if (previous != null) Destroy(previous);
     }
@@ -82,11 +106,14 @@ public sealed class RetroController : MonitorController
 
     protected override void OnDisable()
     {
+        Controls.EffectSelected -= OnWindowCue;
         base.OnDisable();
         GetComponent<PanelRenderer>().UnregisterUIReloadCallback(BindDisplay);
-        if (_display != null) _display.image = null;
+        if (_display is { resourcesReleased: false }) _display.image = null;
         _display = null;
-        _desktopRenderer.panelSettings.targetTexture = null;
+        if (_desktopSettings != null && _desktopSettings.targetTexture == _screen)
+            _desktopSettings.targetTexture = null;
+        _desktopSettings = null;
         Destroy(_screen);
         _screen = null;
     }
@@ -94,6 +121,8 @@ public sealed class RetroController : MonitorController
     protected override void BindView(VisualElement stage)
     {
         _desktop = stage.Q("windows");
+        _confetti = new RetroConfetti();
+        stage.Q("desktop").Insert(0, _confetti);
         _driveIcon = stage.Q(className: "disk-icon");
         _zoom = stage.Q("zoom");
         _zoom.generateVisualContent += DrawZoom;
@@ -102,20 +131,28 @@ public sealed class RetroController : MonitorController
         foreach (var (kind, title, legend, placement) in Catalog)
             _closed.Add(new RetroWindow(kind, title, legend, placement, this));
 
-        foreach (var kind in new[] { Instrument.Heart, Instrument.Spectrum, Instrument.Vu, Instrument.Wave })
+        foreach (var kind in new[] { Instrument.Camera, Instrument.Vu })
             Open(_closed.Find(w => w.Kind == kind), Vector2.zero);
 
         _desktop.RegisterCallback<GeometryChangedEvent>(OnResize);
-        _nextChange = Time.unscaledTime + 4;
     }
 
     void Open(RetroWindow window, Vector2 offset)
     {
-        if (_open.Count > 0) _open[^1].RemoveFromClassList("front");
+        // Track opening order for the next close cue. Only the visual tree
+        // moves Video Input ahead of newer windows.
         _closed.Remove(window);
         _open.Add(window);
-        _desktop.Add(window);
-        window.AddToClassList("front");
+        var index = _desktop.childCount;
+        if (index > 0)
+        {
+            var front = (RetroWindow)_desktop[index - 1];
+            front.RemoveFromClassList("front");
+            if (front.Kind == Instrument.Camera) index--;
+        }
+        _desktop.Insert(index, window);
+        _desktop[_desktop.childCount - 1].AddToClassList("front");
+        window.ResetDance();
         window.Offset = offset;
         window.Place(_desktop.contentRect.size);
     }
@@ -145,10 +182,11 @@ public sealed class RetroController : MonitorController
         {
             if (!_opening)
             {
+                _zoomWindow.RemoveFromClassList("front");
                 _zoomWindow.RemoveFromHierarchy();
                 _open.Remove(_zoomWindow);
                 _closed.Add(_zoomWindow);
-                _open[^1].AddToClassList("front");
+                _desktop[_desktop.childCount - 1].AddToClassList("front");
             }
             _zoomWindow.visible = true;
             _zoomWindow = null;
@@ -189,6 +227,7 @@ public sealed class RetroController : MonitorController
     {
         ResizeScreen();
         if (_desktop == null) return;
+        _confetti.Advance(_confettiToggle.value, Time.unscaledDeltaTime);
         var now = DateTime.Now;
         if (now.Minute != _minute)
         {
@@ -196,34 +235,80 @@ public sealed class RetroController : MonitorController
             _minute = now.Minute;
         }
 
-        if (_zoomWindow == null && Time.unscaledTime >= _nextChange)
-        {
-            // Keep enough instruments visible for the stage picture to read,
-            // and leave enough exposed desktop for each new arrival to register.
-            if (_open.Count <= 3 || (_open.Count < 6 && Random.value < 0.5f))
-            {
-                var window = _closed[Random.Range(0, _closed.Count)];
-                Open(window, Random.insideUnitCircle * 0.28f);
-                BeginZoom(window, true);
-            }
-            else
-                BeginZoom(_open[Random.Range(0, _open.Count)], false);
-            _nextChange = Time.unscaledTime + Random.Range(1.8f, 4.4f);
-        }
+        if (Keyboard.current?.spaceKey.wasPressedThisFrame == true) _pendingCues++;
         if (_zoomWindow != null) UpdateZoom();
-        foreach (var window in _open) window.Refresh();
+        if (_zoomWindow == null && _pendingCues > 0)
+        {
+            _pendingCues--;
+            SwitchWindow();
+        }
+        foreach (var window in _open)
+        {
+            window.UpdateDance(Time.unscaledTime, _dance.value && window.visible);
+            window.Refresh();
+        }
+    }
+
+    void OnWindowCue(int index) => _pendingCues++;
+
+    void SwitchWindow()
+    {
+        if (_open.Count == 5)
+        {
+            BeginZoom(_open[0], false);
+            return;
+        }
+
+        var window = _closed.Find(w => w.Kind == Instrument.Camera)
+                  ?? _closed[Random.Range(0, _closed.Count)];
+        Open(window, ChooseOffset(window));
+        BeginZoom(window, true);
+    }
+
+    Vector2 ChooseOffset(RetroWindow window)
+    {
+        var size = _desktop.contentRect.size;
+        // Video Input stays in front, so it can use the whole desk.
+        if (window.Kind == Instrument.Camera)
+            return new Vector2(Random.value, Random.value) - window.DefaultAnchor(size);
+
+        var best = Random.insideUnitCircle * 0.28f;
+        if (!(size.x > 0 && size.y > 0)) return best;
+
+        // Give the usual neighborhood first chance, then sample farther
+        // across the desk if the other instruments are already using it.
+        var bestArea = float.PositiveInfinity;
+        for (var i = 0; i < 16; i++)
+        {
+            var offset = i == 0 ? best : new Vector2(Random.Range(-1f, 1f), Random.Range(-1f, 1f));
+            var frame = window.FrameAt(size, offset);
+            var area = 0f;
+            foreach (var other in _open)
+            {
+                var min = Vector2.Max(frame.min, other.Frame.min);
+                var max = Vector2.Min(frame.max, other.Frame.max);
+                area += Mathf.Max(0, max.x - min.x) * Mathf.Max(0, max.y - min.y);
+            }
+            if (area == 0) return offset;
+            if (area < bestArea) (best, bestArea) = (offset, area);
+        }
+        return best;
     }
 
     protected override void ReleaseView()
     {
-        if (_desktop != null)
+        // The panel can release its tree before the controller is disabled.
+        if (_desktop is { resourcesReleased: false })
         {
             _zoom.generateVisualContent -= DrawZoom;
             _desktop.UnregisterCallback<GeometryChangedEvent>(OnResize);
             _desktop.Clear();
+            _confetti.RemoveFromHierarchy();
         }
+        _pendingCues = 0;
         _open.Clear();
         _closed.Clear();
+        _confetti = null;
         _desktop = null;
         _zoom = _driveIcon = null;
         _zoomWindow = null;

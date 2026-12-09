@@ -2,7 +2,24 @@
 
 Use the scene buttons to switch to [Retro](../Assets/Retro/Retro.unity). A Classic
 Macintosh-style desktop displays the live video and audio instruments in
-windows that open and close automatically.
+windows. The desktop starts with Video Input on the left and VU Meter on the
+right. Video Input stays in front while it is open.
+
+Click **Switch Window (Space)** on the operator panel or press Space to cue
+one operation. With fewer than five windows, the cue opens a randomly chosen
+instrument that is currently closed, giving Video Input priority if it is
+missing. With five windows, the cue closes the oldest. Cues received during
+an animation run in order as each animation finishes.
+
+Heart, Dove, Handshake and Smiley are separate windows in the random draw.
+Several models can appear on the desktop at the same time.
+
+Turn on **Dance** to make each open window hop from side to side at its own
+pace. Turn it off to let each window land and hold its position.
+
+Turn on **Confetti** to scatter fluttering paper behind the desktop icons and
+windows. Emission starts switched off. Pieces appear throughout the desktop
+and last 1.5 seconds. Switching it off lets the remaining pieces finish.
 
 Use the input selector to choose a webcam or an MP4 from
 `Assets/StreamingAssets`. As in [Dashboard](Dashboard.md), the audio

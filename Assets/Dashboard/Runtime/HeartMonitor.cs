@@ -15,6 +15,8 @@ sealed class HeartMonitor
     readonly MaterialPropertyBlock _satelliteSurface = new();
     readonly CommandBuffer _commands = new() { name = "Dashboard Heart" };
 
+    int _renderedFrame = -1;
+
     static float Sway(float t, float channel)
       => Mathf.PerlinNoise(t, channel) * 2 - 1;
 
@@ -49,7 +51,7 @@ sealed class HeartMonitor
         _satelliteSurface.SetTexture("_MainTex", Texture2D.grayTexture);
 
         Image = new RenderTexture(192, 160, 16, RenderTextureFormat.ARGB32)
-          { name = "Dashboard Heart", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+          { name = model.name, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
         const float halfHeight = 0.58f;
         var halfWidth = halfHeight * Image.width / Image.height;
         var projection = Matrix4x4.Ortho(-halfWidth, halfWidth, -halfHeight, halfHeight, -1, 1);
@@ -58,6 +60,9 @@ sealed class HeartMonitor
 
     public void Render(float time, float bass)
     {
+        // Both Dashboard pages can show the same model during a transition.
+        if (_renderedFrame == Time.frameCount) return;
+        _renderedFrame = Time.frameCount;
         var t = time * 0.30f;
         var rotation = Quaternion.Euler(12 + 30 * Sway(t, 1.7f),
                                         18 + 68 * Sway(t, 7.3f),
