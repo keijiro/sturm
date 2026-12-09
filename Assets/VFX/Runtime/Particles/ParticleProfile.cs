@@ -4,6 +4,7 @@ using UnityEngine.Serialization;
 namespace Sturm.Vfx
 {
 
+public enum ParticleEmitter { Silhouette, Meteors }
 public enum ParticleShape { Point, Polygon }
 
 // Everything that distinguishes one particle effect from another. A new look
@@ -13,13 +14,16 @@ public sealed class ParticleProfile : ScriptableObject
 {
     // Emission
 
+    [field:SerializeField]
+    public ParticleEmitter Emitter { get; set; }
+
     // Upper bound on live particles. Size it to EmissionRate * Lifetime;
     // when it is smaller, the oldest particles are recycled early.
     [field:SerializeField, Min(1024)]
     public int Capacity { get; set; } = 1 << 19;
 
-    // Particles per second while the whole frame is body. Partial coverage
-    // lowers the actual rate, since emission samples the matte.
+    // Particles per second across all emitters. Silhouette emission is
+    // further reduced by the coverage and brightness of the matte.
     [field:SerializeField, Min(0)]
     public float EmissionRate { get; set; } = 200000;
 
@@ -80,6 +84,11 @@ public sealed class ParticleProfile : ScriptableObject
 
     [field:SerializeField, ColorUsage(false, true)]
     public Color BaseColor { get; set; } = Color.white;
+
+    // A companion layer can follow another layer's palette while keeping
+    // its own brightness envelope and response to the camera image.
+    [field:SerializeField]
+    public ParticleProfile ColorProfile { get; set; }
 
     // Source color: how the camera image at the emission point shows through.
     // The three ways combine, so an effect can mix them.

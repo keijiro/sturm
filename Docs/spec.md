@@ -15,7 +15,7 @@ Target: macOS (Metal) on Unity 6000.7. Matting runs RVM through Core ML
   back after a reboot or a re-plug is picked again even if its index moved.
 - MP4 sources loop. Video has no audio output.
 - A source that fails (camera denied or silent, missing or undecodable video)
-  shows its reason in the status line and leaves the stage empty; it never
+  shows its reason in the status line and leaves camera-driven layers empty; it never
   falls back to another source on its own.
 
 ## Matting and reset
@@ -33,6 +33,9 @@ Target: macOS (Metal) on Unity 6000.7. Matting runs RVM through Core ML
 - Exactly one preset emits at a time. Switching is never a cut: the old
   preset's particles live out their lifetimes while the new one starts, and the
   rim light glides to the new values over about a second.
+- Nebula combines the camera-driven grains with six receding meteor trails.
+  The trails share Nebula’s palette and emit even without a camera image.
+  The Meteors preset shows the same trails on their own.
 - Preset selection wraps around at both ends and is remembered across runs.
 - Adding a look should need only a new `ParticleProfile` asset and a preset in
   the scene, never new shader code.

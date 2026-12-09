@@ -393,6 +393,8 @@ public static class Build
 
         // Effect presets
         var effects = new GameObject("Effects").transform;
+        var meteors = MeteorProfile(profiles.nebula);
+        var nebulaLight = new Color32(0x70, 0x90, 0xff, 0xff);
         var presets = new[]
         {
             Preset("Stardust", effects, emitter, new Color32(0x8a, 0xb2, 0xcc, 0xff), 1.5f,
@@ -401,10 +403,10 @@ public static class Build
                    profiles.stardust, profiles.geometry),
             Preset("Ash", effects, emitter, new Color32(0xc8, 0xc8, 0xc8, 0xff), 1.2f,
                    profiles.ash),
-            Preset("Nebula", effects, emitter, new Color32(0x70, 0x90, 0xff, 0xff), 1.5f,
-                   profiles.nebula),
+            Preset("Nebula", effects, emitter, nebulaLight, 1.5f, profiles.nebula, meteors),
             Preset("Ember", effects, emitter, new Color32(0xff, 0x9a, 0x50, 0xff), 1.5f,
-                   profiles.ember)
+                   profiles.ember),
+            Preset("Meteors", effects, emitter, nebulaLight, 0, meteors)
         };
 
         // Overlay UI and the app controller
@@ -429,6 +431,30 @@ public static class Build
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
+    }
+
+    static ParticleProfile MeteorProfile(ParticleProfile nebula)
+    {
+        return Profile("Meteors", p =>
+        {
+            p.Emitter = ParticleEmitter.Meteors;
+            p.Capacity = 8192;
+            p.EmissionRate = 4800;
+            p.Lifetime = 1.4f;
+            p.LifetimeRandomness = 0.3f;
+            p.InitialSpread = 0.035f;
+            p.Gravity = Vector3.zero;
+            p.NoiseAmplitude = 0.025f;
+            p.ColorProfile = nebula;
+            p.Intensity = 3;
+            p.PointRadius = 1.35f;
+            p.Aperture = 0;
+            p.StrayRatio = 0;
+            p.ColorOverLife = Gradient((0, Color.white),
+                                       (0.2f, new Color(0.7f, 0.84f, 1)),
+                                       (1, new Color(0.25f, 0.4f, 0.9f)),
+                                       (0, 1), (0.25f, 0.45f), (1, 0));
+        });
     }
 
     static EffectPreset Preset(string name, Transform parent, Silhouette source,

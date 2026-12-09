@@ -78,6 +78,7 @@ public sealed class ParticleEffect : MonoBehaviour
     float _emitRemainder;
     float _idleTime;
     float _noiseTime;
+    float _meteorTime;
 
     void EnsureResources()
     {
@@ -157,29 +158,40 @@ public sealed class ParticleEffect : MonoBehaviour
     {
         var p = Profile;
         var source = Source;
-        if (!Emitting || source == null || !source.IsReady)
+        var meteors = p.Emitter == ParticleEmitter.Meteors;
+        if (!Emitting || (!meteors && (source == null || !source.IsReady)))
         {
             _emitRemainder = 0;
             return;
         }
 
+        if (meteors) _meteorTime += dt;
         _emitRemainder += p.EmissionRate * dt;
         var count = Mathf.Min((int)_emitRemainder, _capacity);
         _emitRemainder -= (int)_emitRemainder;
         if (count == 0) return;
 
-        var kernel = _compute.FindKernel("Emit");
+        var kernel = _compute.FindKernel(meteors ? "EmitMeteors" : "Emit");
         _compute.SetBuffer(kernel, ShaderIDs.Particles, _particles);
-        _compute.SetTexture(kernel, ShaderIDs.EmissionMap, source.EmissionMap);
-        _compute.SetTexture(kernel, ShaderIDs.ColorMap, source.ColorMap);
         _compute.SetInt(ShaderIDs.EmitHead, (int)_head);
         _compute.SetInt(ShaderIDs.EmitCount, count);
-        _compute.SetInt(ShaderIDs.EmitTries, EmitTries);
         _compute.SetInt(ShaderIDs.Seed, (int)(_frame * 7919 + (uint)GetHashCode()));
-        _compute.SetMatrix(ShaderIDs.EmitterMatrix, source.transform.localToWorldMatrix);
-        _compute.SetVector(ShaderIDs.EmitterSize, new Vector2(source.Aspect, 1));
-        _compute.SetFloat(ShaderIDs.EmitterThickness, p.Thickness);
-        _compute.SetFloat(ShaderIDs.RimBias, p.RimBias);
+        if (meteors)
+        {
+            _compute.SetFloat("_MeteorTime", _meteorTime);
+            _compute.SetInt("_MeteorSeed", GetHashCode());
+            _compute.SetMatrix(ShaderIDs.EmitterMatrix, transform.localToWorldMatrix);
+        }
+        else
+        {
+            _compute.SetTexture(kernel, ShaderIDs.EmissionMap, source.EmissionMap);
+            _compute.SetTexture(kernel, ShaderIDs.ColorMap, source.ColorMap);
+            _compute.SetInt(ShaderIDs.EmitTries, EmitTries);
+            _compute.SetMatrix(ShaderIDs.EmitterMatrix, source.transform.localToWorldMatrix);
+            _compute.SetVector(ShaderIDs.EmitterSize, new Vector2(source.Aspect, 1));
+            _compute.SetFloat(ShaderIDs.EmitterThickness, p.Thickness);
+            _compute.SetFloat(ShaderIDs.RimBias, p.RimBias);
+        }
         _compute.SetVector(ShaderIDs.Lifetime, new Vector2(p.Lifetime, p.LifetimeRandomness));
         _compute.SetVector(ShaderIDs.InitialVelocity, p.InitialVelocity);
         _compute.SetFloat(ShaderIDs.InitialSpread, p.InitialSpread);
@@ -193,18 +205,19 @@ public sealed class ParticleEffect : MonoBehaviour
     {
         var p = Profile;
 
-        BakeGradient(p.ColorOverLife);
+        var colors = p.ColorProfile != null ? p.ColorProfile : p;
+        BakeGradient(colors.ColorOverLife, p.ColorOverLife);
 
         var focus = Source != null ? Source.transform.position : Vector3.zero;
 
         _material.SetBuffer(ShaderIDs.Particles, _particles);
         _material.SetTexture(ShaderIDs.ColorOverLife, _gradient);
-        _material.SetVector(ShaderIDs.BaseColor, p.BaseColor.linear);
+        _material.SetVector(ShaderIDs.BaseColor, colors.BaseColor.linear);
         _material.SetFloat(ShaderIDs.SourceTint, p.SourceTint);
         _material.SetFloat(ShaderIDs.SourceLuminance, p.SourceLuminance);
         _material.SetFloat(ShaderIDs.SourceAdd, p.SourceAdd);
         _material.SetVector(ShaderIDs.LightHue, LightHue());
-        _material.SetFloat(ShaderIDs.LightTint, p.LightTint);
+        _material.SetFloat(ShaderIDs.LightTint, colors.LightTint);
         _material.SetFloat(ShaderIDs.Intensity, p.Intensity);
         _material.SetFloat(ShaderIDs.IntensityRandomness, p.IntensityRandomness);
         _material.SetFloat(ShaderIDs.Twinkle, p.Twinkle);
@@ -255,11 +268,13 @@ public sealed class ParticleEffect : MonoBehaviour
 
     // Rebaked every frame so that edits to the profile show up live. It is
     // 128 evaluations and a 1 KB upload.
-    void BakeGradient(Gradient gradient)
+    void BakeGradient(Gradient colors, Gradient envelope)
     {
         for (var i = 0; i < GradientWidth; i++)
         {
-            var c = gradient.Evaluate((float)i / (GradientWidth - 1));
+            var t = (float)i / (GradientWidth - 1);
+            var c = colors.Evaluate(t);
+            if (envelope != colors) c.a = envelope.Evaluate(t).a;
             _gradientPixels[i] = c.linear;
         }
         _gradient.SetPixels(_gradientPixels);

@@ -7,6 +7,7 @@
 
 #pragma kernel Clear
 #pragma kernel Emit
+#pragma kernel EmitMeteors
 #pragma kernel Update
 
 #include "ParticleCommon.hlsl"
@@ -21,6 +22,8 @@ uint _EmitHead;
 uint _EmitCount;
 uint _EmitTries;
 uint _Seed;
+uint _MeteorSeed;
+float _MeteorTime;
 
 float4x4 _EmitterMatrix;
 float2 _EmitterSize;
@@ -112,6 +115,34 @@ void Emit(uint id : SV_DispatchThreadID)
     }
 
     _Particles[index] = p;
+}
+
+// Each of six heads follows one straight flight. Stagger the phases so a
+// distant head is replaced on its own. Sampling the birth time inside the
+// display frame keeps the trail continuous without joining successive paths.
+[numthreads(64, 1, 1)]
+void EmitMeteors(uint id : SV_DispatchThreadID)
+{
+    if (id >= _EmitCount) return;
+    uint seed = PcgHash(PcgHash(_Seed) ^ id);
+    uint lane = (_EmitHead + id) % 6;
+    uint path = PcgHash(_MeteorSeed + lane);
+    float duration = lerp(6, 9, NextRandom(path));
+    float time = (_MeteorTime - NextRandom(seed) * _DeltaTime) / duration + lane / 6.0;
+    path = PcgHash(path ^ (uint)floor(time));
+    float angle = NextRandom(path) * 6.28318530718;
+    float2 axis = float2(cos(angle), sin(angle));
+    float2 nearXY = axis * float2(0.46, 0.25) * lerp(0.6, 1, NextRandom(path));
+    float2 farXY = -axis * float2(1.5, 0.85) + float2(NextRandom(path) - 0.5,
+                                                        NextRandom(path) - 0.5);
+    float3 position = lerp(float3(nearXY, -0.95), float3(farXY, 2.8), frac(time));
+    Particle p = (Particle)0;
+    p.position = mul(_EmitterMatrix, float4(position, 1)).xyz;
+    p.velocity = mul((float3x3)_EmitterMatrix, RandomUnitVector(seed) * _InitialSpread + _InitialVelocity);
+    p.life = _Lifetime.x * (1 - _Lifetime.y * NextRandom(seed));
+    p.color = 1;
+    p.random = NextRandom(seed);
+    _Particles[(_EmitHead + id) % _Capacity] = p;
 }
 
 // Strays leave the flow along the view axis, three in four toward the
