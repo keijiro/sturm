@@ -53,6 +53,14 @@ public sealed class Silhouette : MonoBehaviour
     [field:SerializeField, Range(0, 3)]
     public float GlowWidth { get; set; } = 2;
 
+    // Afterimage
+
+    [field:SerializeField, Range(0.02f, 1)]
+    public float TrailHalfLife { get; set; } = 0.2f;
+
+    [field:SerializeField, Range(0, 1)]
+    public float TrailStrength { get; set; } = 0.3f;
+
     // Display
 
     // HDR multiplier on the plane. Values above one feed the bloom.
@@ -101,6 +109,9 @@ public sealed class Silhouette : MonoBehaviour
     void OnDisable()
     {
         for (var i = 0; i < LevelCount; i++) ReleaseTexture(ref _levels[i]);
+        ReleaseTexture(ref _history);
+        ReleaseTexture(ref _nextHistory);
+        _historyValid = false;
         ReleaseTexture(ref _composite);
         ReleaseTexture(ref _emission);
         DestroyObject(ref _filter);
@@ -112,13 +123,34 @@ public sealed class Silhouette : MonoBehaviour
     void LateUpdate()
     {
         if (_filter == null || _display == null) return;
-        if (Matte == null || Matte.width <= 0 || Matte.height <= 0) return;
+        if (Matte == null || Matte.width <= 0 || Matte.height <= 0)
+        {
+            _historyValid = false;
+            return;
+        }
 
         UpdatePyramid(Matte);
         SetFilterProperties();
+        if (_composite == null || _composite.width != Matte.width ||
+            _composite.height != Matte.height) _historyValid = false;
+
+        var level = _levels[0];
+        EnsureTexture(ref _nextHistory, level.width, level.height,
+                      GraphicsFormat.R16G16B16A16_SFloat, "Silhouette Rim History");
+        _filter.SetTexture("_History", _historyValid ? (Texture)_history : Texture2D.blackTexture);
+        var dt = Time.deltaTime;
+        _filter.SetFloat("_TrailDecay", Mathf.Pow(0.5f, dt / Mathf.Max(0.001f, TrailHalfLife)));
+        _filter.SetFloat("_TrailStrength", TrailStrength);
+        _filter.SetVector("_TrailStep", new Vector2(1f / level.width, 1f / level.height)
+                                        * Mathf.Sqrt(dt * 60));
+
         EnsureTexture(ref _composite, Matte.width, Matte.height,
                       GraphicsFormat.R16G16B16A16_SFloat, "Silhouette Composite");
         Graphics.Blit(Matte, _composite, _filter, CompositePass);
+        Graphics.Blit(_composite, _nextHistory, _filter, HistoryPass);
+        (_history, _nextHistory) = (_nextHistory, _history);
+        _historyValid = true;
+
         EnsureTexture(ref _emission, _levels[0].width, _levels[0].height,
                       GraphicsFormat.R16G16B16A16_SFloat, "Silhouette Emission");
         Graphics.Blit(Matte, _emission, _filter, EmissionPass);
@@ -135,6 +167,7 @@ public sealed class Silhouette : MonoBehaviour
     const int BlurVPass = 3;
     const int CompositePass = 4;
     const int EmissionPass = 5;
+    const int HistoryPass = 6;
 
     static readonly int[] LevelIDs =
     {
@@ -151,6 +184,8 @@ public sealed class Silhouette : MonoBehaviour
     readonly RenderTexture[] _levels = new RenderTexture[LevelCount];
     Material _filter;
     Material _display;
+    RenderTexture _history, _nextHistory;
+    bool _historyValid;
     RenderTexture _composite;
     RenderTexture _emission;
 

@@ -36,6 +36,11 @@ float _GlowIntensity;
 float _BodyColor;
 float _EdgeFade;
 
+sampler2D _History;
+float _TrailStrength;
+float _TrailDecay;
+float2 _TrailStep;
+
 void VertBlit(float4 position : POSITION,
               float2 texCoord : TEXCOORD0,
               out float4 outPosition : SV_Position,
@@ -182,7 +187,25 @@ float4 FragComposite(float4 position : SV_Position,
     // matching the rim where its light is faint.
     float luma = dot(source.rgb, float3(0.2126, 0.7152, 0.0722));
     float3 body = luma * _Color * matte * BodyLight(uv, g2, g3) * _BodyColor;
-    return float4((rim + body) * EdgeMask(uv), 1);
+    float3 trail = tex2D(_History, uv).rgb * _TrailDecay;
+    float3 picture = rim + body + trail * (_TrailStrength * (1 - matte));
+    // Alpha carries the fresh rim into the history pass without recording
+    // the camera image or feeding the displayed trail back into itself.
+    return float4(picture * EdgeMask(uv), surface * matte);
+}
+
+float4 FragHistory(float4 position : SV_Position,
+                   float2 texCoord : TEXCOORD0) : SV_Target
+{
+    float2 uv = texCoord;
+    float2 d = _TrailStep;
+    float3 spread = tex2D(_History, uv + d).rgb + tex2D(_History, uv - d).rgb
+                  + tex2D(_History, uv + float2(d.x, -d.y)).rgb
+                  + tex2D(_History, uv + float2(-d.x, d.y)).rgb;
+    float intensity = tex2D(_MainTex, uv).a;
+    float3 fresh = 1 - exp(-intensity * _Color);
+    // A stationary rim refreshes its footprint without accumulating light.
+    return float4(max(fresh, spread * (0.25 * _TrailDecay)), 1);
 }
 
 // Emission guide for the particle simulation, sampled with bilinear
@@ -262,6 +285,15 @@ ENDHLSL
             HLSLPROGRAM
             #pragma vertex VertBlit
             #pragma fragment FragEmission
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "HistoryPass"
+            HLSLPROGRAM
+            #pragma vertex VertBlit
+            #pragma fragment FragHistory
             ENDHLSL
         }
     }
