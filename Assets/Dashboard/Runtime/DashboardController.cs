@@ -26,7 +26,7 @@ public sealed class DashboardController : MonitorController
     {
         _audioPlots = new AudioHistoryPlots(_audioPlotShader, Audio);
         Audio.WaveReceived += _audioPlots.AppendWave;
-        _layout = DashboardView.GenerateLayout(_random);
+        _layout = DashboardView.CreateInitialLayout();
         Controls.SetEffects(_palettes, "PALETTE");
         Controls.EffectSelected += SelectPalette;
         Controls.SetSelectedEffect(_palette);
