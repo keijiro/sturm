@@ -10,5 +10,8 @@ Use the input selector to choose a webcam or an MP4 from
 Flying Leaves starts enabled. Turn on Snow to add drifting snowfall
 in front of and behind the performer. The two snow emitters share a prefab
 so their motion stays consistent while the portrait is drawn between them.
-The two checkboxes control emission independently. Turning either off lets
+The leaves and snow checkboxes control emission independently. Turning either off lets
 particles already in flight finish their paths.
+
+Turn on Wind to send pale blue-green strokes rippling from left to right
+behind the performer. Turning Wind off hides the strokes immediately.
