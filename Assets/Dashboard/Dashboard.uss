@@ -16,6 +16,13 @@
     --ink: #171818;
     --rule: #81817b;
 }
+#aura {
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 0;
+    background-color: #38404a;
+    -unity-material: url("Runtime/Aura.mat");
+}
+#stage.paper #aura { background-color: #b4aba1; }
 #instruments { flex-grow: 1; overflow: hidden; }
 .instrument {
     position: absolute;
