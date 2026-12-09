@@ -1,6 +1,7 @@
 using Rvm.CoreML;
 using Sturm.Common;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Sturm.Aqua {
 
@@ -10,6 +11,8 @@ public sealed class AquaController : MonoBehaviour
     [SerializeField] MatteGenerator _matting = null;
     [SerializeField] MeshRenderer _portrait = null;
     [SerializeField] AppView _controls = null;
+
+    [SerializeField] ParticleSystem _leaves = null;
 
     Texture _pendingFrame;
     MaterialPropertyBlock _properties;
@@ -22,7 +25,9 @@ public sealed class AquaController : MonoBehaviour
         _source.ResetRequested += ResetInput;
         _controls.SourceSelected += _source.Select;
         _controls.SetSources(_source.SourceNames, _source.SelectedIndex);
-        _controls.Initialize();
+        var leaves = new Toggle { text = "Flying Leaves", value = _leaves.gameObject.activeSelf };
+        leaves.RegisterValueChangedCallback(evt => _leaves.gameObject.SetActive(evt.newValue));
+        _controls.Initialize(effectControls: leaves);
         _source.Select(_source.SelectedIndex);
     }
 
