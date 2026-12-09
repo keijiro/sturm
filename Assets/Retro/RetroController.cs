@@ -39,6 +39,8 @@ public sealed class RetroController : MonitorController
     Label _clock;
     int _minute;
     int _pendingCues;
+    Toggle _dance;
+    protected override VisualElement EffectControls => _dance;
 
     // One layout point is one desktop pixel, including Painter2D strokes.
     [SerializeField] Vector2Int _resolution = new(640, 360);
@@ -55,6 +57,7 @@ public sealed class RetroController : MonitorController
         _desktopSettings = _desktopRenderer.panelSettings;
         ResizeScreen();
         GetComponent<PanelRenderer>().RegisterUIReloadCallback(BindDisplay);
+        _dance = new Toggle { text = "Dance" };
         Controls.SetEffects(new[] { "Switch Window (Space)" }, "CUE");
         Controls.EffectSelected += OnWindowCue;
         base.OnEnable();
@@ -131,6 +134,7 @@ public sealed class RetroController : MonitorController
         }
         _desktop.Insert(index, window);
         _desktop[_desktop.childCount - 1].AddToClassList("front");
+        window.ResetDance();
         window.Offset = offset;
         window.Place(_desktop.contentRect.size);
     }
@@ -219,7 +223,11 @@ public sealed class RetroController : MonitorController
             _pendingCues--;
             SwitchWindow();
         }
-        foreach (var window in _open) window.Refresh();
+        foreach (var window in _open)
+        {
+            window.UpdateDance(Time.unscaledTime, _dance.value && window.visible);
+            window.Refresh();
+        }
     }
 
     void OnWindowCue(int index) => _pendingCues++;
@@ -234,8 +242,38 @@ public sealed class RetroController : MonitorController
 
         var window = _closed.Find(w => w.Kind == Instrument.Camera)
                   ?? _closed[Random.Range(0, _closed.Count)];
-        Open(window, Random.insideUnitCircle * 0.28f);
+        Open(window, ChooseOffset(window));
         BeginZoom(window, true);
+    }
+
+    Vector2 ChooseOffset(RetroWindow window)
+    {
+        var size = _desktop.contentRect.size;
+        // Video Input stays in front, so it can use the whole desk.
+        if (window.Kind == Instrument.Camera)
+            return new Vector2(Random.value, Random.value) - window.DefaultAnchor(size);
+
+        var best = Random.insideUnitCircle * 0.28f;
+        if (!(size.x > 0 && size.y > 0)) return best;
+
+        // Give the usual neighborhood first chance, then sample farther
+        // across the desk if the other instruments are already using it.
+        var bestArea = float.PositiveInfinity;
+        for (var i = 0; i < 16; i++)
+        {
+            var offset = i == 0 ? best : new Vector2(Random.Range(-1f, 1f), Random.Range(-1f, 1f));
+            var frame = window.FrameAt(size, offset);
+            var area = 0f;
+            foreach (var other in _open)
+            {
+                var min = Vector2.Max(frame.min, other.Frame.min);
+                var max = Vector2.Min(frame.max, other.Frame.max);
+                area += Mathf.Max(0, max.x - min.x) * Mathf.Max(0, max.y - min.y);
+            }
+            if (area == 0) return offset;
+            if (area < bestArea) (best, bestArea) = (offset, area);
+        }
+        return best;
     }
 
     protected override void ReleaseView()

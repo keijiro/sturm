@@ -8,12 +8,18 @@ sealed class RetroWindow : VisualElement
 {
     public Instrument Kind { get; }
     public Vector2 Offset { get; set; }
+    public Rect Frame { get; private set; }
 
     readonly Rect _placement;
     readonly MonitorPlot _plot;
     readonly MonitorController _input;
     readonly Label _status;
     readonly string _legend;
+
+    float? _nextHop;
+    bool _hopping;
+    float _hopStart, _hopDuration;
+    int _hopFrom, _hopTo, _hopHeight;
 
     public RetroWindow(Instrument kind, string title, string legend, Rect placement, MonitorController input)
     {
@@ -49,9 +55,11 @@ sealed class RetroWindow : VisualElement
         return element;
     }
 
-    public void Place(Vector2 size)
+    public Vector2 DefaultAnchor(Vector2 size)
+      => size.y > size.x ? new Vector2(_placement.y, _placement.x) : _placement.position;
+
+    public Rect FrameAt(Vector2 size, Vector2 offset)
     {
-        if (!(size.x > 0 && size.y > 0)) return;
         var portrait = size.y > size.x;
         var desk = new Vector2(size.x - Mathf.Min(82, size.x * 0.12f), size.y);
         var w = Mathf.Min(desk.x, Mathf.Max(180, desk.x * _placement.width * (portrait ? 1.65f : 1)));
@@ -64,11 +72,60 @@ sealed class RetroWindow : VisualElement
             _ => 100
         };
         var h = Mathf.Min(desk.y, Mathf.Max(minHeight, desk.y * _placement.height * (portrait ? 0.73f : 1)));
-        var anchor = portrait ? new Vector2(_placement.y, _placement.x) : _placement.position;
-        style.width = Mathf.Round(w);
-        style.height = Mathf.Round(h);
-        style.left = Mathf.Round(Mathf.Lerp(0, desk.x - w, anchor.x + Offset.x));
-        style.top = Mathf.Round(Mathf.Lerp(0, desk.y - h, anchor.y + Offset.y));
+        var anchor = DefaultAnchor(size);
+        var x = Mathf.Lerp(0, desk.x - w, anchor.x + offset.x);
+        var y = Mathf.Lerp(0, desk.y - h, anchor.y + offset.y);
+        return new Rect(Mathf.Round(x), Mathf.Round(y), Mathf.Round(w), Mathf.Round(h));
+    }
+
+    public void Place(Vector2 size)
+    {
+        if (!(size.x > 0 && size.y > 0)) return;
+        Frame = FrameAt(size, Offset);
+        style.width = Frame.width;
+        style.height = Frame.height;
+        style.left = Frame.x;
+        style.top = Frame.y;
+    }
+
+    public void ResetDance()
+    {
+        _nextHop = null;
+        _hopping = false;
+        _hopTo = 0;
+        style.translate = Translate.None();
+    }
+
+    public void UpdateDance(float now, bool enabled)
+    {
+        if (!_hopping)
+        {
+            if (!enabled)
+            {
+                _nextHop = null;
+                return;
+            }
+
+            // Start each window at a different point in the beat.
+            _nextHop ??= now + Random.Range(0f, 0.5f);
+            if (now < _nextHop.Value) return;
+            // A step spans one beat at roughly 120 BPM, including the rest
+            // after landing. Each window varies its own takeoff interval.
+            _nextHop = now + Random.Range(0.45f, 0.55f);
+            _hopStart = now;
+            _hopDuration = Random.Range(0.23f, 0.36f);
+            _hopHeight = Random.Range(4, 10);
+            _hopFrom = _hopTo;
+            var right = _hopFrom == 0 ? Random.value < 0.5f : _hopFrom < 0;
+            _hopTo = Random.Range(3, 9) * (right ? 1 : -1);
+            _hopping = true;
+        }
+
+        var t = Mathf.Clamp01((now - _hopStart) / _hopDuration);
+        var x = Mathf.Round(Mathf.Lerp(_hopFrom, _hopTo, t));
+        var y = Mathf.Round(-4 * _hopHeight * t * (1 - t));
+        style.translate = new Translate(x, y);
+        if (t >= 1) _hopping = false;
     }
 
     public void Refresh()

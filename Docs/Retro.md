@@ -11,6 +11,9 @@ instrument that is currently closed, giving Video Input priority if it is
 missing. With five windows, the cue closes the oldest. Cues received during
 an animation run in order as each animation finishes.
 
+Turn on **Dance** to make each open window hop from side to side at its own
+pace. Turn it off to let each window land and hold its position.
+
 Use the input selector to choose a webcam or an MP4 from
 `Assets/StreamingAssets`. As in [Dashboard](Dashboard.md), the audio
 instruments use the default LASP audio input.

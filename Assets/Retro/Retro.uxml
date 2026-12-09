@@ -12,7 +12,7 @@
         <ui:VisualElement name="desktop">
             <ui:VisualElement class="desktop-icon drive">
                 <ui:VisualElement class="disk-icon" />
-                <ui:Label text="Sturm HD" />
+                <ui:Label text="winta hd" />
             </ui:VisualElement>
             <ui:VisualElement class="desktop-icon trash">
                 <ui:VisualElement class="trash-icon" />
