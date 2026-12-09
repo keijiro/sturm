@@ -13,6 +13,8 @@ public sealed class AquaController : MonoBehaviour
     [SerializeField] AppView _controls = null;
 
     [SerializeField] ParticleSystem _leaves = null;
+    [SerializeField] ParticleSystem _snow = null;
+    [SerializeField] ParticleSystem _distantSnow = null;
 
     Texture _pendingFrame;
     MaterialPropertyBlock _properties;
@@ -25,11 +27,25 @@ public sealed class AquaController : MonoBehaviour
         _source.ResetRequested += ResetInput;
         _controls.SourceSelected += _source.Select;
         _controls.SetSources(_source.SourceNames, _source.SelectedIndex);
-        var emission = _leaves.emission;
-        var leaves = new Toggle { text = "Flying Leaves", value = emission.enabled };
-        leaves.RegisterValueChangedCallback(evt => emission.enabled = evt.newValue);
-        _controls.Initialize(effectControls: leaves);
+        var effects = new VisualElement();
+        effects.Add(EmissionToggle("Flying Leaves", _leaves));
+        effects.Add(EmissionToggle("Snow", _snow, _distantSnow));
+        _controls.Initialize(effectControls: effects);
         _source.Select(_source.SelectedIndex);
+    }
+
+    static Toggle EmissionToggle(string label, params ParticleSystem[] systems)
+    {
+        var toggle = new Toggle { text = label, value = systems[0].emission.enabled };
+        toggle.RegisterValueChangedCallback(evt =>
+        {
+            foreach (var particles in systems)
+            {
+                var emission = particles.emission;
+                emission.enabled = evt.newValue;
+            }
+        });
+        return toggle;
     }
 
     void ResetInput()

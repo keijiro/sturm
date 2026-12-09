@@ -7,6 +7,8 @@ paper and applies KinoAqua to render a watercolor portrait.
 Use the input selector to choose a webcam or an MP4 from
 `Assets/StreamingAssets`.
 
-Flying Leaves starts enabled. Turn it off to stop emitting new leaves.
-Leaves already in flight continue until the end of their lifetime. Turn it
-back on to resume emission.
+Flying Leaves starts enabled. Turn on Snow to add drifting snowfall
+in front of and behind the performer. The two snow emitters share a prefab
+so their motion stays consistent while the portrait is drawn between them.
+The two checkboxes control emission independently. Turning either off lets
+particles already in flight finish their paths.
