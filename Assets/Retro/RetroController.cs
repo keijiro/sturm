@@ -46,8 +46,10 @@ public sealed class RetroController : MonitorController
     Label _clock;
     int _minute;
     int _pendingCues;
-    Toggle _dance;
-    protected override VisualElement EffectControls => _dance;
+    Toggle _dance, _confettiToggle;
+    RetroConfetti _confetti;
+    VisualElement _effects;
+    protected override VisualElement EffectControls => _effects;
 
     // One layout point is one desktop pixel, including Painter2D strokes.
     [SerializeField] Vector2Int _resolution = new(640, 360);
@@ -68,6 +70,10 @@ public sealed class RetroController : MonitorController
         ResizeScreen();
         GetComponent<PanelRenderer>().RegisterUIReloadCallback(BindDisplay);
         _dance = new Toggle { text = "Dance" };
+        _confettiToggle = new Toggle { text = "Confetti" };
+        _effects = new VisualElement();
+        _effects.Add(_dance);
+        _effects.Add(_confettiToggle);
         Controls.SetEffects(new[] { "Switch Window (Space)" }, "CUE");
         Controls.EffectSelected += OnWindowCue;
         base.OnEnable();
@@ -115,6 +121,8 @@ public sealed class RetroController : MonitorController
     protected override void BindView(VisualElement stage)
     {
         _desktop = stage.Q("windows");
+        _confetti = new RetroConfetti();
+        stage.Q("desktop").Insert(0, _confetti);
         _driveIcon = stage.Q(className: "disk-icon");
         _zoom = stage.Q("zoom");
         _zoom.generateVisualContent += DrawZoom;
@@ -219,6 +227,7 @@ public sealed class RetroController : MonitorController
     {
         ResizeScreen();
         if (_desktop == null) return;
+        _confetti.Advance(_confettiToggle.value, Time.unscaledDeltaTime);
         var now = DateTime.Now;
         if (now.Minute != _minute)
         {
@@ -294,10 +303,12 @@ public sealed class RetroController : MonitorController
             _zoom.generateVisualContent -= DrawZoom;
             _desktop.UnregisterCallback<GeometryChangedEvent>(OnResize);
             _desktop.Clear();
+            _confetti.RemoveFromHierarchy();
         }
         _pendingCues = 0;
         _open.Clear();
         _closed.Clear();
+        _confetti = null;
         _desktop = null;
         _zoom = _driveIcon = null;
         _zoomWindow = null;
