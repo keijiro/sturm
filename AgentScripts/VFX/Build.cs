@@ -446,6 +446,8 @@ public static class Build
             p.NoiseAmplitude = 0.025f;
             p.LightTint = 0;
             p.Intensity = 3;
+            p.SparkleDensity = 0.025f;
+            p.SparkleGain = 120;
             p.PointRadius = 1.35f;
             p.Aperture = 0;
             p.StrayRatio = 0;

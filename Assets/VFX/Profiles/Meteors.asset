@@ -68,8 +68,8 @@ MonoBehaviour:
   <IntensityRandomness>k__BackingField: 0.7
   <Twinkle>k__BackingField: 0
   <TwinkleRate>k__BackingField: 10
-  <SparkleDensity>k__BackingField: 0
-  <SparkleGain>k__BackingField: 16
+  <SparkleDensity>k__BackingField: 0.025
+  <SparkleGain>k__BackingField: 120
   <SparkleRate>k__BackingField: 1.5
   <SparkleRays>k__BackingField: 0
   <Shape>k__BackingField: 0
