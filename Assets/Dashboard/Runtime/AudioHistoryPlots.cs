@@ -19,6 +19,9 @@ sealed class AudioHistoryPlots
     readonly Material _material;
     readonly CommandBuffer _commands = new() { name = "Dashboard Audio History" };
     int _waveHead, _waveLength, _nextSample;
+    int _energySamples;
+    double _energy;
+    float _gain = 1, _targetGain = 1;
     long _lastTick = -1;
 
     public AudioHistoryPlots(Shader shader, DashboardAudio audio)
@@ -39,7 +42,7 @@ sealed class AudioHistoryPlots
 
     public void SetPaper(bool paper) => _material.SetFloat("_Paper", paper ? 1 : 0);
 
-    public void AppendWave(NativeSlice<float> samples)
+    public void AppendWave(NativeSlice<float> samples, int sampleRate)
     {
         // Keep the sampling phase across LASP blocks, even when a short
         // block ends before the next retained sample.
@@ -57,8 +60,29 @@ sealed class AudioHistoryPlots
         // its amplitude so later frames move peaks outward along a fixed ray.
         var turns = Mathf.Max(1, Mathf.RoundToInt(available * NominalTurnsPerSample));
         var turnsPerSample = (float)turns / available;
+        // Measure a second of the displayed signal before choosing a new
+        // gain. A two-second time constant lets individual beats keep their
+        // dynamics. Bake the gain into new points so older turns stay put.
+        var window = Mathf.Max(1, sampleRate / WaveSampleStep);
+        var follow = (float)(1 - System.Math.Exp(-0.5 / window));
         for (var i = 0; i < count; i++)
-            _waveUpload[i] = new Vector2(samples[start + i * WaveSampleStep], (count - 1 - i) * turnsPerSample);
+        {
+            var sample = samples[start + i * WaveSampleStep];
+            _gain += (_targetGain - _gain) * follow;
+            var level = Mathf.Clamp(sample * _gain, -1, 1);
+            _waveUpload[i] = new Vector2(level, (count - 1 - i) * turnsPerSample);
+
+            _energy += sample * sample;
+            if (++_energySamples >= window)
+            {
+                // Aim for 0.25 RMS to leave room for peaks. Limit the lift
+                // to 4x so ambience during a rest stays near the baseline.
+                var rms = Mathf.Sqrt((float)(_energy / _energySamples));
+                _targetGain = 0.25f / Mathf.Max(0.0625f, rms);
+                _energy = 0;
+                _energySamples = 0;
+            }
+        }
         var first = Mathf.Min(count, WaveCount - _waveHead);
         _wave.SetData(_waveUpload, 0, _waveHead, first);
         if (first < count) _wave.SetData(_waveUpload, first, 0, count - first);
@@ -88,7 +112,12 @@ sealed class AudioHistoryPlots
         _spectrum.SetData(audio.Spectrum, 0, row * bins, bins);
         _material.SetInteger("_NewestRow", row);
 
-        if (audio.Channels == 0) _waveLength = _nextSample = 0;
+        if (audio.Channels == 0)
+        {
+            _waveLength = _nextSample = _energySamples = 0;
+            _energy = 0;
+            _gain = _targetGain = 1;
+        }
         _material.SetInteger("_WaveWriteIndex", _waveHead);
         _material.SetInteger("_WaveLength", _waveLength);
 
