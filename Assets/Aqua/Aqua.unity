@@ -260,6 +260,7 @@ GameObject:
   - component: {fileID: 670394093}
   - component: {fileID: 670394092}
   - component: {fileID: 670394094}
+  - component: {fileID: 670394095}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -355,9 +356,53 @@ MonoBehaviour:
   <Interval>k__BackingField: 1.25
   <Iteration>k__BackingField: 20
   <OverlayMode>k__BackingField: 2
-  <OverlayTexture>k__BackingField: {fileID: 2800000, guid: 50198ddba32d04b609c0da6fcdb3ffc9, type: 3}
+  <OverlayTexture>k__BackingField: {fileID: 2800000, guid: 9b9cc4697625d45879f678c8cd1989fd, type: 3}
   <OverlayOpacity>k__BackingField: 0.8
   <Shader>k__BackingField: {fileID: 4800000, guid: 783804ab106e4bd7a333359d1ba54d12, type: 3}
+--- !u!114 &670394095
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 670394091}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalCameraData
+  m_RenderShadows: 1
+  m_RequiresDepthTextureOption: 2
+  m_RequiresOpaqueTextureOption: 2
+  m_CameraType: 0
+  m_Cameras: []
+  m_RendererIndex: -1
+  m_VolumeLayerMask:
+    serializedVersion: 2
+    m_Bits: 1
+  m_VolumeTrigger: {fileID: 0}
+  m_VolumeFrameworkUpdateModeOption: 2
+  m_RenderPostProcessing: 0
+  m_Antialiasing: 0
+  m_AntialiasingQuality: 2
+  m_StopNaN: 0
+  m_Dithering: 0
+  m_ClearDepth: 1
+  m_AllowXRRendering: 1
+  m_AllowHDROutput: 1
+  m_UseScreenCoordOverride: 0
+  m_ScreenSizeOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_ScreenCoordScaleBias: {x: 0, y: 0, z: 0, w: 0}
+  m_RequiresDepthTexture: 0
+  m_RequiresColorTexture: 0
+  m_TaaSettings:
+    m_Quality: 3
+    m_FrameInfluence: 0.1
+    m_JitterScale: 1
+    m_MipBias: 0
+    m_VarianceClampScale: 0.9
+    m_ContrastAdaptiveSharpening: 0
+  m_Version: 2
 --- !u!1 &1244059304
 GameObject:
   m_ObjectHideFlags: 0
@@ -562,7 +607,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c29d37b6c68234a23aef586f47d3be59, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Sturm.Common::Sturm.Common.AppView
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

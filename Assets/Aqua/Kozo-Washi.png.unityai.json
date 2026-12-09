@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "name": "unity-ai",
+    "version": "0.4.0-alpha.2"
+  },
+  "digitalSourceType": "trainedAlgorithmicMedia",
+  "modelId": "scenario-texture",
+  "orgId": "12815",
+  "jobId": "01a25ad8-7f53-73ed-b944-4ca6f2f122e7",
+  "assetId": "01a25ada-1b8f-7d01-9ca9-36486518e325",
+  "approval": "yes",
+  "prompt": "Seamless flatbed macro scan of handmade Japanese kozo washi paper, edge to edge. Warm pale ivory pulp with clearly visible interwoven long irregular mulberry fibers, darker warm gray fiber bundles and small translucent cloudy patches. Strong local tonal contrast readable at screen scale, even diffuse light, uniform overall tone, no sheet edges, lettering or decorative motifs.",
+  "modelName": "Scenario Texture",
+  "modality": "Texture2d",
+  "params": {
+    "prompt": "Seamless flatbed macro scan of handmade Japanese kozo washi paper, edge to edge. Warm pale ivory pulp with clearly visible interwoven long irregular mulberry fibers, darker warm gray fiber bundles and small translucent cloudy patches. Strong local tonal contrast readable at screen scale, even diffuse light, uniform overall tone, no sheet edges, lettering or decorative motifs.",
+    "erase_seam": true
+  },
+  "output": {
+    "index": 1,
+    "count": 1,
+    "generationId": "01a25ad8-7f53-73ed-b944-4ca6f2f122e7",
+    "format": "png",
+    "sha256": "e04c3893e372b9ffb12d1d457da641ab303d389834e945951038a1a6f4ba5c38"
+  },
+  "pointsCost": 29,
+  "createdAt": "2026-12-09T12:49:35.5137920+00:00"
+}
