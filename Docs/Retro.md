@@ -2,7 +2,14 @@
 
 Use the scene buttons to switch to [Retro](../Assets/Retro/Retro.unity). A Classic
 Macintosh-style desktop displays the live video and audio instruments in
-windows that open and close automatically.
+windows. The desktop starts with Video Input on the left and VU Meter on the
+right. Video Input stays in front while it is open.
+
+Click **Switch Window (Space)** on the operator panel or press Space to cue
+one operation. With fewer than five windows, the cue opens a randomly chosen
+instrument that is currently closed, giving Video Input priority if it is
+missing. With five windows, the cue closes the oldest. Cues received during
+an animation run in order as each animation finishes.
 
 Use the input selector to choose a webcam or an MP4 from
 `Assets/StreamingAssets`. As in [Dashboard](Dashboard.md), the audio

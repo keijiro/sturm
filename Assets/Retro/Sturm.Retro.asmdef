@@ -2,6 +2,7 @@
   "name": "Sturm.Retro",
   "rootNamespace": "Sturm.Retro",
   "references": [
+    "Sturm.Common",
     "Sturm.Dashboard",
     "Unity.InputSystem"
   ]
