@@ -35,7 +35,9 @@ Target: macOS (Metal) on Unity 6000.7. Matting runs RVM through Core ML
   rim light glides to the new values over about a second.
 - Nebula combines the camera-driven grains with brief shooting stars that
   appear across the frame and follow parallel paths toward the lower right.
-  The trails glow blue-white and emit even without a camera image.
+  The trails glow blue-white and emit even without a camera image. A sparse
+  layer of dust also drifts toward the viewer through a gentle noise field,
+  independently of the image input.
 - Preset selection wraps around at both ends and is remembered across runs.
 - Adding a look should need only a new `ParticleProfile` asset and a preset in
   the scene, never new shader code.
@@ -47,6 +49,7 @@ Target: macOS (Metal) on Unity 6000.7. Matting runs RVM through Core ML
 | Scene button | Switch scene |
 | Source dropdown | Switch input |
 | Effect button | Select preset |
+| Drifting Dust (Nebula) | Toggle the drifting particles. On by default. |
 | Spawn Shooting Stars (Nebula) | Allow new flights. Active flights and their trails finish naturally. |
 
 The operator sees the final picture alongside the controls and a preview of

@@ -180,7 +180,8 @@ public sealed class ParticleEffect : MonoBehaviour
         var p = Profile;
         var source = Source;
         var meteors = p.Emitter == ParticleEmitter.Meteors;
-        if (!Emitting || (!meteors && (source == null || !source.IsReady)))
+        var silhouette = p.Emitter == ParticleEmitter.Silhouette;
+        if (!Emitting || (silhouette && (source == null || !source.IsReady)))
         {
             _emitRemainder = 0;
             return;
@@ -192,7 +193,12 @@ public sealed class ParticleEffect : MonoBehaviour
         _emitRemainder -= (int)_emitRemainder;
         if (count == 0) return;
 
-        var kernel = _compute.FindKernel(meteors ? "EmitMeteors" : "Emit");
+        var kernel = _compute.FindKernel(p.Emitter switch
+        {
+            ParticleEmitter.Dust => "EmitDust",
+            ParticleEmitter.Meteors => "EmitMeteors",
+            _ => "Emit"
+        });
         _compute.SetBuffer(kernel, ShaderIDs.Particles, _particles);
         _compute.SetInt(ShaderIDs.EmitHead, (int)_head);
         _compute.SetInt(ShaderIDs.EmitCount, count);
@@ -202,9 +208,8 @@ public sealed class ParticleEffect : MonoBehaviour
             _compute.SetVectorArray("_MeteorFlights", _meteorFlights);
             _compute.SetFloat("_MeteorTime", _meteorTime);
             _compute.SetInt("_MeteorSeed", GetHashCode());
-            _compute.SetMatrix(ShaderIDs.EmitterMatrix, transform.localToWorldMatrix);
         }
-        else
+        if (silhouette)
         {
             _compute.SetTexture(kernel, ShaderIDs.EmissionMap, source.EmissionMap);
             _compute.SetTexture(kernel, ShaderIDs.ColorMap, source.ColorMap);
@@ -213,6 +218,10 @@ public sealed class ParticleEffect : MonoBehaviour
             _compute.SetVector(ShaderIDs.EmitterSize, new Vector2(source.Aspect, 1));
             _compute.SetFloat(ShaderIDs.EmitterThickness, p.Thickness);
             _compute.SetFloat(ShaderIDs.RimBias, p.RimBias);
+        }
+        else
+        {
+            _compute.SetMatrix(ShaderIDs.EmitterMatrix, transform.localToWorldMatrix);
         }
         _compute.SetVector(ShaderIDs.Lifetime, new Vector2(p.Lifetime, p.LifetimeRandomness));
         _compute.SetVector(ShaderIDs.InitialVelocity, p.InitialVelocity);

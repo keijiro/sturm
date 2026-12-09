@@ -7,6 +7,7 @@
 
 #pragma kernel Clear
 #pragma kernel Emit
+#pragma kernel EmitDust
 #pragma kernel EmitMeteors
 #pragma kernel Update
 
@@ -116,6 +117,25 @@ void Emit(uint id : SV_DispatchThreadID)
     }
 
     _Particles[index] = p;
+}
+
+// Scatter dust behind the silhouette across the width of the stage view.
+[numthreads(64, 1, 1)]
+void EmitDust(uint id : SV_DispatchThreadID)
+{
+    if (id >= _EmitCount) return;
+    uint seed = PcgHash(PcgHash(_Seed) ^ id);
+    float3 local = float3((NextRandom(seed) - 0.5) * 3.2,
+                          (NextRandom(seed) - 0.5) * 1.8,
+                          lerp(0.5, 0.9, NextRandom(seed)));
+    Particle p = (Particle)0;
+    p.position = mul(_EmitterMatrix, float4(local, 1)).xyz;
+    p.velocity = mul((float3x3)_EmitterMatrix,
+                     _InitialVelocity + RandomUnitVector(seed) * _InitialSpread);
+    p.life = _Lifetime.x * (1 - _Lifetime.y * NextRandom(seed));
+    p.color = 1;
+    p.random = NextRandom(seed);
+    _Particles[(_EmitHead + id) % _Capacity] = p;
 }
 
 // Sample birth times across the frame to keep a fast head continuous.

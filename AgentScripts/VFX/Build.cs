@@ -403,7 +403,8 @@ public static class Build
                    profiles.stardust, profiles.geometry),
             Preset("Ash", effects, emitter, new Color32(0xc8, 0xc8, 0xc8, 0xff), 1.2f,
                    profiles.ash),
-            Preset("Nebula", effects, emitter, nebulaLight, 1.5f, profiles.nebula, meteors),
+            Preset("Nebula", effects, emitter, nebulaLight, 1.5f,
+                   profiles.nebula, meteors, DustProfile()),
             Preset("Ember", effects, emitter, new Color32(0xff, 0x9a, 0x50, 0xff), 1.5f,
                    profiles.ember)
         };
@@ -430,6 +431,30 @@ public static class Build
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
+    }
+
+    static ParticleProfile DustProfile()
+    {
+        return Profile("Drifting Dust", p =>
+        {
+            p.Emitter = ParticleEmitter.Dust;
+            p.Capacity = 1024;
+            p.EmissionRate = 18;
+            p.Lifetime = 8;
+            p.LifetimeRandomness = 0.25f;
+            p.InitialVelocity = new Vector3(0, 0, -0.30f);
+            p.InitialSpread = 0.02f;
+            // Balance drag along Z so the gentle noise can bend the path
+            // without slowing the flight toward the audience.
+            p.Drag = 0.6f;
+            p.Gravity = p.InitialVelocity * p.Drag;
+            p.NoiseAmplitude = 0.08f;
+            p.NoiseSpeed = 0.15f;
+            p.LightTint = 0.45f;
+            p.PointRadius = 1.7f;
+            p.Aperture = 40;
+            p.MaxCoc = 12;
+        });
     }
 
     static ParticleProfile MeteorProfile()

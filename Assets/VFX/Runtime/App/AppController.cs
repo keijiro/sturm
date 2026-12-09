@@ -49,7 +49,15 @@ public sealed class AppController : MonoBehaviour
         {
             if (_meteorEffect != null) _meteorEffect.SpawnMeteors = e.newValue;
         });
-        _view.Initialize(effectControls: _shootingStars);
+        _driftingDust = new Toggle { text = "Drifting Dust", value = true };
+        _driftingDust.RegisterValueChangedCallback(e =>
+        {
+            if (_dustEffect != null) _dustEffect.enabled = e.newValue;
+        });
+        var controls = new VisualElement();
+        controls.Add(_shootingStars);
+        controls.Add(_driftingDust);
+        _view.Initialize(effectControls: controls);
 
         SelectEffect(PlayerPrefs.GetInt(EffectPreferenceKey, 0));
         _source.Select(_source.SelectedIndex);
@@ -108,6 +116,8 @@ public sealed class AppController : MonoBehaviour
     RenderTexture _matte;
     Texture _pendingFrame;
     Toggle _shootingStars;
+    Toggle _driftingDust;
+    ParticleEffect _dustEffect;
     ParticleEffect _meteorEffect;
     int _effectIndex = -1;
 
@@ -126,8 +136,12 @@ public sealed class AppController : MonoBehaviour
         _effectIndex = index;
         for (var i = 0; i < count; i++) _presets[i].Emitting = i == index;
 
-        _meteorEffect = _presets[index].GetComponentsInChildren<ParticleEffect>()
-            .FirstOrDefault(e => e.Profile != null && e.Profile.Emitter == ParticleEmitter.Meteors);
+        var layers = _presets[index].GetComponentsInChildren<ParticleEffect>();
+        _dustEffect = layers.FirstOrDefault(e => e.Profile != null && e.Profile.Emitter == ParticleEmitter.Dust);
+        _driftingDust.style.display = _dustEffect != null ? DisplayStyle.Flex : DisplayStyle.None;
+        if (_dustEffect != null) _dustEffect.enabled = _driftingDust.value;
+
+        _meteorEffect = layers.FirstOrDefault(e => e.Profile != null && e.Profile.Emitter == ParticleEmitter.Meteors);
         _shootingStars.style.display = _meteorEffect != null ? DisplayStyle.Flex : DisplayStyle.None;
         if (_meteorEffect != null) _meteorEffect.SpawnMeteors = _shootingStars.value;
 
