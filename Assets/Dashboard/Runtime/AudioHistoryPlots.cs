@@ -40,8 +40,6 @@ sealed class AudioHistoryPlots
         _material.SetFloat("_NominalTurnsPerSample", NominalTurnsPerSample);
     }
 
-    public void SetPaper(bool paper) => _material.SetFloat("_Paper", paper ? 1 : 0);
-
     public void AppendWave(NativeSlice<float> samples, int sampleRate)
     {
         // Keep the sampling phase across LASP blocks, even when a short
@@ -208,7 +206,7 @@ sealed class AudioHistoryPlots
             if (_image == null) return;
             commands.SetRenderTarget(_image);
             // The UI supplies ink color. White at zero coverage also keeps
-            // multisample resolves from leaving a dark fringe in paper mode.
+            // multisample resolves from darkening the edges of the tinted trace.
             commands.ClearRenderTarget(true, true, new Color(1, 1, 1, 0));
             commands.DrawProcedural(Matrix4x4.identity, material, pass, MeshTopology.Triangles, quads * 6, 1, _properties);
         }

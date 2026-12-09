@@ -7,7 +7,7 @@ StructuredBuffer<float2> _Wave;
 StructuredBuffer<uint> _RowLags;
 uint _BinCount, _RowCount, _NewestRow;
 uint _WaveCount, _WaveWriteIndex, _WaveLength;
-float _NominalTurnsPerSample, _Paper;
+float _NominalTurnsPerSample;
 float4x4 _PlotProjection;
 float2 _PixelSize;
 
@@ -28,10 +28,10 @@ float4 LineVertex(float4 a, float4 b, uint2 corner, float halfWidth)
 float HistoryShade(float recency)
 {
     float fade = recency * recency;
-    // In the dark palette, linear blending needs about 0.8% alpha for
+    // Against a dark background, linear blending needs about 0.8% alpha for
     // 6% display contrast. The gamma-2.2 ramp accounts for that before
     // the trace fades out over the last quarter of its time in the ring.
-    float shade = _Paper ? lerp(0.06, 1, fade) : pow(lerp(0.11, 1, fade), 2.2);
+    float shade = pow(lerp(0.11, 1, fade), 2.2);
     return shade * smoothstep(0, 0.25, recency);
 }
 
