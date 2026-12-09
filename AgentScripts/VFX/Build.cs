@@ -201,10 +201,10 @@ public static class Build
             p.IntensityRandomness = 0.9f;
             p.Twinkle = 0.3f;
             p.TwinkleRate = 5;
-            p.SparkleDensity = 0.02f;
-            p.SparkleGain = 12;
+            p.SparkleDensity = 0.03f;
+            p.SparkleGain = 80;
             p.SparkleRate = 2;
-            p.SparkleRays = 10;
+            p.SparkleRays = 16;
             p.Shape = ParticleShape.Point;
             p.PointRadius = 1.1f;
             p.SizeRandomness = 0.5f;
