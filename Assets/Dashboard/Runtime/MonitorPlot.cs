@@ -3,7 +3,13 @@ using UnityEngine.UIElements;
 
 namespace Sturm.Dashboard {
 
-public enum Instrument { Heart, Spectrum, Level, Wave, Bands, Camera, Mask, Pose, Vu, Spectrogram, Spiral }
+public enum Instrument { Heart, Spectrum, Level, Wave, Bands, Camera, Mask, Pose, Vu, Spectrogram, Spiral, Dove, Handshake, Smiley }
+
+public static class InstrumentExtensions
+{
+    public static bool IsModel(this Instrument kind)
+      => kind is Instrument.Heart or Instrument.Dove or Instrument.Handshake or Instrument.Smiley;
+}
 
 public sealed class MonitorPlot : VisualElement
 {
@@ -29,7 +35,7 @@ public sealed class MonitorPlot : VisualElement
         pickingMode = PickingMode.Ignore;
         AddToClassList("plot");
         var history = kind == Instrument.Spectrogram || kind == Instrument.Spiral;
-        if (history || kind == Instrument.Heart || kind == Instrument.Camera || kind == Instrument.Mask)
+        if (history || kind.IsModel() || kind == Instrument.Camera || kind == Instrument.Mask)
         {
             _image = new Image { scaleMode = history ? ScaleMode.StretchToFill : scaleMode,
                                  pickingMode = PickingMode.Ignore };
@@ -54,7 +60,7 @@ public sealed class MonitorPlot : VisualElement
         if (_image != null)
             _image.image = _kind switch
             {
-                Instrument.Heart => _input.HeartImage,
+                _ when _kind.IsModel() => _input.GetModelImage(_kind),
                 Instrument.Camera => _input.CameraImage,
                 _ => _input.MaskImage
             };

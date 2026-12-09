@@ -34,11 +34,11 @@ sealed class RetroWindow : VisualElement
         caption.AddToClassList("window-title");
         bar.Add(caption);
 
-        var fit = kind == Instrument.Heart ? ScaleMode.ScaleToFit : ScaleMode.ScaleAndCrop;
+        var fit = kind.IsModel() ? ScaleMode.ScaleToFit : ScaleMode.ScaleAndCrop;
         _plot = new MonitorPlot(kind, input, fit, compact: true);
         if (kind is Instrument.Wave or Instrument.Pose or Instrument.Spectrum)
             _plot.AddToClassList("graticule");
-        if (kind is Instrument.Heart or Instrument.Camera or Instrument.Mask)
+        if (kind.IsModel() || kind is Instrument.Camera or Instrument.Mask)
             _plot.AddToClassList("picture");
         frame.Add(_plot);
         var strip = AddPart(frame, "status-strip");
@@ -134,7 +134,8 @@ sealed class RetroWindow : VisualElement
         {
             Instrument.Camera or Instrument.Mask when _input.CameraImage == null => "Waiting for video",
             Instrument.Pose when !_input.HasPose => "Waiting for tracking",
-            Instrument.Heart or Instrument.Camera or Instrument.Mask or Instrument.Pose => _legend,
+            Instrument.Camera or Instrument.Mask or Instrument.Pose => _legend,
+            _ when Kind.IsModel() => _legend,
             _ when _input.Audio.Channels == 0 => "Waiting for audio",
             _ => _legend
         };

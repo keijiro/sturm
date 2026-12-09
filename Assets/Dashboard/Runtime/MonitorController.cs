@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using MoveNet.CoreML;
 using Rvm.CoreML;
 using Sturm.Common;
@@ -18,7 +19,15 @@ public abstract class MonitorController : MonoBehaviour
     [SerializeField] GameObject _heartModel = null;
     [SerializeField, HideInInspector] Shader _heartShader = null;
 
-    public RenderTexture HeartImage => _heart.Image;
+    public RenderTexture HeartImage => GetModelImage(Instrument.Heart);
+
+    internal RenderTexture GetModelImage(Instrument kind)
+    {
+        var monitor = _models[kind];
+        monitor.Render(Time.time, BandLevels.x);
+        return monitor.Image;
+    }
+
     public Vector3 BandLevels => _bands.Levels;
     public DashboardAudio Audio => _audio;
     public PoseDetector Pose => _pose;
@@ -35,7 +44,10 @@ public abstract class MonitorController : MonoBehaviour
     protected abstract void RefreshView();
     protected abstract void ReleaseView();
 
-    HeartMonitor _heart;
+    protected void RegisterModel(Instrument kind, GameObject model)
+      => _models.Add(kind, new HeartMonitor(model, _heartShader));
+
+    readonly Dictionary<Instrument, HeartMonitor> _models = new();
     PanelRenderer _renderer;
     Texture _frame;
     bool _pendingMatte, _pendingPose;
@@ -43,7 +55,7 @@ public abstract class MonitorController : MonoBehaviour
 
     protected virtual void OnEnable()
     {
-        _heart = new HeartMonitor(_heartModel, _heartShader);
+        RegisterModel(Instrument.Heart, _heartModel);
         _renderer = StageRenderer;
         _renderer.RegisterUIReloadCallback(OnUIReload);
         _source.Initialize();
@@ -98,7 +110,6 @@ public abstract class MonitorController : MonoBehaviour
 
         _controls.SetStatus(_source.StatusMessage, _matting.LastError ?? _pose.LastError ?? _audio.Error,
                             _matting.InferenceTime);
-        _heart.Render(Time.time, BandLevels.x);
         RefreshView();
     }
 
@@ -117,7 +128,8 @@ public abstract class MonitorController : MonoBehaviour
         }
         ReleaseView();
         _frame = null;
-        _heart.Release();
+        foreach (var monitor in _models.Values) monitor.Release();
+        _models.Clear();
     }
 }
 

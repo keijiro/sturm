@@ -16,6 +16,9 @@ public sealed class RetroController : MonitorController
     static readonly (Instrument kind, string title, string legend, Rect placement)[] Catalog =
     {
         (Instrument.Heart, "Heart", "Object viewer", new(.07f, .12f, .47f, .59f)),
+        (Instrument.Dove, "Dove", "Object viewer", new(.82f, .12f, .47f, .59f)),
+        (Instrument.Handshake, "Handshake", "Object viewer", new(.14f, .82f, .47f, .59f)),
+        (Instrument.Smiley, "Smiley", "Object viewer", new(.82f, .82f, .47f, .59f)),
         (Instrument.Spectrum, "Spectrum Analyzer", "32 bands  /  Log frequency", new(.88f, .88f, .45f, .37f)),
         (Instrument.Level, "Input Levels", "Stereo  /  dBFS", new(.14f, .80f, .35f, .29f)),
         (Instrument.Wave, "Oscilloscope", "Channel 1  /  256 samples", new(.94f, .12f, .48f, .35f)),
@@ -25,6 +28,10 @@ public sealed class RetroController : MonitorController
         (Instrument.Pose, "Motion Tracker", "17 landmarks  /  MoveNet", new(.47f, .22f, .41f, .57f)),
         (Instrument.Vu, "VU Meter", "Volume units", new(.95f, .5f, .35f, .40f))
     };
+
+    [SerializeField] GameObject _dove = null;
+    [SerializeField] GameObject _handshake = null;
+    [SerializeField] GameObject _smiley = null;
 
     readonly List<RetroWindow> _open = new();
     readonly List<RetroWindow> _closed = new();
@@ -54,6 +61,9 @@ public sealed class RetroController : MonitorController
 
     protected override void OnEnable()
     {
+        RegisterModel(Instrument.Dove, _dove);
+        RegisterModel(Instrument.Handshake, _handshake);
+        RegisterModel(Instrument.Smiley, _smiley);
         _desktopSettings = _desktopRenderer.panelSettings;
         ResizeScreen();
         GetComponent<PanelRenderer>().RegisterUIReloadCallback(BindDisplay);

@@ -433,6 +433,9 @@ MonoBehaviour:
   _controls: {fileID: 1775276935}
   _heartModel: {fileID: -8150428798448403706, guid: 6290fde3e86a741c5aa0870dec611df1, type: 3}
   _heartShader: {fileID: 4800000, guid: 9e80e1fd84f234691b211b950b2ac43e, type: 3}
+  _dove: {fileID: -8150428798448403706, guid: b193da7d2b5d04e5ba47116241407c16, type: 3}
+  _handshake: {fileID: -102380980666007386, guid: 349eccb2e87c5447e911a106d914057e, type: 3}
+  _smiley: {fileID: -102380980666007386, guid: 67ed4c9ae9f1f4bfc8c585db86042658, type: 3}
   _resolution: {x: 640, y: 360}
   _desktopRenderer: {fileID: 670394094}
 --- !u!1931382934 &1529278597
