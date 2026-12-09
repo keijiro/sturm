@@ -36,6 +36,8 @@ float _GlowIntensity;
 float _BodyColor;
 float _EdgeFade;
 
+sampler2D _PreviousLighting;
+float _FrameBlend;
 sampler2D _History;
 float _TrailStrength;
 float _TrailDecay;
@@ -158,8 +160,9 @@ float4 FragBlurV(float4 position : SV_Position,
     return Blur(texCoord, float2(0, _MainTex_TexelSize.y));
 }
 
-// Rim-lit silhouette in linear HDR, in the matte's own image space
-float4 FragComposite(float4 position : SV_Position,
+// Keep the lighting independent of hue so preset changes can tint the
+// whole silhouette together while input frames blend.
+float4 FragLighting(float4 position : SV_Position,
                      float2 texCoord : TEXCOORD0) : SV_Target
 {
     float2 uv = texCoord;
@@ -180,18 +183,23 @@ float4 FragComposite(float4 position : SV_Position,
 
     float intensity = lerp(glow, surface, matte);
 
-    // Exponential saturation tints faint light and drives highlights to white.
-    float3 rim = 1 - exp(-intensity * _Color);
-
     // The camera image keeps only its luminance and takes the light's hue,
     // matching the rim where its light is faint.
     float luma = dot(source.rgb, float3(0.2126, 0.7152, 0.0722));
-    float3 body = luma * _Color * matte * BodyLight(uv, g2, g3) * _BodyColor;
-    float3 trail = tex2D(_History, uv).rgb * _TrailDecay;
-    float3 picture = rim + body + trail * (_TrailStrength * (1 - matte));
-    // Alpha carries the fresh rim into the history pass without recording
-    // the camera image or feeding the displayed trail back into itself.
-    return float4(picture * EdgeMask(uv), surface * matte);
+    float body = luma * matte * BodyLight(uv, g2, g3) * _BodyColor;
+    float4 lighting = float4(intensity, body, surface * matte, matte);
+    return lerp(tex2D(_PreviousLighting, uv), lighting, _FrameBlend);
+}
+
+float4 FragComposite(float4 position : SV_Position,
+                     float2 texCoord : TEXCOORD0) : SV_Target
+{
+    float4 lighting = tex2D(_MainTex, texCoord);
+    float3 rim = 1 - exp(-lighting.r * _Color);
+    float3 body = lighting.g * _Color;
+    float3 trail = tex2D(_History, texCoord).rgb * _TrailDecay;
+    float3 picture = rim + body + trail * (_TrailStrength * (1 - lighting.a));
+    return float4(picture * EdgeMask(texCoord), 1);
 }
 
 float4 FragHistory(float4 position : SV_Position,
@@ -202,7 +210,9 @@ float4 FragHistory(float4 position : SV_Position,
     float3 spread = tex2D(_History, uv + d).rgb + tex2D(_History, uv - d).rgb
                   + tex2D(_History, uv + float2(d.x, -d.y)).rgb
                   + tex2D(_History, uv + float2(-d.x, d.y)).rgb;
-    float intensity = tex2D(_MainTex, uv).a;
+    // Record the same fading surface that is visible, excluding the body,
+    // halo and displayed afterimage from the feedback loop.
+    float intensity = tex2D(_MainTex, uv).b;
     float3 fresh = 1 - exp(-intensity * _Color);
     // A stationary rim refreshes its footprint without accumulating light.
     return float4(max(fresh, spread * (0.25 * _TrailDecay)), 1);
@@ -272,10 +282,10 @@ ENDHLSL
 
         Pass
         {
-            Name "CompositePass"
+            Name "LightingPass"
             HLSLPROGRAM
             #pragma vertex VertBlit
-            #pragma fragment FragComposite
+            #pragma fragment FragLighting
             ENDHLSL
         }
 
@@ -294,6 +304,15 @@ ENDHLSL
             HLSLPROGRAM
             #pragma vertex VertBlit
             #pragma fragment FragHistory
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "CompositePass"
+            HLSLPROGRAM
+            #pragma vertex VertBlit
+            #pragma fragment FragComposite
             ENDHLSL
         }
     }

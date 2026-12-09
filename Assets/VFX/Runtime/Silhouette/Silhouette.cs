@@ -109,6 +109,8 @@ public sealed class Silhouette : MonoBehaviour
     void OnDisable()
     {
         for (var i = 0; i < LevelCount; i++) ReleaseTexture(ref _levels[i]);
+        ReleaseTexture(ref _lighting);
+        ReleaseTexture(ref _nextLighting);
         ReleaseTexture(ref _history);
         ReleaseTexture(ref _nextHistory);
         _historyValid = false;
@@ -117,6 +119,8 @@ public sealed class Silhouette : MonoBehaviour
         DestroyObject(ref _filter);
         DestroyObject(ref _display);
     }
+
+    public void ResetHistory() => _historyValid = false;
 
     // Runs ahead of the particle effects so that they emit from this
     // frame's matte.
@@ -144,10 +148,19 @@ public sealed class Silhouette : MonoBehaviour
         _filter.SetVector("_TrailStep", new Vector2(1f / level.width, 1f / level.height)
                                         * Mathf.Sqrt(dt * 60));
 
+        // RVM writes in place between display frames. A step in the lighting
+        // settles by 90% in 1/24 s, even if another matte arrives mid-fade.
+        EnsureTexture(ref _nextLighting, Matte.width, Matte.height,
+                      GraphicsFormat.R16G16B16A16_SFloat, "Silhouette Lighting");
+        _filter.SetTexture("_PreviousLighting", _historyValid ? (Texture)_lighting : Texture2D.blackTexture);
+        _filter.SetFloat("_FrameBlend", _historyValid ? 1 - Mathf.Pow(0.1f, Time.unscaledDeltaTime * 24) : 1);
+        Graphics.Blit(Matte, _nextLighting, _filter, LightingPass);
+        (_lighting, _nextLighting) = (_nextLighting, _lighting);
+
         EnsureTexture(ref _composite, Matte.width, Matte.height,
                       GraphicsFormat.R16G16B16A16_SFloat, "Silhouette Composite");
-        Graphics.Blit(Matte, _composite, _filter, CompositePass);
-        Graphics.Blit(_composite, _nextHistory, _filter, HistoryPass);
+        Graphics.Blit(_lighting, _composite, _filter, CompositePass);
+        Graphics.Blit(_lighting, _nextHistory, _filter, HistoryPass);
         (_history, _nextHistory) = (_nextHistory, _history);
         _historyValid = true;
 
@@ -165,9 +178,10 @@ public sealed class Silhouette : MonoBehaviour
     const int DownsamplePass = 1;
     const int BlurHPass = 2;
     const int BlurVPass = 3;
-    const int CompositePass = 4;
+    const int LightingPass = 4;
     const int EmissionPass = 5;
     const int HistoryPass = 6;
+    const int CompositePass = 7;
 
     static readonly int[] LevelIDs =
     {
@@ -184,6 +198,7 @@ public sealed class Silhouette : MonoBehaviour
     readonly RenderTexture[] _levels = new RenderTexture[LevelCount];
     Material _filter;
     Material _display;
+    RenderTexture _lighting, _nextLighting;
     RenderTexture _history, _nextHistory;
     bool _historyValid;
     RenderTexture _composite;

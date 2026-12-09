@@ -144,6 +144,7 @@ public sealed class AppController : MonoBehaviour
         _pendingFrame = null;
         _view.SetCameraPreview(null);
         _generator.Reset();
+        _silhouette.ResetHistory();
         ClearTexture(_matte);
     }
 
