@@ -24,6 +24,7 @@ uint _EmitTries;
 uint _Seed;
 uint _MeteorSeed;
 float _MeteorTime;
+float4 _MeteorFlights[5]; // x: launch time, y: one-based flight ID (zero before first launch)
 
 float4x4 _EmitterMatrix;
 float2 _EmitterSize;
@@ -117,29 +118,40 @@ void Emit(uint id : SV_DispatchThreadID)
     _Particles[index] = p;
 }
 
-// Each of six heads follows one straight flight. Stagger the phases so a
-// distant head is replaced on its own. Sampling the birth time inside the
-// display frame keeps the trail continuous without joining successive paths.
+// Sample birth times across the frame to keep a fast head continuous.
 [numthreads(64, 1, 1)]
 void EmitMeteors(uint id : SV_DispatchThreadID)
 {
     if (id >= _EmitCount) return;
     uint seed = PcgHash(PcgHash(_Seed) ^ id);
-    uint lane = (_EmitHead + id) % 6;
-    uint path = PcgHash(_MeteorSeed + lane);
-    float duration = lerp(6, 9, NextRandom(path));
-    float time = (_MeteorTime - NextRandom(seed) * _DeltaTime) / duration + lane / 6.0;
-    path = PcgHash(path ^ (uint)floor(time));
-    float angle = NextRandom(path) * 6.28318530718;
-    float2 axis = float2(cos(angle), sin(angle));
-    float2 nearXY = axis * float2(0.46, 0.25) * lerp(0.6, 1, NextRandom(path));
-    float2 farXY = -axis * float2(1.5, 0.85) + float2(NextRandom(path) - 0.5,
-                                                        NextRandom(path) - 0.5);
-    float3 position = lerp(float3(nearXY, -0.95), float3(farXY, 2.8), frac(time));
+    float2 flight = _MeteorFlights[(_EmitHead + id) % 5].xy;
+    if (flight.y == 0) return;
+    float elapsed = (_MeteorTime - flight.x) - NextRandom(seed) * _DeltaTime;
+    uint path = PcgHash(_MeteorSeed ^ (uint)flight.y);
+    float duration = lerp(0.20, 0.36, NextRandom(path));
+    if (elapsed < 0 || elapsed >= duration) return;
+
+    // Ramp the birth rate at both ends of the flight so the head can brighten
+    // and burn out while the existing tail fades on its own.
+    float progress = elapsed / duration;
+    float emission = smoothstep(0, 0.3, progress) * (1 - smoothstep(0.5, 1, progress));
+    if (NextRandom(seed) >= emission) return;
+
+    // Spread flight midpoints across the stage camera's view at this depth
+    // so a streak near an edge can enter or leave the frame naturally.
+    float2 center = float2(lerp(-1.32, 1.32, NextRandom(path)),
+                           lerp(-0.74, 0.74, NextRandom(path)));
+    float2 travel = float2(1, -0.55) * lerp(0.65, 1.1, NextRandom(path));
+    float3 position = float3(center + travel * (progress - 0.5), 0.15);
+    float speed = _InitialSpread * NextRandom(seed);
+    float3 velocity = _InitialVelocity + RandomUnitVector(seed) * speed;
     Particle p = (Particle)0;
     p.position = mul(_EmitterMatrix, float4(position, 1)).xyz;
-    p.velocity = mul((float3x3)_EmitterMatrix, RandomUnitVector(seed) * _InitialSpread + _InitialVelocity);
-    p.life = _Lifetime.x * (1 - _Lifetime.y * NextRandom(seed));
+    p.velocity = mul((float3x3)_EmitterMatrix, velocity);
+    // Most sparks burn out near the minimum lifetime; a few linger in the wake.
+    float linger = NextRandom(seed);
+    linger *= linger;
+    p.life = lerp(_Lifetime.x * (1 - _Lifetime.y), _Lifetime.x, linger * linger);
     p.color = 1;
     p.random = NextRandom(seed);
     _Particles[(_EmitHead + id) % _Capacity] = p;

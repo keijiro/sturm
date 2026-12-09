@@ -393,7 +393,7 @@ public static class Build
 
         // Effect presets
         var effects = new GameObject("Effects").transform;
-        var meteors = MeteorProfile(profiles.nebula);
+        var meteors = MeteorProfile();
         var nebulaLight = new Color32(0x70, 0x90, 0xff, 0xff);
         var presets = new[]
         {
@@ -405,8 +405,7 @@ public static class Build
                    profiles.ash),
             Preset("Nebula", effects, emitter, nebulaLight, 1.5f, profiles.nebula, meteors),
             Preset("Ember", effects, emitter, new Color32(0xff, 0x9a, 0x50, 0xff), 1.5f,
-                   profiles.ember),
-            Preset("Meteors", effects, emitter, nebulaLight, 0, meteors)
+                   profiles.ember)
         };
 
         // Overlay UI and the app controller
@@ -433,27 +432,27 @@ public static class Build
         EditorSceneManager.SaveScene(scene);
     }
 
-    static ParticleProfile MeteorProfile(ParticleProfile nebula)
+    static ParticleProfile MeteorProfile()
     {
         return Profile("Meteors", p =>
         {
             p.Emitter = ParticleEmitter.Meteors;
-            p.Capacity = 8192;
-            p.EmissionRate = 4800;
-            p.Lifetime = 1.4f;
-            p.LifetimeRandomness = 0.3f;
-            p.InitialSpread = 0.035f;
+            p.Capacity = 32768;
+            p.EmissionRate = 24000;
+            p.Lifetime = 0.78f;
+            p.LifetimeRandomness = 0.85f;
+            p.InitialSpread = 0.20f;
             p.Gravity = Vector3.zero;
             p.NoiseAmplitude = 0.025f;
-            p.ColorProfile = nebula;
+            p.LightTint = 0;
             p.Intensity = 3;
             p.PointRadius = 1.35f;
             p.Aperture = 0;
             p.StrayRatio = 0;
-            p.ColorOverLife = Gradient((0, Color.white),
-                                       (0.2f, new Color(0.7f, 0.84f, 1)),
-                                       (1, new Color(0.25f, 0.4f, 0.9f)),
-                                       (0, 1), (0.25f, 0.45f), (1, 0));
+            p.ColorOverLife = Gradient((0, new Color(0.88f, 0.95f, 1)),
+                                       (0.2f, new Color(0.8f, 0.9f, 1)),
+                                       (1, new Color(0.68f, 0.84f, 1)),
+                                       (0, 1), (0.1f, 0.3f), (0.8f, 0.16f), (1, 0));
         });
     }
 

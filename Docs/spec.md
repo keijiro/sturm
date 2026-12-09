@@ -33,9 +33,9 @@ Target: macOS (Metal) on Unity 6000.7. Matting runs RVM through Core ML
 - Exactly one preset emits at a time. Switching is never a cut: the old
   preset's particles live out their lifetimes while the new one starts, and the
   rim light glides to the new values over about a second.
-- Nebula combines the camera-driven grains with six receding meteor trails.
-  The trails share Nebula’s palette and emit even without a camera image.
-  The Meteors preset shows the same trails on their own.
+- Nebula combines the camera-driven grains with brief shooting stars that
+  appear across the frame and follow parallel paths toward the lower right.
+  The trails glow blue-white and emit even without a camera image.
 - Preset selection wraps around at both ends and is remembered across runs.
 - Adding a look should need only a new `ParticleProfile` asset and a preset in
   the scene, never new shader code.
@@ -47,6 +47,7 @@ Target: macOS (Metal) on Unity 6000.7. Matting runs RVM through Core ML
 | Scene button | Switch scene |
 | Source dropdown | Switch input |
 | Effect button | Select preset |
+| Spawn Shooting Stars (Nebula) | Allow new flights. Active flights and their trails finish naturally. |
 
 The operator sees the final picture alongside the controls and a preview of
 the active camera input.

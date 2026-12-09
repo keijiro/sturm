@@ -28,6 +28,8 @@ public sealed class ParticleEffect : MonoBehaviour
     public bool IsIdle => Profile == null || _capacity == 0 ||
         (!Emitting && _idleTime > Profile.Lifetime);
 
+    public bool SpawnMeteors { get; set; } = true;
+
     public int Capacity => _capacity;
 
     // Must match the Particle struct in ParticleCommon.hlsl.
@@ -79,6 +81,25 @@ public sealed class ParticleEffect : MonoBehaviour
     float _idleTime;
     float _noiseTime;
     float _meteorTime;
+    int _meteorSlot;
+    float _nextMeteorTime;
+    readonly System.Random _meteorRandom = new();
+    readonly Vector4[] _meteorFlights = new Vector4[5];
+
+    void AdvanceMeteors(float dt)
+    {
+        _meteorTime += dt;
+        if (_meteorTime < _nextMeteorTime) return;
+
+        // Latch the cue at launch. A later toggle can neither cut an active
+        // head short nor bring back a flight skipped while the cue was off.
+        if (SpawnMeteors)
+            _meteorFlights[_meteorSlot % _meteorFlights.Length] =
+                new Vector4(_nextMeteorTime, _meteorSlot + 1, 0, 0);
+
+        _meteorSlot++;
+        _nextMeteorTime = _meteorSlot * 0.28f + (float)_meteorRandom.NextDouble() * 0.04f;
+    }
 
     void EnsureResources()
     {
@@ -165,7 +186,7 @@ public sealed class ParticleEffect : MonoBehaviour
             return;
         }
 
-        if (meteors) _meteorTime += dt;
+        if (meteors) AdvanceMeteors(dt);
         _emitRemainder += p.EmissionRate * dt;
         var count = Mathf.Min((int)_emitRemainder, _capacity);
         _emitRemainder -= (int)_emitRemainder;
@@ -178,6 +199,7 @@ public sealed class ParticleEffect : MonoBehaviour
         _compute.SetInt(ShaderIDs.Seed, (int)(_frame * 7919 + (uint)GetHashCode()));
         if (meteors)
         {
+            _compute.SetVectorArray("_MeteorFlights", _meteorFlights);
             _compute.SetFloat("_MeteorTime", _meteorTime);
             _compute.SetInt("_MeteorSeed", GetHashCode());
             _compute.SetMatrix(ShaderIDs.EmitterMatrix, transform.localToWorldMatrix);

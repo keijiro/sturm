@@ -3,6 +3,7 @@ using Rvm.CoreML;
 using Sturm.Common;
 using UnityEngine;
 using UnityEngine.Experimental.Rendering;
+using UnityEngine.UIElements;
 
 namespace Sturm.Vfx
 {
@@ -43,7 +44,12 @@ public sealed class AppController : MonoBehaviour
         _view.EffectSelected += SelectEffect;
         _view.SetSources(_source.SourceNames, _source.SelectedIndex);
         _view.SetEffects(_presets.Select(p => p.name).ToList());
-        _view.Initialize();
+        _shootingStars = new Toggle { text = "Spawn Shooting Stars", value = false };
+        _shootingStars.RegisterValueChangedCallback(e =>
+        {
+            if (_meteorEffect != null) _meteorEffect.SpawnMeteors = e.newValue;
+        });
+        _view.Initialize(effectControls: _shootingStars);
 
         SelectEffect(PlayerPrefs.GetInt(EffectPreferenceKey, 0));
         _source.Select(_source.SelectedIndex);
@@ -101,6 +107,8 @@ public sealed class AppController : MonoBehaviour
 
     RenderTexture _matte;
     Texture _pendingFrame;
+    Toggle _shootingStars;
+    ParticleEffect _meteorEffect;
     int _effectIndex = -1;
 
     // Rim light changes glide over about a second, in step with the particle
@@ -117,6 +125,11 @@ public sealed class AppController : MonoBehaviour
 
         _effectIndex = index;
         for (var i = 0; i < count; i++) _presets[i].Emitting = i == index;
+
+        _meteorEffect = _presets[index].GetComponentsInChildren<ParticleEffect>()
+            .FirstOrDefault(e => e.Profile != null && e.Profile.Emitter == ParticleEmitter.Meteors);
+        _shootingStars.style.display = _meteorEffect != null ? DisplayStyle.Flex : DisplayStyle.None;
+        if (_meteorEffect != null) _meteorEffect.SpawnMeteors = _shootingStars.value;
 
         PlayerPrefs.SetInt(EffectPreferenceKey, index);
         _view.SetSelectedEffect(index);

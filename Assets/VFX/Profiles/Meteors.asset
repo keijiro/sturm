@@ -13,14 +13,14 @@ MonoBehaviour:
   m_Name: Meteors
   m_EditorClassIdentifier: Sturm.Vfx::Sturm.Vfx.ParticleProfile
   <Emitter>k__BackingField: 1
-  <Capacity>k__BackingField: 8192
-  <EmissionRate>k__BackingField: 4800
+  <Capacity>k__BackingField: 32768
+  <EmissionRate>k__BackingField: 24000
   <RimBias>k__BackingField: 0.6
   <Thickness>k__BackingField: 0.05
-  <Lifetime>k__BackingField: 1.4
-  <LifetimeRandomness>k__BackingField: 0.3
+  <Lifetime>k__BackingField: 0.78
+  <LifetimeRandomness>k__BackingField: 0.85
   <InitialVelocity>k__BackingField: {x: 0, y: 0, z: 0}
-  <InitialSpread>k__BackingField: 0.035
+  <InitialSpread>k__BackingField: 0.2
   <NormalSpeed>k__BackingField: 0.05
   <Gravity>k__BackingField: {x: 0, y: 0, z: 0}
   <Drag>k__BackingField: 1.5
@@ -29,16 +29,16 @@ MonoBehaviour:
   <NoiseSpeed>k__BackingField: 0.1
   <NoiseOctaves>k__BackingField: 2
   <BaseColor>k__BackingField: {r: 1, g: 1, b: 1, a: 1}
-  <ColorProfile>k__BackingField: {fileID: 11400000, guid: d85101b3541534166addf08164d384ca, type: 2}
+  <ColorProfile>k__BackingField: {fileID: 0}
   <SourceTint>k__BackingField: 0
   <SourceLuminance>k__BackingField: 0
   <SourceAdd>k__BackingField: 0
   <LightTint>k__BackingField: 0
   <ColorOverLife>k__BackingField:
     serializedVersion: 2
-    key0: {r: 1, g: 1, b: 1, a: 1}
-    key1: {r: 0.7, g: 0.84, b: 1, a: 0.45}
-    key2: {r: 0.25, g: 0.4, b: 0.9, a: 0}
+    key0: {r: 0.88, g: 0.95, b: 1, a: 1}
+    key1: {r: 0.8, g: 0.9, b: 1, a: 0.3}
+    key2: {r: 0.68, g: 0.84, b: 1, a: 0.16}
     key3: {r: 0, g: 0, b: 0, a: 0}
     key4: {r: 0, g: 0, b: 0, a: 0}
     key5: {r: 0, g: 0, b: 0, a: 0}
@@ -53,9 +53,9 @@ MonoBehaviour:
     ctime6: 0
     ctime7: 0
     atime0: 0
-    atime1: 16384
-    atime2: 65535
-    atime3: 0
+    atime1: 6554
+    atime2: 52428
+    atime3: 65535
     atime4: 0
     atime5: 0
     atime6: 0
@@ -63,7 +63,7 @@ MonoBehaviour:
     m_Mode: 0
     m_ColorSpace: -1
     m_NumColorKeys: 3
-    m_NumAlphaKeys: 3
+    m_NumAlphaKeys: 4
   <Intensity>k__BackingField: 3
   <IntensityRandomness>k__BackingField: 0.7
   <Twinkle>k__BackingField: 0
