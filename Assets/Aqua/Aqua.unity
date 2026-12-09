@@ -346,17 +346,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Kino.Aqua.Universal.Runtime::Kino.Aqua.Universal.AquaEffect
   <Opacity>k__BackingField: 1
-  <EdgeColor>k__BackingField: {r: 0, g: 0, b: 0, a: 1}
+  <EdgeColor>k__BackingField: {r: 0.14150941, g: 0.019357424, b: 0.019357424, a: 1}
   <EdgeContrast>k__BackingField: 1.2
-  <FillColor>k__BackingField: {r: 1, g: 1, b: 1, a: 1}
-  <BlurWidth>k__BackingField: 1
+  <FillColor>k__BackingField: {r: 0.8679245, g: 0.77095824, b: 0.63456744, a: 1}
+  <BlurWidth>k__BackingField: 1.35
   <BlurFrequency>k__BackingField: 0.5
   <HueShift>k__BackingField: 0.1
-  <Interval>k__BackingField: 1
+  <Interval>k__BackingField: 1.25
   <Iteration>k__BackingField: 20
-  <OverlayMode>k__BackingField: 0
-  <OverlayTexture>k__BackingField: {fileID: 0}
-  <OverlayOpacity>k__BackingField: 0
+  <OverlayMode>k__BackingField: 2
+  <OverlayTexture>k__BackingField: {fileID: 2800000, guid: 50198ddba32d04b609c0da6fcdb3ffc9, type: 3}
+  <OverlayOpacity>k__BackingField: 0.8
   <Shader>k__BackingField: {fileID: 4800000, guid: 783804ab106e4bd7a333359d1ba54d12, type: 3}
 --- !u!1 &1244059304
 GameObject:
