@@ -25,8 +25,9 @@ public sealed class AquaController : MonoBehaviour
         _source.ResetRequested += ResetInput;
         _controls.SourceSelected += _source.Select;
         _controls.SetSources(_source.SourceNames, _source.SelectedIndex);
-        var leaves = new Toggle { text = "Flying Leaves", value = _leaves.gameObject.activeSelf };
-        leaves.RegisterValueChangedCallback(evt => _leaves.gameObject.SetActive(evt.newValue));
+        var emission = _leaves.emission;
+        var leaves = new Toggle { text = "Flying Leaves", value = emission.enabled };
+        leaves.RegisterValueChangedCallback(evt => emission.enabled = evt.newValue);
         _controls.Initialize(effectControls: leaves);
         _source.Select(_source.SelectedIndex);
     }
