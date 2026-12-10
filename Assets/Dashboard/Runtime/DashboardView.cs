@@ -25,7 +25,8 @@ sealed class DashboardView
     public static RectInt[] CreateInitialLayout()
     {
         var cells = new RectInt[Legends.Length];
-        cells[(int)Instrument.Wave] = new(0, 0, 2, 1);
+        cells[(int)Instrument.Heart] = new(0, 0, 1, 1);
+        cells[(int)Instrument.Wave] = new(1, 0, 1, 1);
         cells[(int)Instrument.Mask] = new(2, 0, 1, 1);
         cells[(int)Instrument.Camera] = new(3, 0, 1, 2);
         cells[(int)Instrument.Level] = new(0, 1, 1, 1);
@@ -47,8 +48,8 @@ sealed class DashboardView
         }
         while (System.Array.Exists(cells, IsWideSingleRow));
 
-        // Reshuffle only the assignments so requiring Huge Hug and a video
-        // panel doesn't bias the panel count or the shape of the layout.
+        // Reshuffle only the assignments so required panels do not bias
+        // the panel count or the shape of the layout.
         do
         {
             for (var i = cells.Length - 1; i > 0; i--)
@@ -57,7 +58,8 @@ sealed class DashboardView
                 (cells[i], cells[j]) = (cells[j], cells[i]);
             }
         }
-        while (cells[(int)Instrument.HugeHug].width == 0 ||
+        while (cells[(int)Instrument.Heart].width == 0 ||
+               cells[(int)Instrument.HugeHug].width == 0 ||
                (cells[(int)Instrument.Camera].width == 0 && cells[(int)Instrument.Mask].width == 0));
         return cells;
     }
