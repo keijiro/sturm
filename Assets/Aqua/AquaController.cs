@@ -1,6 +1,7 @@
 using Rvm.CoreML;
 using Sturm.Common;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Sturm.Aqua {
 
@@ -10,6 +11,11 @@ public sealed class AquaController : MonoBehaviour
     [SerializeField] MatteGenerator _matting = null;
     [SerializeField] MeshRenderer _portrait = null;
     [SerializeField] AppView _controls = null;
+
+    [SerializeField] MeshRenderer _wind = null;
+    [SerializeField] ParticleSystem _leaves = null;
+    [SerializeField] ParticleSystem _snow = null;
+    [SerializeField] ParticleSystem _distantSnow = null;
 
     Texture _pendingFrame;
     MaterialPropertyBlock _properties;
@@ -22,8 +28,28 @@ public sealed class AquaController : MonoBehaviour
         _source.ResetRequested += ResetInput;
         _controls.SourceSelected += _source.Select;
         _controls.SetSources(_source.SourceNames, _source.SelectedIndex);
-        _controls.Initialize();
+        var effects = new VisualElement();
+        effects.Add(EmissionToggle("Flying Leaves", _leaves));
+        effects.Add(EmissionToggle("Snow", _snow, _distantSnow));
+        var wind = new Toggle { text = "Wind", value = _wind.enabled };
+        wind.RegisterValueChangedCallback(evt => _wind.enabled = evt.newValue);
+        effects.Add(wind);
+        _controls.Initialize(effectControls: effects);
         _source.Select(_source.SelectedIndex);
+    }
+
+    static Toggle EmissionToggle(string label, params ParticleSystem[] systems)
+    {
+        var toggle = new Toggle { text = label, value = systems[0].emission.enabled };
+        toggle.RegisterValueChangedCallback(evt =>
+        {
+            foreach (var particles in systems)
+            {
+                var emission = particles.emission;
+                emission.enabled = evt.newValue;
+            }
+        });
+        return toggle;
     }
 
     void ResetInput()
