@@ -61,7 +61,7 @@ sealed class DashboardView
         }
         while (cells[(int)Instrument.Heart].width == 0 ||
                cells[(int)Instrument.HugeHug].width == 0 ||
-               (cells[(int)Instrument.Camera].width == 0 && cells[(int)Instrument.Mask].width == 0));
+               cells[(int)Instrument.Camera].width == 0);
         return cells;
     }
 
