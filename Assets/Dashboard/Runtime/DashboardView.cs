@@ -18,13 +18,15 @@ sealed class DashboardView
 
     readonly VisualElement _grid;
     readonly MonitorPlot[] _plots = new MonitorPlot[Legends.Length];
+    readonly Label _modelTitle;
     RectInt[] _cells;
     static readonly Vector2Int GridSize = new(4, 3);
 
     public static RectInt[] CreateInitialLayout()
     {
         var cells = new RectInt[Legends.Length];
-        cells[(int)Instrument.Wave] = new(0, 0, 2, 1);
+        cells[(int)Instrument.Heart] = new(0, 0, 1, 1);
+        cells[(int)Instrument.Wave] = new(1, 0, 1, 1);
         cells[(int)Instrument.Mask] = new(2, 0, 1, 1);
         cells[(int)Instrument.Camera] = new(3, 0, 1, 2);
         cells[(int)Instrument.Level] = new(0, 1, 1, 1);
@@ -39,15 +41,16 @@ sealed class DashboardView
     public static RectInt[] GenerateLayout(System.Random random)
     {
         var cells = new RectInt[Legends.Length];
-        var count = random.Next(3, cells.Length + 1);
+        // Covering the four corners takes four distinct panels at the 2×2 limit.
+        var count = random.Next(4, cells.Length + 1);
         do
         {
             SplitGrid(random, cells, count);
         }
-        while (System.Array.Exists(cells, IsWideSingleRow));
+        while (System.Array.Exists(cells, NeedsSplit));
 
-        // Reshuffle only the assignments so requiring Huge Hug and a video
-        // panel doesn't bias the panel count or the shape of the layout.
+        // Reshuffle only the assignments so required panels do not bias
+        // the panel count or the shape of the layout.
         do
         {
             for (var i = cells.Length - 1; i > 0; i--)
@@ -56,15 +59,17 @@ sealed class DashboardView
                 (cells[i], cells[j]) = (cells[j], cells[i]);
             }
         }
-        while (cells[(int)Instrument.HugeHug].width == 0 ||
-               (cells[(int)Instrument.Camera].width == 0 && cells[(int)Instrument.Mask].width == 0));
+        while (cells[(int)Instrument.Heart].width == 0 ||
+               cells[(int)Instrument.HugeHug].width == 0 ||
+               cells[(int)Instrument.Camera].width == 0);
         return cells;
     }
 
     // Portrait transposes the same layout on resize. Check both orientations
     // so a single row can never span more than half the visible columns.
-    static bool IsWideSingleRow(RectInt cell)
-      => (cell.height == 1 && cell.width * 2 > GridSize.x)
+    static bool NeedsSplit(RectInt cell)
+      => cell.width > 2 || cell.height > 2
+      || (cell.height == 1 && cell.width * 2 > GridSize.x)
       || (cell.width == 1 && cell.height * 2 > GridSize.y);
 
     static void SplitGrid(System.Random random, RectInt[] cells, int count)
@@ -72,8 +77,8 @@ sealed class DashboardView
         cells[0] = new RectInt(Vector2Int.zero, GridSize);
         for (var i = 1; i < count; i++)
         {
-            // Divide a thin strip first so its multi-row neighbor can stay full width.
-            var index = System.Array.FindIndex(cells, 0, i, IsWideSingleRow);
+            // Give oversized panels the remaining cuts before subdividing smaller ones.
+            var index = System.Array.FindIndex(cells, 0, i, NeedsSplit);
             if (index < 0)
             {
                 index = 0;
@@ -112,6 +117,7 @@ sealed class DashboardView
             var legend = new VisualElement();
             legend.AddToClassList("legend");
             var title = new Label(Legends[i].title);
+            if (i == (int)Instrument.Heart) _modelTitle = title;
             title.AddToClassList("caption");
             var unit = new Label(Legends[i].unit);
             unit.AddToClassList("unit");
@@ -214,8 +220,15 @@ sealed class DashboardView
         }
     }
 
-    public void SetLayout(RectInt[] cells)
+    public void SetLayout(RectInt[] cells, Instrument model)
     {
+        _plots[(int)Instrument.Heart].Model = model;
+        _modelTitle.text = model switch
+        {
+            Instrument.Handshake => "HANDSHAKE",
+            Instrument.Friends => "FRIENDS",
+            _ => Legends[(int)Instrument.Heart].title
+        };
         _cells = cells;
         for (var i = 0; i < _plots.Length; i++)
             _plots[i].parent.style.display = cells[i].width > 0 ? DisplayStyle.Flex : DisplayStyle.None;

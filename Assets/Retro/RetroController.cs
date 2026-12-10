@@ -30,7 +30,6 @@ public sealed class RetroController : MonitorController
     };
 
     [SerializeField] GameObject _dove = null;
-    [SerializeField] GameObject _handshake = null;
     [SerializeField] GameObject _smiley = null;
 
     readonly List<RetroWindow> _open = new();
@@ -64,7 +63,6 @@ public sealed class RetroController : MonitorController
     protected override void OnEnable()
     {
         RegisterModel(Instrument.Dove, _dove);
-        RegisterModel(Instrument.Handshake, _handshake);
         RegisterModel(Instrument.Smiley, _smiley);
         _desktopSettings = _desktopRenderer.panelSettings;
         ResizeScreen();
