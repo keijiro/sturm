@@ -222,7 +222,7 @@ sealed class DashboardView
         _modelTitle.text = model switch
         {
             Instrument.Handshake => "HANDSHAKE",
-            Instrument.Hug => "HUG",
+            Instrument.Friends => "FRIENDS",
             _ => Legends[(int)Instrument.Heart].title
         };
         _cells = cells;

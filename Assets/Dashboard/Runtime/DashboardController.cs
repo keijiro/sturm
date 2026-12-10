@@ -10,8 +10,8 @@ public sealed class DashboardController : MonitorController
 
     [SerializeField, HideInInspector] Shader _audioPlotShader = null;
 
-    [SerializeField] GameObject _hug = null;
-    readonly Instrument[] _models = { Instrument.Heart, Instrument.Handshake, Instrument.Hug };
+    [SerializeField] GameObject _friends = null;
+    readonly Instrument[] _models = { Instrument.Heart, Instrument.Handshake, Instrument.Friends };
 
     AudioHistoryPlots _audioPlots;
 
@@ -28,7 +28,7 @@ public sealed class DashboardController : MonitorController
 
     protected override void OnEnable()
     {
-        RegisterModel(Instrument.Hug, _hug);
+        RegisterModel(Instrument.Friends, _friends);
         _audioPlots = new AudioHistoryPlots(_audioPlotShader, Audio);
         Audio.WaveReceived += _audioPlots.AppendWave;
         _layout = DashboardView.CreateInitialLayout();
