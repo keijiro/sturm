@@ -1,6 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <ui:Style src="Dashboard.uss" />
     <ui:VisualElement name="stage" picking-mode="Ignore">
+        <ui:VisualElement name="aura" picking-mode="Ignore" />
         <ui:VisualElement name="instruments" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>

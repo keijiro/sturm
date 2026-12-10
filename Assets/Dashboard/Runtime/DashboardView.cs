@@ -11,7 +11,7 @@ sealed class DashboardView
         ("HEART", "3D"), ("SPECTRUM", "LOG FFT"), ("INPUT LEVEL", "dBFS"),
         ("OSCILLOSCOPE", "CH 1"), ("FILTER BANK", "%"), ("VIDEO INPUT", "LUMA"),
         ("PERSON MATTE", "RVM"), ("POSE TRACK", "MOVENET"), ("VU METER", "VU"),
-        ("SPECTROGRAM", "LOG FFT"), ("SPIRAL SCOPE", "CH 1")
+        ("SPECTROGRAM", "LOG FFT"), ("SPIRAL SCOPE", "CH 1"), ("HUGE HUG", "LOW")
     };
 
     public AudioHistoryPlots.PageTargets History { get; } = new();
@@ -20,6 +20,21 @@ sealed class DashboardView
     readonly MonitorPlot[] _plots = new MonitorPlot[Legends.Length];
     RectInt[] _cells;
     static readonly Vector2Int GridSize = new(4, 3);
+
+    public static RectInt[] CreateInitialLayout()
+    {
+        var cells = new RectInt[Legends.Length];
+        cells[(int)Instrument.Wave] = new(0, 0, 2, 1);
+        cells[(int)Instrument.Mask] = new(2, 0, 1, 1);
+        cells[(int)Instrument.Camera] = new(3, 0, 1, 2);
+        cells[(int)Instrument.Level] = new(0, 1, 1, 1);
+        cells[(int)Instrument.Bands] = new(1, 1, 1, 1);
+        cells[(int)Instrument.Pose] = new(2, 1, 1, 1);
+        cells[(int)Instrument.Spectrum] = new(0, 2, 2, 1);
+        cells[(int)Instrument.Vu] = new(2, 2, 1, 1);
+        cells[(int)Instrument.HugeHug] = new(3, 2, 1, 1);
+        return cells;
+    }
 
     public static RectInt[] GenerateLayout(System.Random random)
     {
@@ -31,7 +46,7 @@ sealed class DashboardView
         }
         while (System.Array.Exists(cells, IsWideSingleRow));
 
-        // Reshuffle only the instrument assignments so requiring a video
+        // Reshuffle only the assignments so requiring Huge Hug and a video
         // panel doesn't bias the panel count or the shape of the layout.
         do
         {
@@ -41,7 +56,8 @@ sealed class DashboardView
                 (cells[i], cells[j]) = (cells[j], cells[i]);
             }
         }
-        while (cells[(int)Instrument.Camera].width == 0 && cells[(int)Instrument.Mask].width == 0);
+        while (cells[(int)Instrument.HugeHug].width == 0 ||
+               (cells[(int)Instrument.Camera].width == 0 && cells[(int)Instrument.Mask].width == 0));
         return cells;
     }
 

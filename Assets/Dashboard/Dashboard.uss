@@ -5,16 +5,36 @@
     position: absolute;
     left: 0; right: 0; top: 0; bottom: 0;
     padding: 12px;
-    --paper: #0d0e10;
+    --ground: #0d0e10;
     --ink: #e5e6e4;
     --rule: #535659;
-    background-color: var(--paper);
+    --aura: #38404a;
+    background-color: var(--ground);
     color: var(--ink);
 }
-#stage.paper {
-    --paper: #e5e3dd;
-    --ink: #171818;
-    --rule: #81817b;
+#stage.Violet {
+    --ground: #160e22;
+    --ink: #e8d4ff;
+    --rule: #82659b;
+    --aura: #593771;
+}
+#stage.Wine {
+    --ground: #1c0c13;
+    --ink: #ffd6df;
+    --rule: #996573;
+    --aura: #69283f;
+}
+#stage.Sky {
+    --ground: #081821;
+    --ink: #c5f3ff;
+    --rule: #5a8f9f;
+    --aura: #20566b;
+}
+#aura {
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 0;
+    background-color: var(--aura);
+    -unity-material: url("Runtime/Aura.mat");
 }
 #instruments { flex-grow: 1; overflow: hidden; }
 .instrument {

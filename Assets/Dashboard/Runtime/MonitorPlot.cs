@@ -3,7 +3,7 @@ using UnityEngine.UIElements;
 
 namespace Sturm.Dashboard {
 
-public enum Instrument { Heart, Spectrum, Level, Wave, Bands, Camera, Mask, Pose, Vu, Spectrogram, Spiral, Dove, Handshake, Smiley }
+public enum Instrument { Heart, Spectrum, Level, Wave, Bands, Camera, Mask, Pose, Vu, Spectrogram, Spiral, HugeHug, Dove, Handshake, Smiley }
 
 public static class InstrumentExtensions
 {
@@ -22,6 +22,7 @@ public sealed class MonitorPlot : VisualElement
     MeshGenerationContext _context;
     Color _ink, _grid;
     float _w, _h;
+    float _hugLevel, _hugPhase;
 
     internal MonitorPlot(Instrument kind, DashboardController input, AudioHistoryPlots.PageTargets history)
         : this(kind, input, ScaleMode.ScaleAndCrop) => _history = history;
@@ -57,6 +58,12 @@ public sealed class MonitorPlot : VisualElement
             _image.image = _history.GetImage(_kind, size);
             return;
         }
+        if (_kind == Instrument.HugeHug)
+        {
+            _hugLevel = _input.Audio.Channels > 0 ? Mathf.Clamp01(_input.BandLevels.x) : 0;
+            // Integrate speed so a sudden bass hit doesn't skip part of the wave.
+            _hugPhase = Mathf.Repeat(_hugPhase + 12 * _hugLevel * Time.deltaTime, 2 * Mathf.PI);
+        }
         if (_image != null)
             _image.image = _kind switch
             {
@@ -84,6 +91,7 @@ public sealed class MonitorPlot : VisualElement
             case Instrument.Bands: DrawMeters(true); break;
             case Instrument.Vu: DrawVu(); break;
             case Instrument.Pose: DrawPose(); break;
+            case Instrument.HugeHug: DrawHugeHug(); break;
         }
         _pen = null;
         _context = null;
@@ -167,6 +175,48 @@ public sealed class MonitorPlot : VisualElement
         Text(filtered ? "0" : "−60", left, _h - 14);
         var rightInset = filtered ? (_compact ? 32 : 42) : (_compact ? 18 : 15);
         Text(filtered ? "100%" : "0", _w - rightInset, _h - 14);
+    }
+
+    // Each path is an open monoline stroke. The h ascender and the g
+    // descender extend past the shared x-height to keep the lowercase forms clear.
+    static readonly Vector2[] HStem = { new(0, 0), new(0, 3), new(0, 6) };
+    static readonly Vector2[] HShoulder = { new(0, 3), new(1, 2), new(4, 2), new(5, 3), new(5, 6) };
+    static readonly Vector2[] UStroke = { new(0, 2), new(0, 5), new(1, 6), new(4, 6), new(5, 5), new(5, 2) };
+    static readonly Vector2[] GStroke = { new(5, 5), new(5, 2), new(1, 2), new(0, 3), new(0, 5), new(1, 6),
+                                          new(4, 6), new(5, 5), new(5, 7), new(4, 8), new(1, 8) };
+    static readonly Vector2[] EStroke = { new(0, 4), new(5, 4), new(5, 3), new(4, 2), new(1, 2),
+                                          new(0, 3), new(0, 5), new(1, 6), new(5, 6) };
+
+    void DrawHugeHug()
+    {
+        var scale = Mathf.Min(_w / 45, _h / 21);
+        var center = new Vector2(_w, _h) * 0.5f;
+
+        void Stroke(Vector2[] points, float x, float y)
+        {
+            for (var i = 0; i < points.Length; i++)
+            {
+                var p = points[i] + new Vector2(x, y);
+                // A shared field keeps stroke junctions attached as the letters buckle.
+                var dx = 1.45f * Mathf.Sin(0.48f * p.y + 0.21f * p.x + _hugPhase);
+                var dy = 1.15f * Mathf.Sin(0.44f * p.x - 0.26f * p.y - _hugPhase);
+                var point = center + scale * new Vector2(1.5f * (p.x - 13 + _hugLevel * dx), p.y - 9 + _hugLevel * dy);
+                if (i == 0) _pen.MoveTo(point); else _pen.LineTo(point);
+            }
+        }
+
+        Begin(_ink, scale * 0.36f);
+        void Hug(float x, float y)
+        {
+            Stroke(HStem, x, y);
+            Stroke(HShoulder, x, y);
+            Stroke(UStroke, x + 7, y);
+            Stroke(GStroke, x + 14, y);
+        }
+        Hug(0, 0);
+        Stroke(EStroke, 21, 0);
+        Hug(7, 10);
+        _pen.Stroke();
     }
 
     static Vector2 DialDirection(float t)

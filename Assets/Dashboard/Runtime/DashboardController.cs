@@ -19,16 +19,17 @@ public sealed class DashboardController : MonitorController
     RectInt[] _layout;
     Vector2 _direction;
     double _scrollStart;
-    bool _paper;
+    readonly string[] _palettes = { "Gray", "Violet", "Wine", "Sky" };
+    int _palette;
 
     protected override void OnEnable()
     {
         _audioPlots = new AudioHistoryPlots(_audioPlotShader, Audio);
         Audio.WaveReceived += _audioPlots.AppendWave;
-        _layout = DashboardView.GenerateLayout(_random);
-        Controls.SetEffects(new[] { "Dark", "Paper" }, "PALETTE");
+        _layout = DashboardView.CreateInitialLayout();
+        Controls.SetEffects(_palettes, "PALETTE");
         Controls.EffectSelected += SelectPalette;
-        Controls.SetSelectedEffect(_paper ? 1 : 0);
+        Controls.SetSelectedEffect(_palette);
         base.OnEnable();
     }
 
@@ -40,13 +41,7 @@ public sealed class DashboardController : MonitorController
         _next = new DashboardView(viewport, this);
         _current.SetLayout(_layout);
         _next.SetVisible(false);
-        ApplyPalette();
-    }
-
-    void ApplyPalette()
-    {
-        _audioPlots.SetPaper(_paper);
-        _stage?.EnableInClassList("paper", _paper);
+        _stage.AddToClassList(_palettes[_palette]);
     }
 
     protected override void RefreshView()
@@ -62,9 +57,10 @@ public sealed class DashboardController : MonitorController
 
     void SelectPalette(int index)
     {
-        _paper = index == 1;
+        _stage?.RemoveFromClassList(_palettes[_palette]);
+        _palette = index;
+        _stage?.AddToClassList(_palettes[index]);
         Controls.SetSelectedEffect(index);
-        ApplyPalette();
     }
 
     void LateUpdate()
