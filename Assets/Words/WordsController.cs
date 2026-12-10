@@ -22,8 +22,14 @@ public sealed class WordsController : MonoBehaviour
 
     const float ScanDuration = 2;
     const int Segments = 32;
-    const int WordCount = 225;
+    const int WordCount = 170;
     const int ParticleCount = 360;
+    static readonly (string name, int first, int count)[] WordGroups =
+      { ("Off", 0, 0), ("Rainbow", 0, 30), ("Mori1", 30, 16), ("Mori2", 46, 13) };
+    int _wordGroup;
+    readonly (float speed, float offset, int cycle, int cell)[] _words =
+        new (float, float, int, int)[WordCount];
+    readonly Vector4[] _wordData = new Vector4[WordCount];
     readonly (float speed, float offset, int cycle, bool alive)[] _flights =
         new (float, float, int, bool)[ParticleCount];
     readonly float[] _particleTravel = new float[ParticleCount];
@@ -43,6 +49,9 @@ public sealed class WordsController : MonoBehaviour
         for (var i = 0; i < ParticleCount; i++)
             _flights[i] = (Mathf.Lerp(0.156f, 0.456f, (float)random.NextDouble()),
                            (float)random.NextDouble(), -1, false);
+        for (var i = 0; i < WordCount; i++)
+            _words[i] = (1f / Mathf.Lerp(2f, 4f, (float)random.NextDouble()),
+                         (float)random.NextDouble(), -1, -1);
         _scanStart = double.NegativeInfinity;
         _slitsMaterial = new Material(_slitsShader);
         _particleMaterial = new Material(_particleShader);
@@ -54,14 +63,16 @@ public sealed class WordsController : MonoBehaviour
         _source.ResetRequested += ResetInput;
         _controls.SourceSelected += _source.Select;
         _controls.SetSources(_source.SourceNames, _source.SelectedIndex);
-        _controls.SetEffects(new[] { "Halftone Scan (Space)" }, "CUE");
-        _controls.EffectSelected += OnCueSelected;
+        _controls.SetEffects(System.Array.ConvertAll(WordGroups, g => g.name), "WORDS");
+        _controls.EffectSelected += SelectWordGroup;
+        SelectWordGroup(0);
         _particles = new Toggle { text = "Background Particles", value = false };
         _slits = new Toggle { text = "Audio Slits", value = true };
-        var backgrounds = new VisualElement();
-        backgrounds.Add(_particles);
-        backgrounds.Add(_slits);
-        _controls.Initialize(effectControls: backgrounds);
+        var effectControls = new VisualElement();
+        effectControls.Add(new Button(TriggerScan) { text = "Halftone Scan (Space)" });
+        effectControls.Add(_particles);
+        effectControls.Add(_slits);
+        _controls.Initialize(effectControls: effectControls);
         _source.Select(_source.SelectedIndex);
     }
 
@@ -73,7 +84,11 @@ public sealed class WordsController : MonoBehaviour
         _matting.Reset();
     }
 
-    void OnCueSelected(int index) => TriggerScan();
+    void SelectWordGroup(int index)
+    {
+        _wordGroup = index;
+        _controls.SetSelectedEffect(index);
+    }
 
     void TriggerScan() => _scanStart = Time.unscaledTimeAsDouble;
 
@@ -108,6 +123,29 @@ public sealed class WordsController : MonoBehaviour
         _scanMaterial.SetTexture("_Matte", _matte);
     }
 
+    bool UpdateWordFlights()
+    {
+        var time = Time.timeSinceLevelLoad;
+        var group = WordGroups[_wordGroup];
+        var anyAlive = false;
+        for (var i = 0; i < WordCount; i++)
+        {
+            ref var flight = ref _words[i];
+            var travel = time * flight.speed + flight.offset;
+            var cycle = Mathf.FloorToInt(travel);
+            // Keep the atlas cell for the whole approach, including its fade at the camera.
+            if (cycle != flight.cycle)
+            {
+                flight.cycle = cycle;
+                flight.cell = group.count == 0 ? -1 : group.first + i % group.count;
+            }
+            _wordData[i] = new Vector4(travel - cycle, flight.cell, 0, 0);
+            anyAlive |= flight.cell >= 0;
+        }
+        if (anyAlive) _material.SetVectorArray("_WordData", _wordData);
+        return anyAlive;
+    }
+
     bool UpdateParticleFlights()
     {
         var time = Time.timeSinceLevelLoad;
@@ -132,6 +170,7 @@ public sealed class WordsController : MonoBehaviour
 
     void LateUpdate()
     {
+        var drawWords = UpdateWordFlights();
         var drawParticles = UpdateParticleFlights();
         var draw = new RenderParams(_material)
         {
@@ -150,8 +189,11 @@ public sealed class WordsController : MonoBehaviour
         }
 
         if (_matte == null) return;
-        draw.material = _material;
-        Graphics.RenderPrimitives(draw, MeshTopology.Triangles, Segments * 6, WordCount);
+        if (drawWords)
+        {
+            draw.material = _material;
+            Graphics.RenderPrimitives(draw, MeshTopology.Triangles, Segments * 6, WordCount);
+        }
 
         if (drawParticles)
         {
@@ -171,7 +213,7 @@ public sealed class WordsController : MonoBehaviour
         if (_controls != null)
         {
             _controls.SourceSelected -= _source.Select;
-            _controls.EffectSelected -= OnCueSelected;
+            _controls.EffectSelected -= SelectWordGroup;
             _controls.Release();
         }
         if (_source != null)

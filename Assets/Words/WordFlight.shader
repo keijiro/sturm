@@ -16,6 +16,7 @@ SAMPLER(sampler_Atlas);
 TEXTURE2D(_Matte);
 SAMPLER(sampler_Matte);
 uint _Segments;
+float4 _WordData[170]; // One entry per flight slot in WordsController.
 
 float Random01(uint word, uint salt)
 {
@@ -77,15 +78,23 @@ void VertWord(uint vertex : SV_VertexID, uint word : SV_InstanceID,
               out float4 outPosition : SV_Position,
               out float2 outUV : TEXCOORD0, out float outInk : TEXCOORD1)
 {
+    float2 flight = _WordData[word].xy;
+    if (flight.y < 0)
+    {
+        outPosition = float4(0, 0, 0, 1);
+        outUV = 0;
+        outInk = 0;
+        return;
+    }
     uint corner = vertex % 6;
     float u = (vertex / 6 + (corner == 1 || corner == 2 || corner == 4)) / (float)_Segments;
     float v = (corner == 2 || corner == 4 || corner == 5) ? 1 : 0;
 
     // Recycle depth independently of the turns in the picture plane.
     float t = _Time.y;
-    float travel = frac(Random01(word, 1) + t * lerp(0.023, 0.047, Random01(word, 2)));
-    float depth = lerp(72, 5.6, travel);
-    float fade = smoothstep(0, 0.05, travel) * (1 - smoothstep(0.968, 1, travel));
+    float travel = flight.x;
+    float depth = lerp(20, 5.6, travel);
+    float fade = smoothstep(0, 0.05, travel) * (1 - smoothstep(0.92, 1, travel));
     float phase = TWO_PI * Random01(word, 3);
     float beat = t * lerp(0.43, 0.95, Random01(word, 4)) + phase;
 
@@ -122,10 +131,10 @@ void VertWord(uint vertex : SV_VertexID, uint word : SV_InstanceID,
     float z = -depth + scale * (baseline.y + (v - 0.5) * sin(twist));
     outPosition = TransformWViewToHClip(float3(pos, z));
 
-    uint cell = word % 30;
-    outUV = (float2(cell % 4, 7 - cell / 4) + float2(u, v)) / float2(4, 8);
+    uint cell = (uint)flight.y;
+    outUV = (float2(cell % 4, 15 - cell / 4) + float2(u, v)) / float2(4, 16);
     float facing = abs(cos(arc + yaw) * cos(twist));
-    outInk = fade * exp2(-depth * 0.046) * lerp(0.09, 1.5, facing * facing);
+    outInk = fade * exp2(-depth * 0.076) * lerp(0.09, 1.5, facing * facing);
 }
 
 float4 FragWord(float4 position : SV_Position,

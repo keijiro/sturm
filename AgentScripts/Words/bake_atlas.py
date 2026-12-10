@@ -4,12 +4,23 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-words = """
+rainbow = """
 Smiling Bad Trying Meet Grow Apart Cry Stop End Gone Life Learn
 夢 愛して 暗闇 信じた 崩れ去って
 Time Think Leave World Blame Happy Unlucky Chasing Rainbow Believe Seasons Rolling Myself
 """.split()
 
+mori1 = """
+アイシテル パジャマ 哀しい 気持ち 閉じ込めて 夢を見たの 森の中 裸足
+逃げて 夢中 ときめき 倖せ 夢の出口 光の渦 荊棘 右手の傷
+""".split()
+
+mori2 = """
+青い霧 立ち込める 飲み込まれ 最後 歌も花も 枯れてゆく 未来 何処に
+星や風が 消えてゆく 愛さえ 心に愛が 響く
+""".split()
+
+words = rainbow + mori1 + mori2
 fonts = Path("/System/Library/Fonts")
 roman = ImageFont.truetype(str(fonts / "Times.ttc"), 220)
 mincho = ImageFont.truetype(str(next(fonts.glob("*明朝 ProN.ttc"))), 174)
@@ -18,7 +29,8 @@ mincho = ImageFont.truetype(str(next(fonts.glob("*明朝 ProN.ttc"))), 174)
 # occupies one character's width when the stage wraps it around a strip.
 columns = 4
 width, height = 1024, 256
-rows = (len(words) + columns - 1) // columns
+rows = 16
+assert len(words) <= columns * rows
 atlas = Image.new("L", (columns * width, rows * height))
 draw = ImageDraw.Draw(atlas)
 for i, word in enumerate(words):
