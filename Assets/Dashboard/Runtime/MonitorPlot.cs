@@ -15,6 +15,7 @@ public sealed class MonitorPlot : VisualElement
 {
     readonly Instrument _kind;
     internal Instrument Model { get; set; }
+    internal PanelSet PanelSet { get; set; }
     readonly MonitorController _input;
     readonly Image _image;
     readonly bool _compact;
@@ -52,6 +53,8 @@ public sealed class MonitorPlot : VisualElement
 
     public void Refresh()
     {
+        // Image's custom USS tint doesn't animate. Follow the plot's interpolated ink.
+        if (_history != null && _image != null) _image.tintColor = resolvedStyle.color;
         if (_kind == Instrument.Spectrogram || _kind == Instrument.Spiral)
         {
             if (panel == null) return;
@@ -92,7 +95,7 @@ public sealed class MonitorPlot : VisualElement
             case Instrument.Bands: DrawMeters(true); break;
             case Instrument.Vu: DrawVu(); break;
             case Instrument.Pose: DrawPose(); break;
-            case Instrument.HugeHug: DrawHugeHug(); break;
+            case Instrument.HugeHug: DrawBassText(); break;
         }
         _pen = null;
         _context = null;
@@ -188,9 +191,23 @@ public sealed class MonitorPlot : VisualElement
     static readonly Vector2[] EStroke = { new(0, 4), new(5, 4), new(5, 3), new(4, 2), new(1, 2),
                                           new(0, 3), new(0, 5), new(1, 6), new(5, 6) };
 
-    void DrawHugeHug()
+    static readonly Vector2[] WStroke = { new(0, 2), new(1, 6), new(2.5f, 4), new(4, 6), new(5, 2) };
+    static readonly Vector2[] OStroke = { new(1, 2), new(4, 2), new(5, 3), new(5, 5), new(4, 6),
+                                          new(1, 6), new(0, 5), new(0, 3), new(1, 2) };
+    static readonly Vector2[] MStroke = { new(0, 6), new(0, 2), new(1.5f, 2), new(2.5f, 3), new(2.5f, 6) };
+    static readonly Vector2[] MShoulder = { new(2.5f, 3), new(3.5f, 2), new(4, 2), new(5, 3), new(5, 6) };
+    static readonly Vector2[] AStem = { new(5, 2), new(5, 4), new(5, 6) };
+    static readonly Vector2[] NStroke = { new(0, 6), new(0, 2), new(0, 3), new(1, 2),
+                                          new(4, 2), new(5, 3), new(5, 6) };
+    static readonly Vector2[] SStroke = { new(5, 1), new(4, 0), new(1, 0), new(0, 1), new(0, 2),
+                                          new(1, 3), new(4, 3), new(5, 4), new(5, 5), new(4, 6),
+                                          new(1, 6), new(0, 5) };
+
+    void DrawBassText()
     {
-        var scale = Mathf.Min(_w / 45, _h / 21);
+        var woman = PanelSet == PanelSet.Woman;
+        var halfWidth = woman ? 16.5f : 13;
+        var scale = Mathf.Min(_w / (woman ? 56 : 45), _h / 21);
         var center = new Vector2(_w, _h) * 0.5f;
 
         void Stroke(Vector2[] points, float x, float y)
@@ -201,7 +218,7 @@ public sealed class MonitorPlot : VisualElement
                 // A shared field keeps stroke junctions attached as the letters buckle.
                 var dx = 1.45f * Mathf.Sin(0.48f * p.y + 0.21f * p.x + _hugPhase);
                 var dy = 1.15f * Mathf.Sin(0.44f * p.x - 0.26f * p.y - _hugPhase);
-                var point = center + scale * new Vector2(1.5f * (p.x - 13 + _hugLevel * dx), p.y - 9 + _hugLevel * dy);
+                var point = center + scale * new Vector2(1.5f * (p.x - halfWidth + _hugLevel * dx), p.y - 9 + _hugLevel * dy);
                 if (i == 0) _pen.MoveTo(point); else _pen.LineTo(point);
             }
         }
@@ -214,9 +231,23 @@ public sealed class MonitorPlot : VisualElement
             Stroke(UStroke, x + 7, y);
             Stroke(GStroke, x + 14, y);
         }
-        Hug(0, 0);
-        Stroke(EStroke, 21, 0);
-        Hug(7, 10);
+        if (woman)
+        {
+            Stroke(WStroke, 0, 0);
+            Stroke(OStroke, 7, 0);
+            Stroke(MStroke, 14, 0);
+            Stroke(MShoulder, 14, 0);
+            Stroke(OStroke, 21, 0);
+            Stroke(AStem, 21, 0);
+            Stroke(NStroke, 28, 0);
+            Stroke(SStroke, 28, 10);
+        }
+        else
+        {
+            Hug(0, 0);
+            Stroke(EStroke, 21, 0);
+            Hug(7, 10);
+        }
         _pen.Stroke();
     }
 

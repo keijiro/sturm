@@ -4,6 +4,8 @@ using UnityEngine.UIElements;
 
 namespace Sturm.Dashboard {
 
+enum PanelSet { Hug, Woman }
+
 public sealed class DashboardController : MonitorController
 {
     const float ScrollDuration = 0.825f;
@@ -21,6 +23,10 @@ public sealed class DashboardController : MonitorController
     readonly System.Random _random = new();
     RectInt[] _layout;
     Instrument _model;
+    PanelSet _set;
+    PanelSet? _opening;
+    VisualElement _setControls;
+    protected override VisualElement EffectControls => _setControls;
     Vector2 _direction;
     double _scrollStart;
     readonly string[] _palettes = { "Gray", "Violet", "Wine", "Sky" };
@@ -31,8 +37,17 @@ public sealed class DashboardController : MonitorController
         RegisterModel(Instrument.Friends, _friends);
         _audioPlots = new AudioHistoryPlots(_audioPlotShader, Audio);
         Audio.WaveReceived += _audioPlots.AppendWave;
-        _layout = DashboardView.CreateInitialLayout();
-        _model = Instrument.Heart;
+        _layout = null;
+        _opening = null;
+        _setControls = new VisualElement();
+        var label = new Label("PANELS");
+        label.AddToClassList("caption");
+        _setControls.Add(label);
+        var buttons = new VisualElement();
+        buttons.style.flexDirection = FlexDirection.Row;
+        _setControls.Add(buttons);
+        foreach (var set in new[] { PanelSet.Hug, PanelSet.Woman })
+            buttons.Add(new Button(() => SelectSet(set)) { text = set.ToString() });
         Controls.SetEffects(_palettes, "PALETTE");
         Controls.EffectSelected += SelectPalette;
         Controls.SetSelectedEffect(_palette);
@@ -45,7 +60,8 @@ public sealed class DashboardController : MonitorController
         var viewport = stage.Q("instruments");
         _current = new DashboardView(viewport, this);
         _next = new DashboardView(viewport, this);
-        _current.SetLayout(_layout, _model);
+        if (_layout != null) _current.SetLayout(_layout, _model, _set);
+        _current.SetVisible(_layout != null);
         _next.SetVisible(false);
         _stage.AddToClassList(_palettes[_palette]);
     }
@@ -53,12 +69,19 @@ public sealed class DashboardController : MonitorController
     protected override void RefreshView()
     {
         var kb = Keyboard.current;
-        if (kb == null || _current == null) return;
+        if (kb == null || _current == null || !_current.HasLayout) return;
         // The next page enters from the arrow's edge. UI Toolkit's Y axis points down.
         if (kb.upArrowKey.wasPressedThisFrame) _directions.Enqueue(Vector2.up);
         if (kb.downArrowKey.wasPressedThisFrame) _directions.Enqueue(Vector2.down);
         if (kb.leftArrowKey.wasPressedThisFrame) _directions.Enqueue(Vector2.right);
         if (kb.rightArrowKey.wasPressedThisFrame) _directions.Enqueue(Vector2.left);
+    }
+
+    void SelectSet(PanelSet set)
+    {
+        SelectPalette(System.Array.IndexOf(_palettes, set == PanelSet.Hug ? "Wine" : "Violet"));
+        _directions.Clear();
+        _opening = set;
     }
 
     void SelectPalette(int index)
@@ -78,13 +101,24 @@ public sealed class DashboardController : MonitorController
 
     void UpdateScroll(double now)
     {
-        if (_direction == Vector2.zero && _directions.Count > 0)
+        if (_direction == Vector2.zero && (_opening.HasValue || _directions.Count > 0))
         {
-            _direction = _directions.Dequeue();
+            if (_opening is PanelSet set)
+            {
+                _set = set;
+                _opening = null;
+                _direction = Vector2.down;
+                _layout = DashboardView.CreateInitialLayout();
+                _model = Instrument.Heart;
+            }
+            else
+            {
+                _direction = _directions.Dequeue();
+                _layout = DashboardView.GenerateLayout(_random);
+                _model = _models[_random.Next(_models.Length)];
+            }
             _scrollStart = now;
-            _layout = DashboardView.GenerateLayout(_random);
-            _model = _models[_random.Next(_models.Length)];
-            _next.SetLayout(_layout, _model);
+            _next.SetLayout(_layout, _model, _set);
             _next.SetVisible(true);
         }
 

@@ -18,7 +18,8 @@ sealed class DashboardView
 
     readonly VisualElement _grid;
     readonly MonitorPlot[] _plots = new MonitorPlot[Legends.Length];
-    readonly Label _modelTitle;
+    readonly Label _modelTitle, _textTitle;
+    public bool HasLayout => _cells != null;
     RectInt[] _cells;
     static readonly Vector2Int GridSize = new(4, 3);
 
@@ -118,6 +119,7 @@ sealed class DashboardView
             legend.AddToClassList("legend");
             var title = new Label(Legends[i].title);
             if (i == (int)Instrument.Heart) _modelTitle = title;
+            if (i == (int)Instrument.HugeHug) _textTitle = title;
             title.AddToClassList("caption");
             var unit = new Label(Legends[i].unit);
             unit.AddToClassList("unit");
@@ -220,7 +222,7 @@ sealed class DashboardView
         }
     }
 
-    public void SetLayout(RectInt[] cells, Instrument model)
+    public void SetLayout(RectInt[] cells, Instrument model, PanelSet set)
     {
         _plots[(int)Instrument.Heart].Model = model;
         _modelTitle.text = model switch
@@ -229,6 +231,8 @@ sealed class DashboardView
             Instrument.Friends => "FRIENDS",
             _ => Legends[(int)Instrument.Heart].title
         };
+        _plots[(int)Instrument.HugeHug].PanelSet = set;
+        _textTitle.text = set == PanelSet.Woman ? "WOMAN S" : Legends[(int)Instrument.HugeHug].title;
         _cells = cells;
         for (var i = 0; i < _plots.Length; i++)
             _plots[i].parent.style.display = cells[i].width > 0 ? DisplayStyle.Flex : DisplayStyle.None;
@@ -237,6 +241,7 @@ sealed class DashboardView
 
     public void Refresh()
     {
+        if (!HasLayout) return;
         for (var i = 0; i < _plots.Length; i++)
             if (_cells[i].width > 0) _plots[i].Refresh();
     }

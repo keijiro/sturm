@@ -72,8 +72,11 @@
 .dithered-image {
     -unity-material: url("Runtime/MonitorDither.mat");
 }
-.dithered-image, .history-image {
-    --unity-image-tint-color: var(--ink);
+.plot, .caption, .unit { color: var(--ink); }
+#stage, #aura, .instrument, .legend, .slashes, .plot, .caption, .unit {
+    transition-property: background-color, color, border-top-color, border-bottom-color;
+    transition-duration: 0.825s;
+    transition-timing-function: ease-in-out;
 }
 .person-matte { -unity-material: url("Runtime/MatteDither.mat"); }
 .compact .unit { display: none; }
