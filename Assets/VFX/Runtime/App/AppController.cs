@@ -43,7 +43,7 @@ public sealed class AppController : MonoBehaviour
         _view.SourceSelected += OnSourceSelected;
         _view.EffectSelected += SelectEffect;
         _view.SetSources(_source.SourceNames, _source.SelectedIndex);
-        _view.SetEffects(_presets.Select(p => p.name).ToList());
+        _view.SetEffects(_presets.Select(p => p.name).Append("Off").ToList());
         _shootingStars = new Toggle { text = "Spawn Shooting Stars", value = false };
         _shootingStars.RegisterValueChangedCallback(e =>
         {
@@ -65,7 +65,7 @@ public sealed class AppController : MonoBehaviour
         controls.Add(_fallingGlitter);
         _view.Initialize(effectControls: controls);
 
-        SelectEffect(PlayerPrefs.GetInt(EffectPreferenceKey, 0));
+        SelectEffect(_presets.Length);
         _source.Select(_source.SelectedIndex);
     }
 
@@ -117,7 +117,6 @@ public sealed class AppController : MonoBehaviour
 
     const int MatteWidth = 1280;
     const int MatteHeight = 720;
-    const string EffectPreferenceKey = "Sturm.SelectedEffect";
 
     RenderTexture _matte;
     Texture _pendingFrame;
@@ -127,7 +126,7 @@ public sealed class AppController : MonoBehaviour
     Toggle _driftingDust;
     ParticleEffect _dustEffect;
     ParticleEffect _meteorEffect;
-    int _effectIndex = -1;
+    EffectPreset _selectedPreset;
 
     // Rim light changes glide over about a second, in step with the particle
     // cross-fade.
@@ -137,14 +136,22 @@ public sealed class AppController : MonoBehaviour
     // ParticleEffect.Emitting).
     void SelectEffect(int index)
     {
-        var count = _presets.Length;
-        if (count == 0) return;
+        var count = _presets.Length + 1;
         index = (index % count + count) % count;
 
-        _effectIndex = index;
-        for (var i = 0; i < count; i++) _presets[i].Emitting = i == index;
+        _selectedPreset = index < _presets.Length ? _presets[index] : null;
+        var visible = _selectedPreset != null;
+        _silhouette.enabled = visible;
+        foreach (var preset in _presets)
+        {
+            // Off cuts even particles that are still fading from earlier presets.
+            preset.gameObject.SetActive(visible);
+            preset.Emitting = preset == _selectedPreset;
+        }
 
-        var layers = _presets[index].GetComponentsInChildren<ParticleEffect>();
+        var layers = _selectedPreset != null
+                   ? _selectedPreset.GetComponentsInChildren<ParticleEffect>()
+                   : System.Array.Empty<ParticleEffect>();
         _dustEffect = layers.FirstOrDefault(e => e.Profile != null && e.Profile.Emitter == ParticleEmitter.Dust);
         _driftingDust.style.display = _dustEffect != null ? DisplayStyle.Flex : DisplayStyle.None;
         if (_dustEffect != null) _dustEffect.enabled = _driftingDust.value;
@@ -157,14 +164,13 @@ public sealed class AppController : MonoBehaviour
         _fallingGlitter.style.display = _glitterEffect != null ? DisplayStyle.Flex : DisplayStyle.None;
         if (_glitterEffect != null) _glitterEffect.Emitting = _fallingGlitter.value;
 
-        PlayerPrefs.SetInt(EffectPreferenceKey, index);
         _view.SetSelectedEffect(index);
     }
 
     void UpdateRimLight()
     {
-        if (_effectIndex < 0) return;
-        var preset = _presets[_effectIndex];
+        var preset = _selectedPreset;
+        if (preset == null) return;
         var t = 1 - Mathf.Exp(-RimTransitionRate * Time.deltaTime);
         _silhouette.Color = Color.Lerp(_silhouette.Color, preset.RimColor, t);
         _silhouette.Brightness = Mathf.Lerp(_silhouette.Brightness, preset.RimBrightness, t);

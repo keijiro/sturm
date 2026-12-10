@@ -30,7 +30,8 @@ Target: macOS (Metal) on Unity 6000.7. Matting runs RVM through Core ML
 
 - An effect preset is one or more particle layers plus a rim light color and
   brightness for the silhouette.
-- Exactly one preset emits at a time. Switching is never a cut: the old
+- The scene starts with Off selected. Off immediately hides the silhouette and
+  all particles. When switching between active presets, the old
   preset's particles live out their lifetimes while the new one starts, and the
   rim light glides to the new values over about a second.
 - Nebula combines the camera-driven grains with brief shooting stars that
@@ -41,7 +42,7 @@ Target: macOS (Metal) on Unity 6000.7. Matting runs RVM through Core ML
 - Gold pairs Nebula’s grain motion and drifting dust with a golden rim light.
   The camera controls grain brightness as the particles shimmer from gold
   through champagne to amber. Shooting stars are exclusive to Nebula.
-- Preset selection wraps around at both ends and is remembered across runs.
+- Effect selection wraps around at both ends.
 - Adding a look should need only a new `ParticleProfile` asset and a preset in
   the scene, never new shader code.
 
