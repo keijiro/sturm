@@ -13,5 +13,7 @@ so their motion stays consistent while the portrait is drawn between them.
 The leaves and snow checkboxes control emission independently. Turning either off lets
 particles already in flight finish their paths.
 
-Turn on Wind to send pale blue-green strokes rippling from left to right
-behind the performer. Turning Wind off hides the strokes immediately.
+Turn on Wind to send blue-green strokes along wave-shaped paths in front of
+and behind the performer. Occasionally the tip traces an inward spiral, with
+the tail following it into the center. Turning Wind off hides the strokes
+immediately.
