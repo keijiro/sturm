@@ -41,12 +41,13 @@ sealed class DashboardView
     public static RectInt[] GenerateLayout(System.Random random)
     {
         var cells = new RectInt[Legends.Length];
-        var count = random.Next(3, cells.Length + 1);
+        // Covering the four corners takes four distinct panels at the 2×2 limit.
+        var count = random.Next(4, cells.Length + 1);
         do
         {
             SplitGrid(random, cells, count);
         }
-        while (System.Array.Exists(cells, IsWideSingleRow));
+        while (System.Array.Exists(cells, NeedsSplit));
 
         // Reshuffle only the assignments so required panels do not bias
         // the panel count or the shape of the layout.
@@ -66,8 +67,9 @@ sealed class DashboardView
 
     // Portrait transposes the same layout on resize. Check both orientations
     // so a single row can never span more than half the visible columns.
-    static bool IsWideSingleRow(RectInt cell)
-      => (cell.height == 1 && cell.width * 2 > GridSize.x)
+    static bool NeedsSplit(RectInt cell)
+      => cell.width > 2 || cell.height > 2
+      || (cell.height == 1 && cell.width * 2 > GridSize.x)
       || (cell.width == 1 && cell.height * 2 > GridSize.y);
 
     static void SplitGrid(System.Random random, RectInt[] cells, int count)
@@ -75,8 +77,8 @@ sealed class DashboardView
         cells[0] = new RectInt(Vector2Int.zero, GridSize);
         for (var i = 1; i < count; i++)
         {
-            // Divide a thin strip first so its multi-row neighbor can stay full width.
-            var index = System.Array.FindIndex(cells, 0, i, IsWideSingleRow);
+            // Give oversized panels the remaining cuts before subdividing smaller ones.
+            var index = System.Array.FindIndex(cells, 0, i, NeedsSplit);
             if (index < 0)
             {
                 index = 0;
