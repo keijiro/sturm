@@ -17,6 +17,7 @@ public sealed class DashboardController : MonitorController
     readonly System.Collections.Generic.Queue<Vector2> _directions = new();
     readonly System.Random _random = new();
     RectInt[] _layout;
+    Instrument _model;
     Vector2 _direction;
     double _scrollStart;
     readonly string[] _palettes = { "Gray", "Violet", "Wine", "Sky" };
@@ -27,6 +28,7 @@ public sealed class DashboardController : MonitorController
         _audioPlots = new AudioHistoryPlots(_audioPlotShader, Audio);
         Audio.WaveReceived += _audioPlots.AppendWave;
         _layout = DashboardView.CreateInitialLayout();
+        _model = Instrument.Heart;
         Controls.SetEffects(_palettes, "PALETTE");
         Controls.EffectSelected += SelectPalette;
         Controls.SetSelectedEffect(_palette);
@@ -39,7 +41,7 @@ public sealed class DashboardController : MonitorController
         var viewport = stage.Q("instruments");
         _current = new DashboardView(viewport, this);
         _next = new DashboardView(viewport, this);
-        _current.SetLayout(_layout);
+        _current.SetLayout(_layout, _model);
         _next.SetVisible(false);
         _stage.AddToClassList(_palettes[_palette]);
     }
@@ -77,7 +79,8 @@ public sealed class DashboardController : MonitorController
             _direction = _directions.Dequeue();
             _scrollStart = now;
             _layout = DashboardView.GenerateLayout(_random);
-            _next.SetLayout(_layout);
+            _model = _random.Next(2) == 0 ? Instrument.Heart : Instrument.Handshake;
+            _next.SetLayout(_layout, _model);
             _next.SetVisible(true);
         }
 

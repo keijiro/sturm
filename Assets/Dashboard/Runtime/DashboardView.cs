@@ -18,6 +18,7 @@ sealed class DashboardView
 
     readonly VisualElement _grid;
     readonly MonitorPlot[] _plots = new MonitorPlot[Legends.Length];
+    readonly Label _modelTitle;
     RectInt[] _cells;
     static readonly Vector2Int GridSize = new(4, 3);
 
@@ -112,6 +113,7 @@ sealed class DashboardView
             var legend = new VisualElement();
             legend.AddToClassList("legend");
             var title = new Label(Legends[i].title);
+            if (i == (int)Instrument.Heart) _modelTitle = title;
             title.AddToClassList("caption");
             var unit = new Label(Legends[i].unit);
             unit.AddToClassList("unit");
@@ -214,8 +216,10 @@ sealed class DashboardView
         }
     }
 
-    public void SetLayout(RectInt[] cells)
+    public void SetLayout(RectInt[] cells, Instrument model)
     {
+        _plots[(int)Instrument.Heart].Model = model;
+        _modelTitle.text = model == Instrument.Handshake ? "HANDSHAKE" : Legends[(int)Instrument.Heart].title;
         _cells = cells;
         for (var i = 0; i < _plots.Length; i++)
             _plots[i].parent.style.display = cells[i].width > 0 ? DisplayStyle.Flex : DisplayStyle.None;

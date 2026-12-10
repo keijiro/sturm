@@ -14,6 +14,7 @@ public static class InstrumentExtensions
 public sealed class MonitorPlot : VisualElement
 {
     readonly Instrument _kind;
+    internal Instrument Model { get; set; }
     readonly MonitorController _input;
     readonly Image _image;
     readonly bool _compact;
@@ -30,7 +31,7 @@ public sealed class MonitorPlot : VisualElement
     public MonitorPlot(Instrument kind, MonitorController input, ScaleMode scaleMode = ScaleMode.ScaleAndCrop,
                        bool compact = false)
     {
-        _kind = kind;
+        _kind = Model = kind;
         _compact = compact;
         _input = input;
         pickingMode = PickingMode.Ignore;
@@ -67,7 +68,7 @@ public sealed class MonitorPlot : VisualElement
         if (_image != null)
             _image.image = _kind switch
             {
-                _ when _kind.IsModel() => _input.GetModelImage(_kind),
+                _ when _kind.IsModel() => _input.GetModelImage(Model),
                 Instrument.Camera => _input.CameraImage,
                 _ => _input.MaskImage
             };

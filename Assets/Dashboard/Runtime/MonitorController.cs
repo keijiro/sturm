@@ -17,6 +17,7 @@ public abstract class MonitorController : MonoBehaviour
     [SerializeField] AppView _controls = null;
 
     [SerializeField] GameObject _heartModel = null;
+    [SerializeField] GameObject _handshake = null;
     [SerializeField, HideInInspector] Shader _heartShader = null;
 
     public RenderTexture HeartImage => GetModelImage(Instrument.Heart);
@@ -56,6 +57,7 @@ public abstract class MonitorController : MonoBehaviour
     protected virtual void OnEnable()
     {
         RegisterModel(Instrument.Heart, _heartModel);
+        RegisterModel(Instrument.Handshake, _handshake);
         _renderer = StageRenderer;
         _renderer.RegisterUIReloadCallback(OnUIReload);
         _source.Initialize();
