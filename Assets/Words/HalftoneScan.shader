@@ -2,6 +2,7 @@ Shader "Hidden/Sturm/Words/HalftoneScan"
 {
     Properties
     {
+        _Tint("Effect Tint", Color) = (1, 1, 1, 1)
         _Matte("Performer RGBA", 2D) = "black" {}
         _Progress("Scan Progress", Float) = 0
     }
@@ -10,6 +11,7 @@ HLSLINCLUDE
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
+float4 _Tint;
 TEXTURE2D(_Matte);
 SAMPLER(sampler_Matte);
 float _Progress;
@@ -33,7 +35,7 @@ float4 FragScan(float4 position : SV_Position, float height : TEXCOORD0) : SV_Ta
     float tone = dot(portrait.rgb, float3(0.2126, 0.7152, 0.0722));
     float aa = max(0.5 * fwidth(threshold), 0.001);
     float paper = smoothstep(threshold - aa, threshold + aa, tone);
-    return float4(paper.xxx, portrait.a * band);
+    return float4(_Tint.rgb * paper, portrait.a * band);
 }
 
 ENDHLSL

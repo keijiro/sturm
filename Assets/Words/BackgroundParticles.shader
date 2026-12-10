@@ -2,6 +2,7 @@ Shader "Hidden/Sturm/Words/BackgroundParticles"
 {
     Properties
     {
+        _Tint("Effect Tint", Color) = (1, 1, 1, 1)
         _Matte("Performer Matte", 2D) = "black" {}
     }
 
@@ -10,6 +11,7 @@ HLSLINCLUDE
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Random.hlsl"
 
+float4 _Tint;
 TEXTURE2D(_Matte);
 SAMPLER(sampler_Matte);
 float _ParticleTravel[360]; // WordsController.ParticleCount
@@ -48,7 +50,7 @@ float4 FragParticle(float4 position : SV_Position, float2 disc : TEXCOORD0,
     float distanceToCenter = length(disc);
     float coverage = saturate((1 - distanceToCenter) / max(fwidth(distanceToCenter), 0.001) + 0.5);
     float matte = SAMPLE_TEXTURE2D(_Matte, sampler_Matte, GetNormalizedScreenSpaceUV(position)).a;
-    return float4((brightness * coverage * (1 - matte)).xxx, 0);
+    return float4(_Tint.rgb * (brightness * coverage * (1 - matte)), 0);
 }
 
 ENDHLSL

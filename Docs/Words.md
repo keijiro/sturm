@@ -9,18 +9,20 @@ See the [Words scene](../Assets/Words/Words.unity) and the
 
 Word emission starts **Off**. Select **Rainbow**, **Mori1** or **Mori2**
 to emit words from that group. Switching groups or selecting **Off** lets
-words already in flight finish their paths.
+words already in flight finish their paths. Selecting **Mori2** immediately
+turns all stage effects red, including words already in flight. Selecting
+any other option restores the white palette.
 
 Press **Halftone Scan** or **Space** to sweep a monochrome halftone of
 the performer up the silhouette. The band clears behind itself and leaves
 the stage after two seconds. Trigger it again to restart at the bottom.
 
-Small white particles drift toward the camera at different speeds across
+Small particles drift toward the camera at different speeds across
 the black background. The performer occludes them throughout the scan.
 Turn on **Background Particles** on the operator panel to start emission.
 Turning it off lets particles already in flight finish their paths.
 
-**Audio Slits** adds moving white slits behind the performer. The low, mid
+**Audio Slits** adds moving slits behind the performer. The low, mid
 and high bands of the default LASP input light up progressively coarser
 patterns, including when a rehearsal MP4 supplies the picture. The effect
 starts enabled and can be toggled independently of the particles.

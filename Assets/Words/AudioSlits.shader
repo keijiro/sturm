@@ -2,6 +2,7 @@ Shader "Hidden/Sturm/Words/AudioSlits"
 {
     Properties
     {
+        _Tint("Effect Tint", Color) = (1, 1, 1, 1)
         _Matte("Performer Matte", 2D) = "black" {}
     }
 
@@ -10,6 +11,7 @@ HLSLINCLUDE
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Random.hlsl"
 
+float4 _Tint;
 TEXTURE2D(_Matte);
 SAMPLER(sampler_Matte);
 float3 _Bands;
@@ -49,7 +51,7 @@ float4 FragSlits(float4 position : SV_Position) : SV_Target
     float high = Slit(float2(x * 2, y + 83), _Bands.z, pulse);
     float matte = SAMPLE_TEXTURE2D(_Matte, sampler_Matte, uv).a * _HasMatte;
     float ink = max(low, max(mid, high)) * (1 - matte) * 0.55;
-    return float4(ink.xxx, 0);
+    return float4(_Tint.rgb * ink, 0);
 }
 
 ENDHLSL

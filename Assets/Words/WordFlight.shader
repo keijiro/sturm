@@ -2,6 +2,7 @@ Shader "Hidden/Sturm/Words/WordFlight"
 {
     Properties
     {
+        _Tint("Effect Tint", Color) = (1, 1, 1, 1)
         _Atlas("Word Atlas", 2D) = "black" {}
         _Matte("Performer Matte", 2D) = "black" {}
         _Segments("Strip Segments", Integer) = 32
@@ -13,6 +14,7 @@ HLSLINCLUDE
 
 TEXTURE2D(_Atlas);
 SAMPLER(sampler_Atlas);
+float4 _Tint;
 TEXTURE2D(_Matte);
 SAMPLER(sampler_Matte);
 uint _Segments;
@@ -142,7 +144,7 @@ float4 FragWord(float4 position : SV_Position,
 {
     float coverage = SAMPLE_TEXTURE2D(_Atlas, sampler_Atlas, uv).r;
     float matte = SAMPLE_TEXTURE2D(_Matte, sampler_Matte, GetNormalizedScreenSpaceUV(position)).a;
-    return float4((coverage * ink * matte).xxx, 0);
+    return float4(_Tint.rgb * (coverage * ink * matte), 0);
 }
 
 ENDHLSL

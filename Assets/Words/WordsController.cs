@@ -24,8 +24,13 @@ public sealed class WordsController : MonoBehaviour
     const int Segments = 32;
     const int WordCount = 170;
     const int ParticleCount = 360;
-    static readonly (string name, int first, int count)[] WordGroups =
-      { ("Off", 0, 0), ("Rainbow", 0, 30), ("Mori1", 30, 16), ("Mori2", 46, 13) };
+    static readonly (string name, int first, int count, Color tint)[] WordGroups =
+    {
+        ("Off", 0, 0, Color.white),
+        ("Rainbow", 0, 30, Color.white),
+        ("Mori1", 30, 16, Color.white),
+        ("Mori2", 46, 13, Color.red)
+    };
     int _wordGroup;
     readonly (float speed, float offset, int cycle, int cell)[] _words =
         new (float, float, int, int)[WordCount];
@@ -87,6 +92,11 @@ public sealed class WordsController : MonoBehaviour
     void SelectWordGroup(int index)
     {
         _wordGroup = index;
+        var tint = WordGroups[index].tint;
+        _material.SetColor("_Tint", tint);
+        _particleMaterial.SetColor("_Tint", tint);
+        _slitsMaterial.SetColor("_Tint", tint);
+        _scanMaterial.SetColor("_Tint", tint);
         _controls.SetSelectedEffect(index);
     }
 
