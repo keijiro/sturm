@@ -134,7 +134,7 @@ void VertWord(uint vertex : SV_VertexID, uint word : SV_InstanceID,
     outPosition = TransformWViewToHClip(float3(pos, z));
 
     uint cell = (uint)flight.y;
-    outUV = (float2(cell % 4, 15 - cell / 4) + float2(u, v)) / float2(4, 16);
+    outUV = (float2(cell % 4, 31 - cell / 4) + float2(u, v)) / float2(4, 32);
     float facing = abs(cos(arc + yaw) * cos(twist));
     outInk = fade * exp2(-depth * 0.076) * lerp(0.09, 1.5, facing * facing);
 }

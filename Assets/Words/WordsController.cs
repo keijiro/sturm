@@ -29,7 +29,8 @@ public sealed class WordsController : MonoBehaviour
         ("Off", 0, 0, Color.white),
         ("Rainbow", 0, 30, Color.white),
         ("Mori1", 30, 16, Color.white),
-        ("Mori2", 46, 13, Color.red)
+        ("Mori2", 46, 13, Color.red),
+        ("Spiral", 59, 29, new Color32(184, 228, 255, 255))
     };
     int _wordGroup;
     readonly (float speed, float offset, int cycle, int cell)[] _words =

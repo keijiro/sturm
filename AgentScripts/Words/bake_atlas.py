@@ -20,22 +20,57 @@ mori2 = """
 星や風が 消えてゆく 愛さえ 心に愛が 響く
 """.split()
 
-words = rainbow + mori1 + mori2
+spiral = """
+月の光
+花を盗み
+猫の真似
+見える
+見えない
+背中の羽
+パジャマ
+幽霊ごっこ
+男の子
+女の子
+いいこと
+わるいこと
+螺旋上
+恋びとたち
+face the fact
+spiral lovers
+パステル色
+朝霧の虹
+ヌードの肩
+ハッカタバコ
+けむりの向こう
+やさしい瞳
+かなしい瞳
+いること
+いないこと
+まばたき
+もういちど
+流線型
+光の近く
+""".strip().splitlines()
+
+words = rainbow + mori1 + mori2 + spiral
 fonts = Path("/System/Library/Fonts")
 roman = ImageFont.truetype(str(fonts / "Times.ttc"), 220)
 mincho = ImageFont.truetype(str(next(fonts.glob("*明朝 ProN.ttc"))), 174)
 
-# Each cell has the same em scale within a script, so a single kanji
+# Most cells share an em scale within a script, so a single kanji
 # occupies one character's width when the stage wraps it around a strip.
 columns = 4
 width, height = 1024, 256
-rows = 16
+rows = 32
 assert len(words) <= columns * rows
 atlas = Image.new("L", (columns * width, rows * height))
 draw = ImageDraw.Draw(atlas)
 for i, word in enumerate(words):
     font = roman if word.isascii() else mincho
     left, top, right, bottom = font.getbbox(word)
+    if right - left > width - 32:
+        font = font.font_variant(size=font.size * (width - 32) // (right - left))
+        left, top, right, bottom = font.getbbox(word)
     assert right - left <= width - 32 and bottom - top <= height - 32
     x = (i % columns + 0.5) * width - (left + right) / 2
     y = (i // columns + 0.5) * height - (top + bottom) / 2

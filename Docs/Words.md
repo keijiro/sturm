@@ -7,11 +7,11 @@ to the shared operator preview and audience display.
 See the [Words scene](../Assets/Words/Words.unity) and the
 [live concert output layout](live-show.md#video-output).
 
-Word emission starts **Off**. Select **Rainbow**, **Mori1** or **Mori2**
+Word emission starts **Off**. Select **Rainbow**, **Mori1**, **Mori2** or **Spiral**
 to emit words from that group. Switching groups or selecting **Off** lets
-words already in flight finish their paths. Selecting **Mori2** immediately
-turns all stage effects red, including words already in flight. Selecting
-any other option restores the white palette.
+words already in flight finish their paths. **Mori2** turns all stage effects red and
+**Spiral** gives them a bluish white tint with a hint of green, including words already in flight.
+**Off**, **Rainbow** and **Mori1** use white.
 
 Press **Halftone Scan** or **Space** to sweep a monochrome halftone of
 the performer up the silhouette. The band clears behind itself and leaves
@@ -57,7 +57,7 @@ python3 AgentScripts/Words/bake_atlas.py
 ```
 
 The script rebuilds [WordAtlas.png](../Assets/Words/WordAtlas.png) in place.
-Unity imports this 4096 × 4096 texture for playback. Replacing a word in its
+Unity imports this 4096 × 8192 texture for playback. Replacing a word in its
 existing cell only requires rebuilding the atlas. If group sizes change,
 update the cell ranges in `WordsController.WordGroups`. The UV calculation in
-`VertWord` assumes four columns by sixteen rows.
+`VertWord` assumes four columns by thirty-two rows.
