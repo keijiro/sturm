@@ -38,6 +38,9 @@ Target: macOS (Metal) on Unity 6000.7. Matting runs RVM through Core ML
   The trails glow blue-white and emit even without a camera image. A sparse
   layer of dust also drifts toward the viewer through a gentle noise field,
   independently of the image input.
+- Gold pairs Nebula’s grain motion and drifting dust with a golden rim light.
+  The camera controls grain brightness as the particles shimmer from gold
+  through champagne to amber. Shooting stars are exclusive to Nebula.
 - Preset selection wraps around at both ends and is remembered across runs.
 - Adding a look should need only a new `ParticleProfile` asset and a preset in
   the scene, never new shader code.
@@ -49,7 +52,8 @@ Target: macOS (Metal) on Unity 6000.7. Matting runs RVM through Core ML
 | Scene button | Switch scene |
 | Source dropdown | Switch input |
 | Effect button | Select preset |
-| Drifting Dust (Nebula) | Toggle the drifting particles. On by default. |
+| Drifting Dust (Nebula, Gold) | Toggle the drifting particles. On by default. |
+| Falling Glitter (Gold) | Start or stop a fall of gold, pale gold and silver particles. Depth of field softens the foreground and background. Off by default. |
 | Spawn Shooting Stars (Nebula) | Allow new flights. Active flights and their trails finish naturally. |
 
 The operator sees the final picture alongside the controls and a preview of

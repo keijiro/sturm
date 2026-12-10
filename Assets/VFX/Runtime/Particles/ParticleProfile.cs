@@ -4,7 +4,7 @@ using UnityEngine.Serialization;
 namespace Sturm.Vfx
 {
 
-public enum ParticleEmitter { Silhouette, Meteors, Dust }
+public enum ParticleEmitter { Silhouette, Meteors, Dust, FallingGlitter }
 public enum ParticleShape { Point, Polygon }
 
 // Everything that distinguishes one particle effect from another. A new look

@@ -54,9 +54,15 @@ public sealed class AppController : MonoBehaviour
         {
             if (_dustEffect != null) _dustEffect.enabled = e.newValue;
         });
+        _fallingGlitter = new Toggle { text = "Falling Glitter", value = false };
+        _fallingGlitter.RegisterValueChangedCallback(e =>
+        {
+            if (_glitterEffect != null) _glitterEffect.Emitting = e.newValue;
+        });
         var controls = new VisualElement();
         controls.Add(_shootingStars);
         controls.Add(_driftingDust);
+        controls.Add(_fallingGlitter);
         _view.Initialize(effectControls: controls);
 
         SelectEffect(PlayerPrefs.GetInt(EffectPreferenceKey, 0));
@@ -115,6 +121,8 @@ public sealed class AppController : MonoBehaviour
 
     RenderTexture _matte;
     Texture _pendingFrame;
+    Toggle _fallingGlitter;
+    ParticleEffect _glitterEffect;
     Toggle _shootingStars;
     Toggle _driftingDust;
     ParticleEffect _dustEffect;
@@ -144,6 +152,10 @@ public sealed class AppController : MonoBehaviour
         _meteorEffect = layers.FirstOrDefault(e => e.Profile != null && e.Profile.Emitter == ParticleEmitter.Meteors);
         _shootingStars.style.display = _meteorEffect != null ? DisplayStyle.Flex : DisplayStyle.None;
         if (_meteorEffect != null) _meteorEffect.SpawnMeteors = _shootingStars.value;
+
+        _glitterEffect = layers.FirstOrDefault(e => e.Profile != null && e.Profile.Emitter == ParticleEmitter.FallingGlitter);
+        _fallingGlitter.style.display = _glitterEffect != null ? DisplayStyle.Flex : DisplayStyle.None;
+        if (_glitterEffect != null) _glitterEffect.Emitting = _fallingGlitter.value;
 
         PlayerPrefs.SetInt(EffectPreferenceKey, index);
         _view.SetSelectedEffect(index);

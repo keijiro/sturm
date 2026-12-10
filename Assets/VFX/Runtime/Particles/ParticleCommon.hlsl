@@ -12,7 +12,7 @@ struct Particle
     float age;
     float3 velocity;
     float life;
-    float3 color;  // Linear camera color at the emission point
+    float3 color;  // Linear source color sampled or assigned at birth
     float random;  // Per-particle uniform random value in [0, 1)
 };
 

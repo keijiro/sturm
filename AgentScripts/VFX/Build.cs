@@ -406,7 +406,9 @@ public static class Build
             Preset("Nebula", effects, emitter, nebulaLight, 1.5f,
                    profiles.nebula, meteors, DustProfile()),
             Preset("Ember", effects, emitter, new Color32(0xff, 0x9a, 0x50, 0xff), 1.5f,
-                   profiles.ember)
+                   profiles.ember),
+            Preset("Gold", effects, emitter, new Color32(0xff, 0xc6, 0x55, 0xff), 1.5f,
+                   GoldProfile(profiles.nebula), DustProfile(), FallingGlitterProfile())
         };
 
         // Overlay UI and the app controller
@@ -431,6 +433,57 @@ public static class Build
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
+    }
+
+    static ParticleProfile GoldProfile(ParticleProfile nebula)
+    {
+        return Profile("Gold", p =>
+        {
+            EditorUtility.CopySerialized(nebula, p);
+            p.name = "Gold";
+            // Let the camera shape the brightness while the grains keep their gold hue.
+            p.SourceTint = 0;
+            p.SourceAdd = 0;
+            p.SourceLuminance = 0.65f;
+            p.LightTint = 0.35f;
+            p.ColorOverLife = Gradient((0, new Color(1, 0.68f, 0.18f)),
+                                       (0.5f, new Color(1, 0.88f, 0.54f)),
+                                       (1, new Color(0.85f, 0.44f, 0.09f)),
+                                       (0, 0), (0.05f, 1), (0.6f, 0.8f), (1, 0));
+            p.Twinkle = 0.55f;
+            p.TwinkleRate = 7;
+            p.SparkleDensity = 0.045f;
+        });
+    }
+
+    static ParticleProfile FallingGlitterProfile()
+    {
+        return Profile("Falling Glitter", p =>
+        {
+            p.Emitter = ParticleEmitter.FallingGlitter;
+            p.Capacity = 1024;
+            p.EmissionRate = 90;
+            p.Lifetime = 8;
+            p.LifetimeRandomness = 0.2f;
+            p.InitialVelocity = new Vector3(0, -0.27f, 0);
+            p.InitialSpread = 0.07f;
+            p.Drag = 0.8f;
+            p.Gravity = new Vector3(0, -0.216f, 0);
+            p.NoiseAmplitude = 0.09f;
+            p.NoiseSpeed = 0.16f;
+            p.SourceTint = 1;
+            p.LightTint = 0;
+            p.Intensity = 4;
+            p.Twinkle = 0.45f;
+            p.TwinkleRate = 5;
+            p.SparkleDensity = 0.015f;
+            p.SparkleGain = 54;
+            p.SparkleRate = 2;
+            p.SparkleRays = 22;
+            p.PointRadius = 2.7f;
+            p.Aperture = 110;
+            p.MaxCoc = 22;
+        });
     }
 
     static ParticleProfile DustProfile()

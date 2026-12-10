@@ -195,6 +195,7 @@ public sealed class ParticleEffect : MonoBehaviour
 
         var kernel = _compute.FindKernel(p.Emitter switch
         {
+            ParticleEmitter.FallingGlitter => "EmitFallingGlitter",
             ParticleEmitter.Dust => "EmitDust",
             ParticleEmitter.Meteors => "EmitMeteors",
             _ => "Emit"
