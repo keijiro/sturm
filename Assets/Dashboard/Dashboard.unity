@@ -440,6 +440,7 @@ MonoBehaviour:
   _handshake: {fileID: -102380980666007386, guid: 349eccb2e87c5447e911a106d914057e, type: 3}
   _heartShader: {fileID: 4800000, guid: 9e80e1fd84f234691b211b950b2ac43e, type: 3}
   _audioPlotShader: {fileID: 4800000, guid: 5899543074e843278531b70554d15bdc, type: 3}
+  _hug: {fileID: -102380980666007386, guid: 5ac6661b903dd453e8d4cfa2b477a08c, type: 3}
 --- !u!1931382934 &1529278597
 PanelRenderer:
   m_ObjectHideFlags: 0

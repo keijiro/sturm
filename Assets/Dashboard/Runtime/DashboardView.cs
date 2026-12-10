@@ -219,7 +219,12 @@ sealed class DashboardView
     public void SetLayout(RectInt[] cells, Instrument model)
     {
         _plots[(int)Instrument.Heart].Model = model;
-        _modelTitle.text = model == Instrument.Handshake ? "HANDSHAKE" : Legends[(int)Instrument.Heart].title;
+        _modelTitle.text = model switch
+        {
+            Instrument.Handshake => "HANDSHAKE",
+            Instrument.Hug => "HUG",
+            _ => Legends[(int)Instrument.Heart].title
+        };
         _cells = cells;
         for (var i = 0; i < _plots.Length; i++)
             _plots[i].parent.style.display = cells[i].width > 0 ? DisplayStyle.Flex : DisplayStyle.None;

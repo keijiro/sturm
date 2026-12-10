@@ -5,7 +5,7 @@ Its instrument panels show the video feed, an RVM foreground mask, a MoveNet
 Lightning skeleton, and audio plots including a spectrogram and spiral scope.
 
 Press an arrow key to slide a new random layout into view. When a layout includes the
-3D panel, it shows either the heart or the handshake. Use the palette buttons
+3D panel, it shows a heart, a handshake, or two figures hugging. Use the palette buttons
 to switch the instruments and halftone aura between Gray, Violet, Wine, and Sky.
 
 Use the input selector to choose a webcam or an MP4 from
