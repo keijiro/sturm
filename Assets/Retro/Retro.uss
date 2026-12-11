@@ -26,6 +26,7 @@
     -unity-background-image-tint-color: #171717;
 }
 .color-mode .heart-icon { -unity-background-image-tint-color: #f20884; }
+#stage.standby .menu > *, #stage.standby .desktop-icon { visibility: hidden; }
 #stage #clock { margin-left: auto; }
 #desktop {
     flex-grow: 1;

@@ -42,7 +42,9 @@ public sealed class RetroController : MonitorController
     int _zoomStep;
     const int ZoomSteps = 8, ZoomOutlines = 3;
     const float ZoomStepTime = 0.04f;
-    Label _clock;
+    Label _clock, _driveLabel;
+    readonly Queue<Instrument> _startupWindows = new();
+    bool _started;
     int _minute;
     int _pendingCues;
     Toggle _dance, _confettiToggle, _colorMode;
@@ -77,8 +79,8 @@ public sealed class RetroController : MonitorController
         _effects.Add(_colorMode);
         _effects.Add(_dance);
         _effects.Add(_confettiToggle);
-        Controls.SetEffects(new[] { "Switch Window (Space)" }, "CUE");
-        Controls.EffectSelected += OnWindowCue;
+        Controls.SetEffects(new[] { "Winta", "Brand New", "Switch Window (Space)" }, "CUE");
+        Controls.EffectSelected += OnCue;
         base.OnEnable();
     }
 
@@ -109,7 +111,7 @@ public sealed class RetroController : MonitorController
 
     protected override void OnDisable()
     {
-        Controls.EffectSelected -= OnWindowCue;
+        Controls.EffectSelected -= OnCue;
         base.OnDisable();
         GetComponent<PanelRenderer>().UnregisterUIReloadCallback(BindDisplay);
         if (_display is { resourcesReleased: false }) _display.image = null;
@@ -132,12 +134,10 @@ public sealed class RetroController : MonitorController
         _zoom = stage.Q("zoom");
         _zoom.generateVisualContent += DrawZoom;
         _clock = stage.Q<Label>("clock");
+        _driveLabel = stage.Q<Label>("drive-label");
         _minute = -1;
         foreach (var (kind, title, legend, placement) in Catalog)
             _closed.Add(new RetroWindow(kind, title, legend, placement, this));
-
-        foreach (var kind in new[] { Instrument.Camera, Instrument.Vu })
-            Open(_closed.Find(w => w.Kind == kind), Vector2.zero);
 
         _desktop.RegisterCallback<GeometryChangedEvent>(OnResize);
     }
@@ -237,7 +237,7 @@ public sealed class RetroController : MonitorController
     protected override void RefreshView()
     {
         ResizeScreen();
-        if (_desktop == null) return;
+        if (!_started) return;
         _confetti.Advance(_confettiToggle.value, Time.unscaledDeltaTime);
         var now = DateTime.Now;
         if (now.Minute != _minute)
@@ -248,7 +248,14 @@ public sealed class RetroController : MonitorController
 
         if (Keyboard.current?.spaceKey.wasPressedThisFrame == true) _pendingCues++;
         if (_zoomWindow != null) UpdateZoom();
-        if (_zoomWindow == null && _pendingCues > 0)
+        if (_zoomWindow == null && _startupWindows.Count > 0)
+        {
+            var kind = _startupWindows.Dequeue();
+            var window = _closed.Find(w => w.Kind == kind);
+            Open(window, Vector2.zero);
+            BeginZoom(window, true);
+        }
+        else if (_zoomWindow == null && _pendingCues > 0)
         {
             _pendingCues--;
             SwitchWindow();
@@ -260,7 +267,35 @@ public sealed class RetroController : MonitorController
         }
     }
 
-    void OnWindowCue(int index) => _pendingCues++;
+    void OnCue(int index)
+    {
+        if (_desktop == null) return;
+        if (index == 2)
+        {
+            if (_started) _pendingCues++;
+            return;
+        }
+
+        // A new opening cue supersedes any window animation already in flight.
+        _zoomWindow = null;
+        _zoom.MarkDirtyRepaint();
+        foreach (var window in _open)
+        {
+            window.visible = true;
+            window.RemoveFromClassList("front");
+            window.RemoveFromHierarchy();
+            _closed.Add(window);
+        }
+        _open.Clear();
+        _pendingCues = 0;
+        _startupWindows.Clear();
+        _startupWindows.Enqueue(Instrument.Camera);
+        _startupWindows.Enqueue(Instrument.Vu);
+        _driveLabel.text = index == 0 ? "winta hd" : "brand new";
+        _colorMode.value = index == 1;
+        _stage.RemoveFromClassList("standby");
+        _started = true;
+    }
 
     void SwitchWindow()
     {
@@ -317,13 +352,15 @@ public sealed class RetroController : MonitorController
             _confetti.RemoveFromHierarchy();
         }
         _pendingCues = 0;
+        _started = false;
+        _startupWindows.Clear();
         _open.Clear();
         _closed.Clear();
         _confetti = null;
         _stage = _desktop = null;
         _zoom = _driveIcon = null;
         _zoomWindow = null;
-        _clock = null;
+        _clock = _driveLabel = null;
     }
 }
 

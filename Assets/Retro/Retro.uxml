@@ -1,6 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <ui:Style src="Retro.uss" />
-    <ui:VisualElement name="stage" picking-mode="Ignore">
+    <ui:VisualElement name="stage" class="standby" picking-mode="Ignore">
         <ui:VisualElement class="menu">
             <ui:VisualElement class="heart-icon" />
             <ui:Label text="File" />
@@ -12,7 +12,7 @@
         <ui:VisualElement name="desktop">
             <ui:VisualElement class="desktop-icon drive">
                 <ui:VisualElement class="disk-icon" />
-                <ui:Label text="winta hd" />
+                <ui:Label name="drive-label" text="winta hd" />
             </ui:VisualElement>
             <ui:VisualElement class="desktop-icon trash">
                 <ui:VisualElement class="trash-icon" />
