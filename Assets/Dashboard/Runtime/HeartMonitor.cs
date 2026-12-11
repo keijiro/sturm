@@ -64,8 +64,9 @@ sealed class HeartMonitor
         if (_renderedFrame == Time.frameCount) return;
         _renderedFrame = Time.frameCount;
         var t = time * 0.30f;
+        const float spinDegreesPerSecond = 30;
         var rotation = Quaternion.Euler(12 + 30 * Sway(t, 1.7f),
-                                        18 + 68 * Sway(t, 7.3f),
+                                        time * spinDegreesPerSecond + 18 + 68 * Sway(t, 7.3f),
                                         -9 + 22 * Sway(t, 13.1f));
         var pulse = Vector3.one * (0.80f * (1 + bass * 0.075f));
         var matrix = Matrix4x4.TRS(Vector3.zero, rotation, pulse) * _modelTransform;
