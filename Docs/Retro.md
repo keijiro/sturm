@@ -5,6 +5,10 @@ Macintosh-style desktop displays the live video and audio instruments in
 windows. The desktop starts with Video Input on the left and VU Meter on the
 right. Video Input stays in front while it is open.
 
+Turn on **Color Mode** for Macintosh II 16-color dithering in Video Input
+and the 3D model windows. The menu heart turns pink and airborne confetti
+shows colored paper. The desktop starts in monochrome.
+
 Click **Switch Window (Space)** on the operator panel or press Space to cue
 one operation. With fewer than five windows, the cue opens a randomly chosen
 instrument that is currently closed, giving Video Input priority if it is

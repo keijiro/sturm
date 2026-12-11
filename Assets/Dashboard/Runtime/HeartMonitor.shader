@@ -11,6 +11,7 @@ HLSLINCLUDE
 
 sampler2D _MainTex;
 float4x4 _Projection;
+float _ShowColor;
 
 void VertHeart(float4 position : POSITION, float3 normal : NORMAL, float2 uv : TEXCOORD0,
                out float4 outPosition : SV_Position, out float3 outNormal : TEXCOORD0,
@@ -26,9 +27,8 @@ float4 FragHeart(float3 normal : TEXCOORD0, float2 uv : TEXCOORD1) : SV_Target
     float3 color = tex2D(_MainTex, uv).rgb;
     float diffuse = saturate(dot(normalize(normal), normalize(float3(-0.5, 0.8, 0.7))));
     float luma = dot(color, float3(0.2126, 0.7152, 0.0722));
-    float shade = sqrt(luma) * (0.35 + 1.6 * diffuse);
-
-    return float4(shade.xxx, 1);
+    float3 albedo = _ShowColor ? color : sqrt(luma).xxx;
+    return float4(albedo * (0.35 + 1.6 * diffuse), 1);
 }
 
 float4 FragOrbit() : SV_Target

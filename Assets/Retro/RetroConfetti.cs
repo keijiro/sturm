@@ -5,6 +5,14 @@ namespace Sturm.Retro {
 
 sealed class RetroConfetti : VisualElement
 {
+    public bool ColorMode { get; set; }
+
+    static readonly Color32[] PaperColors =
+    {
+        new(242, 8, 132, 255), new(2, 171, 234, 255), new(251, 243, 5, 255),
+        new(31, 183, 20, 255), new(255, 100, 3, 255), new(71, 0, 165, 255)
+    };
+
     struct Piece
     {
         public Vector2 origin;
@@ -78,8 +86,9 @@ sealed class RetroConfetti : VisualElement
         if (_airborneCount == 0 || !(size.x > 0 && size.y > 0)) return;
         var mesh = context.Allocate(_airborneCount * 4, _airborneCount * 6);
         ushort index = 0;
-        foreach (var p in _pieces)
+        for (var i = 0; i < _pieces.Length; i++)
         {
+            ref var p = ref _pieces[i];
             if (!p.airborne) continue;
             var phase = p.phase + p.age * p.flutter;
             var sway = Mathf.Sin(phase * 0.6f);
@@ -97,6 +106,8 @@ sealed class RetroConfetti : VisualElement
             var along = axis * (p.length * scale);
             var across = new Vector2(-axis.y, axis.x) * (p.width * scale * Mathf.Abs(roll));
             Color32 color = roll > 0 ? Color.white : Color.black;
+            if (ColorMode && roll > 0)
+                color = PaperColors[i % PaperColors.Length];
             AddVertex(mesh, center - along - across, color);
             AddVertex(mesh, center + along - across, color);
             AddVertex(mesh, center + along + across, color);

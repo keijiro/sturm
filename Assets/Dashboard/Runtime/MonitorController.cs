@@ -22,10 +22,12 @@ public abstract class MonitorController : MonoBehaviour
 
     public RenderTexture HeartImage => GetModelImage(Instrument.Heart);
 
+    protected virtual bool ColorModels => false;
+
     internal RenderTexture GetModelImage(Instrument kind)
     {
         var monitor = _models[kind];
-        monitor.Render(Time.time, BandLevels.x);
+        monitor.Render(Time.time, BandLevels.x, ColorModels);
         return monitor.Image;
     }
 

@@ -23,7 +23,7 @@ public sealed class RetroController : MonitorController
         (Instrument.Level, "Input Levels", "Stereo  /  dBFS", new(.14f, .80f, .35f, .29f)),
         (Instrument.Wave, "Oscilloscope", "Channel 1  /  256 samples", new(.94f, .12f, .48f, .35f)),
         (Instrument.Bands, "Filter Bank", "Low, mid, high  /  %", new(.88f, .66f, .36f, .35f)),
-        (Instrument.Camera, "Video Input", "Video digitizer  /  Luma", new(.045f, .5f, .56f, .66f)),
+        (Instrument.Camera, "Video Input", "Video digitizer", new(.045f, .5f, .56f, .66f)),
         (Instrument.Mask, "Silhouette", "Person matte  /  RVM", new(.82f, .46f, .37f, .55f)),
         (Instrument.Pose, "Motion Tracker", "17 landmarks  /  MoveNet", new(.47f, .22f, .41f, .57f)),
         (Instrument.Vu, "VU Meter", "Volume units", new(.95f, .5f, .35f, .40f))
@@ -45,7 +45,9 @@ public sealed class RetroController : MonitorController
     Label _clock;
     int _minute;
     int _pendingCues;
-    Toggle _dance, _confettiToggle;
+    Toggle _dance, _confettiToggle, _colorMode;
+    VisualElement _stage;
+    protected override bool ColorModels => _colorMode.value;
     RetroConfetti _confetti;
     VisualElement _effects;
     protected override VisualElement EffectControls => _effects;
@@ -70,6 +72,9 @@ public sealed class RetroController : MonitorController
         _dance = new Toggle { text = "Dance" };
         _confettiToggle = new Toggle { text = "Confetti" };
         _effects = new VisualElement();
+        _colorMode = new Toggle { text = "Color Mode" };
+        _colorMode.RegisterValueChangedCallback(evt => SetColorMode(evt.newValue));
+        _effects.Add(_colorMode);
         _effects.Add(_dance);
         _effects.Add(_confettiToggle);
         Controls.SetEffects(new[] { "Switch Window (Space)" }, "CUE");
@@ -118,8 +123,10 @@ public sealed class RetroController : MonitorController
 
     protected override void BindView(VisualElement stage)
     {
+        _stage = stage;
         _desktop = stage.Q("windows");
         _confetti = new RetroConfetti();
+        SetColorMode(_colorMode.value);
         stage.Q("desktop").Insert(0, _confetti);
         _driveIcon = stage.Q(className: "disk-icon");
         _zoom = stage.Q("zoom");
@@ -133,6 +140,12 @@ public sealed class RetroController : MonitorController
             Open(_closed.Find(w => w.Kind == kind), Vector2.zero);
 
         _desktop.RegisterCallback<GeometryChangedEvent>(OnResize);
+    }
+
+    void SetColorMode(bool enabled)
+    {
+        _stage?.EnableInClassList("color-mode", enabled);
+        if (_confetti != null) _confetti.ColorMode = enabled;
     }
 
     void Open(RetroWindow window, Vector2 offset)
@@ -307,7 +320,7 @@ public sealed class RetroController : MonitorController
         _open.Clear();
         _closed.Clear();
         _confetti = null;
-        _desktop = null;
+        _stage = _desktop = null;
         _zoom = _driveIcon = null;
         _zoomWindow = null;
         _clock = null;

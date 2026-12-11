@@ -58,11 +58,12 @@ sealed class HeartMonitor
         _material.SetMatrix("_Projection", GL.GetGPUProjectionMatrix(projection, true));
     }
 
-    public void Render(float time, float bass)
+    public void Render(float time, float bass, bool color)
     {
         // Both Dashboard pages can show the same model during a transition.
         if (_renderedFrame == Time.frameCount) return;
         _renderedFrame = Time.frameCount;
+        _material.SetFloat("_ShowColor", color ? 1 : 0);
         var t = time * 0.30f;
         const float spinDegreesPerSecond = 30;
         var rotation = Quaternion.Euler(12 + 30 * Sway(t, 1.7f),
