@@ -12,23 +12,23 @@
     background-color: var(--ground);
     color: var(--ink);
 }
-#stage.Violet {
-    --ground: #160e22;
-    --ink: #e8d4ff;
-    --rule: #82659b;
-    --aura: #593771;
+#stage.Mulberry {
+    --ground: #1c0c17;
+    --ink: #ffd6e8;
+    --rule: #98657e;
+    --aura: #68284a;
 }
-#stage.Wine {
-    --ground: #1c0c13;
-    --ink: #ffd6df;
-    --rule: #996573;
-    --aura: #69283f;
+#stage.Crimson {
+    --ground: #1e0c0e;
+    --ink: #ffd6da;
+    --rule: #9e6269;
+    --aura: #702732;
 }
-#stage.Sky {
-    --ground: #081821;
-    --ink: #c5f3ff;
-    --rule: #5a8f9f;
-    --aura: #20566b;
+#stage.Bubblegum {
+    --ground: #1e294d;
+    --ink: #ffffff;
+    --rule: #ffffff;
+    --aura: #cf5c91;
 }
 #aura {
     position: absolute;
@@ -75,7 +75,7 @@
 .plot, .caption, .unit { color: var(--ink); }
 #stage, #aura, .instrument, .legend, .slashes, .plot, .caption, .unit {
     transition-property: background-color, color, border-top-color, border-bottom-color;
-    transition-duration: 0.825s;
+    transition-duration: 0.4125s;
     transition-timing-function: ease-in-out;
 }
 .person-matte { -unity-material: url("Runtime/MatteDither.mat"); }

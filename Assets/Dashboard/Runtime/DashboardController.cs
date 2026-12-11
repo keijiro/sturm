@@ -33,7 +33,7 @@ public sealed class DashboardController : MonitorController
     protected override VisualElement EffectControls => _setControls;
     Vector2 _direction;
     double _scrollStart;
-    readonly string[] _palettes = { "Gray", "Violet", "Wine", "Sky" };
+    readonly string[] _palettes = { "Gray", "Mulberry", "Crimson", "Bubblegum" };
     int _palette;
 
     protected override void OnEnable()
@@ -86,7 +86,7 @@ public sealed class DashboardController : MonitorController
 
     void SelectSet(PanelSet set)
     {
-        SelectPalette(System.Array.IndexOf(_palettes, set == PanelSet.Hug ? "Wine" : "Violet"));
+        SelectPalette(System.Array.IndexOf(_palettes, set == PanelSet.Hug ? "Crimson" : "Mulberry"));
         _directions.Clear();
         _opening = set;
     }
