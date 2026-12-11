@@ -45,12 +45,6 @@ When importing a Unity AI asset into `Assets/`, copy its matching
 with the asset in version control. Use the imported filename, including its
 extension, as the sidecar's basename (for example, `Heart.glb.unityai.json`).
 
-Git worktrees
--------------
-
-Always commit on a branch when working in a worktree. If HEAD is detached,
-create and switch to a branch named for the task before committing.
-
 Commit messages
 ---------------
 
