@@ -24,6 +24,7 @@ public sealed class WordsController : MonoBehaviour
     const int Segments = 32;
     const int WordCount = 170;
     const int ParticleCount = 360;
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // Fixed atlas ranges and tints.
     static readonly (string name, int first, int count, Color tint)[] WordGroups =
     {
         ("Off", 0, 0, Color.white),
