@@ -35,6 +35,8 @@ toggle to control emission. Turning it off stops new elements from spawning
 while existing ones remain visible and finish their lifetimes naturally.
 Turning it back on resumes emission.
 
-The scene buttons follow the enabled scenes in Build Settings. Include the
+The scene buttons follow the enabled scenes in Build Settings. A scene change
+fades both pictures to black over 0.5 seconds, holds black while loading,
+then fades in the new scene over 0.5 seconds. Include the
 `Show Output` prefab when adding a scene and connect its `AppView` to the
 scene controller for input and effect selection.

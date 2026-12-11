@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
@@ -8,6 +9,7 @@ using UnityEngine.UIElements;
 namespace Sturm.Common
 {
 
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // ResetTransition handles Play Mode entry.
 [RequireComponent(typeof(PanelRenderer))]
 public sealed class AppView : MonoBehaviour
 {
@@ -21,6 +23,14 @@ public sealed class AppView : MonoBehaviour
 
     public void Initialize(bool showVideoInput = true, VisualElement effectControls = null)
     {
+        if (_arrivingScene >= 0 && _arrivingScene == gameObject.scene.buildIndex)
+        {
+            _arrivingScene = -1;
+            _transitioning = true;
+            SetPictureTint(0);
+            StartCoroutine(FadeIn());
+        }
+
         _effectControls = effectControls;
         _showVideoInput = showVideoInput;
         if (Display.displays.Length > 1 && !Display.displays[1].active)
@@ -33,6 +43,10 @@ public sealed class AppView : MonoBehaviour
 
     public void Release()
     {
+        StopAllCoroutines();
+        _transitioning = false;
+        _pictureTint = Color.white;
+        _audiencePicture = null;
         if (_audience != null) _audience.UnregisterUIReloadCallback(BindAudience);
         if (_panelRenderer != null)
             _panelRenderer.UnregisterUIReloadCallback(OnUIReload);
@@ -104,6 +118,61 @@ public sealed class AppView : MonoBehaviour
     string _error;
     double _inferenceTime;
 
+    const float FadeDuration = 0.5f;
+    // Each scene owns its AppView. Hand the fade-in to the destination
+    // so opening a scene directly still shows the picture immediately.
+    static int _arrivingScene = -1;
+    bool _transitioning;
+    Color _pictureTint = Color.white;
+    Image _previewPicture;
+    Image _audiencePicture;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetTransition() => _arrivingScene = -1;
+
+    void SwitchScene(int index)
+    {
+        if (_transitioning) return;
+        _transitioning = true;
+        _root.Q("scenes").SetEnabled(false);
+        StartCoroutine(FadeOutAndLoad(index));
+    }
+
+    IEnumerator FadeOutAndLoad(int index)
+    {
+        yield return FadePicture(1, 0);
+        _arrivingScene = index;
+        SceneManager.LoadSceneAsync(index);
+    }
+
+    IEnumerator FadeIn()
+    {
+        // Let the new scene finish its first frame at black before timing the fade.
+        yield return null;
+        yield return FadePicture(0, 1);
+        _transitioning = false;
+        _root?.Q("scenes")?.SetEnabled(true);
+    }
+
+    IEnumerator FadePicture(float from, float to)
+    {
+        var start = Time.unscaledTimeAsDouble;
+        while (Time.unscaledTimeAsDouble - start < FadeDuration)
+        {
+            var t = (float)(Time.unscaledTimeAsDouble - start) / FadeDuration;
+            SetPictureTint(Mathf.Lerp(from, to, t));
+            yield return null;
+        }
+        SetPictureTint(to);
+    }
+
+    void SetPictureTint(float value)
+    {
+        _pictureTint = new Color(value, value, value, 1);
+        if (_previewPicture != null) _previewPicture.tintColor = _pictureTint;
+        if (_audiencePicture != null) _audiencePicture.tintColor = _pictureTint;
+    }
+
     void OnUIReload(PanelRenderer renderer, VisualElement root, int version)
     {
         if (root == null || version == _uiVersion) return;
@@ -111,14 +180,17 @@ public sealed class AppView : MonoBehaviour
 
         UnbindUI();
         _root = root;
-        root.Q<Image>("picture").image = _picture;
+        _previewPicture = root.Q<Image>("picture");
+        _previewPicture.image = _picture;
+        _previewPicture.tintColor = _pictureTint;
         var scenes = root.Q("scenes");
         scenes.Clear();
+        scenes.SetEnabled(!_transitioning);
         for (var i = 0; i < SceneManager.sceneCountInBuildSettings; i++)
         {
             var index = i;
             var path = SceneUtility.GetScenePathByBuildIndex(i);
-            var button = new Button(() => SceneManager.LoadScene(index))
+            var button = new Button(() => SwitchScene(index))
               { text = Path.GetFileNameWithoutExtension(path) };
             button.SetEnabled(i != SceneManager.GetActiveScene().buildIndex);
             scenes.Add(button);
@@ -136,7 +208,10 @@ public sealed class AppView : MonoBehaviour
 
     void BindAudience(PanelRenderer renderer, VisualElement root, int version)
     {
-        if (root?.Q<Image>("picture") is Image image) image.image = _picture;
+        _audiencePicture = root?.Q<Image>("picture");
+        if (_audiencePicture == null) return;
+        _audiencePicture.image = _picture;
+        _audiencePicture.tintColor = _pictureTint;
     }
 
     void BindEffects()
@@ -180,6 +255,7 @@ public sealed class AppView : MonoBehaviour
         _root?.Q("scenes")?.Clear();
         _root?.Q("effects")?.Clear();
         _root = null;
+        _previewPicture = null;
         _cameraPreview = null;
         _sourceDropdown = null;
         _statusLabel = null;
