@@ -2,8 +2,18 @@
 
 Use the scene buttons to switch to [Retro](../Assets/Retro/Retro.unity). A Classic
 Macintosh-style desktop displays the live video and audio instruments in
-windows. The desktop starts with Video Input on the left and VU Meter on the
-right. Video Input stays in front while it is open.
+windows. Initially only the desktop background and empty menu bar are visible.
+
+On the operator panel, press **Winta** for the monochrome desktop with the
+**winta hd** drive, or **Brand New** for Color Mode with the **brand new**
+drive. Both cues reveal the menu and icons, then open Video Input on the
+left and VU Meter on the right, zooming each window out from the drive.
+Press either button again to replay its opening. Video Input stays in
+front while it is open.
+
+Turn on **Color Mode** for Macintosh II 16-color dithering in Video Input
+and the 3D model windows. The menu heart turns pink and airborne confetti
+shows colored paper.
 
 Click **Switch Window (Space)** on the operator panel or press Space to cue
 one operation. With fewer than five windows, the cue opens a randomly chosen

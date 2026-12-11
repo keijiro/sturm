@@ -23,7 +23,10 @@
 .heart-icon {
     width: 15px; height: 13px;
     background-image: url("Art/Heart.png");
+    -unity-background-image-tint-color: #171717;
 }
+.color-mode .heart-icon { -unity-background-image-tint-color: #f20884; }
+#stage.standby .menu > *, #stage.standby .desktop-icon { visibility: hidden; }
 #stage #clock { margin-left: auto; }
 #desktop {
     flex-grow: 1;
@@ -74,7 +77,8 @@
     -unity-material: url("MonitorDither.mat");
     --unity-image-tint-color: white;
 }
-.person-matte { -unity-material: url("MatteDither.mat"); }
+.color-mode .dithered-image { -unity-material: url("ColorDither.mat"); }
+.person-matte, .color-mode .person-matte { -unity-material: url("MatteDither.mat"); }
 .status-strip {
     height: 20px; flex-shrink: 0; flex-direction: row; align-items: center;
     border-top-width: 1px; border-color: #171717;
