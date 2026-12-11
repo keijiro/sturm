@@ -16,6 +16,8 @@ public sealed class AquaController : MonoBehaviour
     [SerializeField] ParticleSystem _leaves = null;
     [SerializeField] ParticleSystem _snow = null;
     [SerializeField] ParticleSystem _distantSnow = null;
+    [SerializeField] ParticleSystem _birds = null;
+    [SerializeField] ParticleSystem _birdLeaves = null;
 
     Texture _pendingFrame;
     MaterialPropertyBlock _properties;
@@ -29,11 +31,12 @@ public sealed class AquaController : MonoBehaviour
         _controls.SourceSelected += _source.Select;
         _controls.SetSources(_source.SourceNames, _source.SelectedIndex);
         var effects = new VisualElement();
-        effects.Add(EmissionToggle("Flying Leaves", _leaves));
+        effects.Add(EmissionToggle("Leaves", _leaves));
         effects.Add(EmissionToggle("Snow", _snow, _distantSnow));
         var wind = new Toggle { text = "Wind", value = _wind.enabled };
         wind.RegisterValueChangedCallback(evt => _wind.enabled = evt.newValue);
         effects.Add(wind);
+        effects.Add(EmissionToggle("Birds", _birds, _birdLeaves));
         _controls.Initialize(effectControls: effects);
         _source.Select(_source.SelectedIndex);
     }
