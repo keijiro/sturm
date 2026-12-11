@@ -21,8 +21,10 @@ instrument that is currently closed, giving Video Input priority if it is
 missing. With five windows, the cue closes the oldest. Cues received during
 an animation run in order as each animation finishes.
 
-Heart, Dove, Handshake and Smiley are separate windows in the random draw.
-Several models can appear on the desktop at the same time.
+Winta draws its model windows from Heart, Dove, Handshake and Smiley.
+Brand New draws from Heart, Smiley, Rainbow, Thumbs Up and Notes & Treble Clef.
+Each model has its own window, so several can appear together. The opening
+cue selects the models even if the operator changes Color Mode afterward.
 
 Turn on **Dance** to make each open window hop from side to side at its own
 pace. Turn it off to let each window land and hold its position.

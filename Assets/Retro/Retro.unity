@@ -436,6 +436,9 @@ MonoBehaviour:
   _dove: {fileID: -8150428798448403706, guid: b193da7d2b5d04e5ba47116241407c16, type: 3}
   _handshake: {fileID: -102380980666007386, guid: 349eccb2e87c5447e911a106d914057e, type: 3}
   _smiley: {fileID: -102380980666007386, guid: 67ed4c9ae9f1f4bfc8c585db86042658, type: 3}
+  _rainbow: {fileID: -495734483542296113, guid: 66f1421af0454d3285f432a0360d7aa3, type: 3}
+  _thumbsUp: {fileID: -7522608930876790465, guid: b8f10bcabb654ae59db12e26fdb8b7a6, type: 3}
+  _music: {fileID: -1331586405883078046, guid: 6069068c573e4c48b025561208f24e9e, type: 3}
   _resolution: {x: 640, y: 360}
   _desktopRenderer: {fileID: 670394094}
 --- !u!1931382934 &1529278597

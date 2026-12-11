@@ -19,6 +19,9 @@ public sealed class RetroController : MonitorController
         (Instrument.Dove, "Dove", "Object viewer", new(.82f, .12f, .47f, .59f)),
         (Instrument.Handshake, "Handshake", "Object viewer", new(.14f, .82f, .47f, .59f)),
         (Instrument.Smiley, "Smiley", "Object viewer", new(.82f, .82f, .47f, .59f)),
+        (Instrument.Rainbow, "Rainbow", "Object viewer", new(.82f, .12f, .47f, .59f)),
+        (Instrument.ThumbsUp, "Thumbs Up", "Object viewer", new(.14f, .82f, .47f, .59f)),
+        (Instrument.Music, "Notes & Treble Clef", "Object viewer", new(.48f, .42f, .47f, .59f)),
         (Instrument.Spectrum, "Spectrum Analyzer", "32 bands  /  Log frequency", new(.88f, .88f, .45f, .37f)),
         (Instrument.Level, "Input Levels", "Stereo  /  dBFS", new(.14f, .80f, .35f, .29f)),
         (Instrument.Wave, "Oscilloscope", "Channel 1  /  256 samples", new(.94f, .12f, .48f, .35f)),
@@ -31,7 +34,11 @@ public sealed class RetroController : MonitorController
 
     [SerializeField] GameObject _dove = null;
     [SerializeField] GameObject _smiley = null;
+    [SerializeField] GameObject _rainbow = null;
+    [SerializeField] GameObject _thumbsUp = null;
+    [SerializeField] GameObject _music = null;
 
+    readonly List<RetroWindow> _windows = new();
     readonly List<RetroWindow> _open = new();
     readonly List<RetroWindow> _closed = new();
     VisualElement _desktop;
@@ -68,6 +75,9 @@ public sealed class RetroController : MonitorController
     {
         RegisterModel(Instrument.Dove, _dove);
         RegisterModel(Instrument.Smiley, _smiley);
+        RegisterModel(Instrument.Rainbow, _rainbow);
+        RegisterModel(Instrument.ThumbsUp, _thumbsUp);
+        RegisterModel(Instrument.Music, _music);
         _desktopSettings = _desktopRenderer.panelSettings;
         ResizeScreen();
         GetComponent<PanelRenderer>().RegisterUIReloadCallback(BindDisplay);
@@ -137,7 +147,7 @@ public sealed class RetroController : MonitorController
         _driveLabel = stage.Q<Label>("drive-label");
         _minute = -1;
         foreach (var (kind, title, legend, placement) in Catalog)
-            _closed.Add(new RetroWindow(kind, title, legend, placement, this));
+            _windows.Add(new RetroWindow(kind, title, legend, placement, this));
 
         _desktop.RegisterCallback<GeometryChangedEvent>(OnResize);
     }
@@ -284,9 +294,19 @@ public sealed class RetroController : MonitorController
             window.visible = true;
             window.RemoveFromClassList("front");
             window.RemoveFromHierarchy();
-            _closed.Add(window);
         }
         _open.Clear();
+        _closed.Clear();
+        foreach (var window in _windows)
+        {
+            var available = window.Kind switch
+            {
+                Instrument.Dove or Instrument.Handshake => index == 0,
+                Instrument.Rainbow or Instrument.ThumbsUp or Instrument.Music => index == 1,
+                _ => true
+            };
+            if (available) _closed.Add(window);
+        }
         _pendingCues = 0;
         _startupWindows.Clear();
         _startupWindows.Enqueue(Instrument.Camera);
@@ -356,6 +376,7 @@ public sealed class RetroController : MonitorController
         _startupWindows.Clear();
         _open.Clear();
         _closed.Clear();
+        _windows.Clear();
         _confetti = null;
         _stage = _desktop = null;
         _zoom = _driveIcon = null;
