@@ -18,6 +18,7 @@ sealed class DashboardView
 
     readonly VisualElement _grid;
     readonly MonitorPlot[] _plots = new MonitorPlot[Legends.Length];
+    readonly VisualElement[] _slashes = new VisualElement[Legends.Length];
     readonly Label _modelTitle, _textTitle;
     public bool HasLayout => _cells != null;
     RectInt[] _cells;
@@ -126,6 +127,7 @@ sealed class DashboardView
             var slashes = new VisualElement { pickingMode = PickingMode.Ignore };
             slashes.AddToClassList("slashes");
             slashes.generateVisualContent += DrawSlashes;
+            _slashes[i] = slashes;
             legend.Add(title);
             legend.Add(unit);
             legend.Add(slashes);
@@ -246,7 +248,13 @@ sealed class DashboardView
     {
         if (!HasLayout) return;
         for (var i = 0; i < _plots.Length; i++)
-            if (_cells[i].width > 0) _plots[i].Refresh();
+        {
+            if (_cells[i].width == 0) continue;
+            // Both custom strokes sample their animated palette colors when they draw.
+            _plots[i].parent.MarkDirtyRepaint();
+            _slashes[i].MarkDirtyRepaint();
+            _plots[i].Refresh();
+        }
     }
 }
 

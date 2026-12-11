@@ -17,7 +17,7 @@ public sealed class DashboardController : MonitorController
     readonly Instrument[] _hugModels = { Instrument.Heart, Instrument.Handshake, Instrument.Friends };
 
     readonly Instrument[] _womanModels =
-      { Instrument.Cake, Instrument.Lipstick, Instrument.WineBottle };
+      { Instrument.Heart, Instrument.Cake, Instrument.Lipstick, Instrument.WineBottle };
 
     AudioHistoryPlots _audioPlots;
 
