@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "name": "unity-ai",
+    "version": "0.4.0-alpha.2"
+  },
+  "digitalSourceType": "trainedAlgorithmicMedia",
+  "modelId": "model3d-tripo-p2",
+  "orgId": "12815",
+  "jobId": "01a262da-459a-76e7-b875-6eb217cd8e97",
+  "assetId": "01a262db-04aa-7307-9f03-203b78f78d54",
+  "approval": "yes",
+  "modelName": "Tripo P2",
+  "modality": "Model3d",
+  "params": {
+    "face_limit": 128,
+    "orientation": "align_image",
+    "reference_image": "01a262da-3cf6-71d2-84b9-28d47972a744"
+  },
+  "inputs": [
+    {
+      "param": "reference_image",
+      "file": "Lipstick.png",
+      "assetId": "01a262da-3cf6-71d2-84b9-28d47972a744"
+    }
+  ],
+  "output": {
+    "index": 1,
+    "count": 1,
+    "generationId": "01a262da-459a-76e7-b875-6eb217cd8e97",
+    "material": {
+      "roughnessMedian": 0.9,
+      "metallicMedian": 0.0,
+      "metalShare": 0.0,
+      "glossyShare": 0.0,
+      "samples": 175
+    },
+    "format": "glb",
+    "sha256": "0c7b955897faa7d093e81fc4c1b199d3fa3ffbd5a9965e5cbe8d34af49f12711"
+  },
+  "pointsCost": 203,
+  "createdAt": "2026-12-11T02:07:33.8866290+00:00"
+}

@@ -11,8 +11,10 @@ Violet. Either button cues its opening layout again during
 the show. Once the panels are on screen, press an
 arrow key to slide a new random layout into view. Random panels span at most
 two rows and two columns. Each layout includes Video Input, a bass-reactive text panel (HUGE HUG or WOMAN S),
-and exactly one 3D panel showing a heart, a handshake, or two figures with
-their arms around each other's shoulders. Use the palette buttons to switch the instruments and
+and exactly one 3D panel. In random layouts, Hug shows a heart, a handshake,
+or two figures with their arms around each other's shoulders. Woman shows a
+slice of cake, a lipstick, or a wine bottle.
+Use the palette buttons to switch the instruments and
 halftone aura between Gray, Violet, Wine, and Sky.
 
 Use the input selector to choose a webcam or an MP4 from

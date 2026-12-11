@@ -13,7 +13,11 @@ public sealed class DashboardController : MonitorController
     [SerializeField, HideInInspector] Shader _audioPlotShader = null;
 
     [SerializeField] GameObject _friends = null;
-    readonly Instrument[] _models = { Instrument.Heart, Instrument.Handshake, Instrument.Friends };
+    [SerializeField] GameObject _cake = null, _lipstick = null, _wineBottle = null;
+    readonly Instrument[] _hugModels = { Instrument.Heart, Instrument.Handshake, Instrument.Friends };
+
+    readonly Instrument[] _womanModels =
+      { Instrument.Cake, Instrument.Lipstick, Instrument.WineBottle };
 
     AudioHistoryPlots _audioPlots;
 
@@ -35,6 +39,9 @@ public sealed class DashboardController : MonitorController
     protected override void OnEnable()
     {
         RegisterModel(Instrument.Friends, _friends);
+        RegisterModel(Instrument.Cake, _cake);
+        RegisterModel(Instrument.Lipstick, _lipstick);
+        RegisterModel(Instrument.WineBottle, _wineBottle);
         _audioPlots = new AudioHistoryPlots(_audioPlotShader, Audio);
         Audio.WaveReceived += _audioPlots.AppendWave;
         _layout = null;
@@ -115,7 +122,8 @@ public sealed class DashboardController : MonitorController
             {
                 _direction = _directions.Dequeue();
                 _layout = DashboardView.GenerateLayout(_random);
-                _model = _models[_random.Next(_models.Length)];
+                var models = _set == PanelSet.Woman ? _womanModels : _hugModels;
+                _model = models[_random.Next(models.Length)];
             }
             _scrollStart = now;
             _next.SetLayout(_layout, _model, _set);

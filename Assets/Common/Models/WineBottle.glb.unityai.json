@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "name": "unity-ai",
+    "version": "0.4.0-alpha.2"
+  },
+  "digitalSourceType": "trainedAlgorithmicMedia",
+  "modelId": "model3d-tripo-p2",
+  "orgId": "12815",
+  "jobId": "01a262da-4642-7cad-83df-369eb330b752",
+  "assetId": "01a262da-dba9-711f-bdcc-d6e5946f0c42",
+  "approval": "yes",
+  "modelName": "Tripo P2",
+  "modality": "Model3d",
+  "params": {
+    "face_limit": 128,
+    "orientation": "align_image",
+    "reference_image": "01a262da-3e19-799f-be37-4e1160af0cdd"
+  },
+  "inputs": [
+    {
+      "param": "reference_image",
+      "file": "WineBottle.png",
+      "assetId": "01a262da-3e19-799f-be37-4e1160af0cdd"
+    }
+  ],
+  "output": {
+    "index": 1,
+    "count": 1,
+    "generationId": "01a262da-4642-7cad-83df-369eb330b752",
+    "material": {
+      "roughnessMedian": 0.9,
+      "metallicMedian": 0.0,
+      "metalShare": 0.0,
+      "glossyShare": 0.0,
+      "samples": 204
+    },
+    "format": "glb",
+    "sha256": "a133e2979216334018f9c69041d450233670ab97c1a5c2e35d02f69802fc3aac"
+  },
+  "pointsCost": 203,
+  "createdAt": "2026-12-11T02:07:23.6056350+00:00"
+}

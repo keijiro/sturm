@@ -3,12 +3,14 @@ using UnityEngine.UIElements;
 
 namespace Sturm.Dashboard {
 
-public enum Instrument { Heart, Spectrum, Level, Wave, Bands, Camera, Mask, Pose, Vu, Spectrogram, Spiral, HugeHug, Dove, Handshake, Smiley, Friends }
+public enum Instrument { Heart, Spectrum, Level, Wave, Bands, Camera, Mask, Pose, Vu, Spectrogram, Spiral, HugeHug, Dove, Handshake, Smiley, Friends,
+                         Cake, Lipstick, WineBottle }
 
 public static class InstrumentExtensions
 {
     public static bool IsModel(this Instrument kind)
-      => kind is Instrument.Heart or Instrument.Dove or Instrument.Handshake or Instrument.Smiley or Instrument.Friends;
+      => kind is Instrument.Heart or Instrument.Dove or Instrument.Handshake or Instrument.Smiley or Instrument.Friends
+              or Instrument.Cake or Instrument.Lipstick or Instrument.WineBottle;
 }
 
 public sealed class MonitorPlot : VisualElement

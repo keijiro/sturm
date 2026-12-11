@@ -229,6 +229,9 @@ sealed class DashboardView
         {
             Instrument.Handshake => "HANDSHAKE",
             Instrument.Friends => "FRIENDS",
+            Instrument.Cake => "CAKE",
+            Instrument.Lipstick => "LIPSTICK",
+            Instrument.WineBottle => "WINE BOTTLE",
             _ => Legends[(int)Instrument.Heart].title
         };
         _plots[(int)Instrument.HugeHug].PanelSet = set;
