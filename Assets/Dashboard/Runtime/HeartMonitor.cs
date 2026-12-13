@@ -7,15 +7,16 @@ sealed class HeartMonitor
 {
     public RenderTexture Image { get; }
 
-    readonly Mesh _mesh;
-    readonly Matrix4x4 _modelTransform;
+    Mesh _mesh;
+    Matrix4x4 _modelTransform;
     readonly Material _material;
     readonly Mesh _orbit;
     readonly Mesh _satellite;
     readonly MaterialPropertyBlock _satelliteSurface = new();
     readonly CommandBuffer _commands = new() { name = "Dashboard Heart" };
 
-    int _renderedFrame = -1;
+    Quaternion _tilt;
+    float _spinSpeed, _pitchFrequency;
 
     static float Sway(float t, float channel)
       => Mathf.PerlinNoise(t, channel) * 2 - 1;
@@ -39,36 +40,40 @@ sealed class HeartMonitor
         return mesh;
     }
 
-    public HeartMonitor(GameObject model, Shader shader)
+    public HeartMonitor(Shader shader)
     {
-        var filter = model.GetComponentInChildren<MeshFilter>();
-        _mesh = filter.sharedMesh;
-        _modelTransform = filter.transform.localToWorldMatrix;
-        var surface = filter.GetComponent<MeshRenderer>().sharedMaterial;
-        _material = new Material(shader) { mainTexture = surface.mainTexture };
+        _material = new Material(shader);
         _orbit = BuildOrbit();
         _satellite = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
         _satelliteSurface.SetTexture("_MainTex", Texture2D.grayTexture);
 
         Image = new RenderTexture(192, 160, 16, RenderTextureFormat.ARGB32)
-          { name = model.name, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+          { name = "Model View", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
         const float halfHeight = 0.58f;
         var halfWidth = halfHeight * Image.width / Image.height;
         var projection = Matrix4x4.Ortho(-halfWidth, halfWidth, -halfHeight, halfHeight, -1, 1);
         _material.SetMatrix("_Projection", GL.GetGPUProjectionMatrix(projection, true));
     }
 
+    public void SetModel(GameObject model)
+    {
+        var filter = model.GetComponentInChildren<MeshFilter>();
+        _mesh = filter.sharedMesh;
+        _modelTransform = filter.transform.localToWorldMatrix;
+        _material.mainTexture = filter.GetComponent<MeshRenderer>().sharedMaterial.mainTexture;
+        Image.name = model.name;
+
+        _tilt = Quaternion.AngleAxis(Random.Range(0f, 30f), Random.onUnitSphere);
+        _spinSpeed = Random.Range(20f, 40f);
+        _pitchFrequency = Random.Range(0.10f, 0.25f);
+    }
+
     public void Render(float time, float bass, bool color)
     {
-        // Both Dashboard pages can show the same model during a transition.
-        if (_renderedFrame == Time.frameCount) return;
-        _renderedFrame = Time.frameCount;
         _material.SetFloat("_ShowColor", color ? 1 : 0);
-        var t = time * 0.30f;
-        const float spinDegreesPerSecond = 30;
-        var rotation = Quaternion.Euler(12 + 30 * Sway(t, 1.7f),
-                                        time * spinDegreesPerSecond + 18 + 68 * Sway(t, 7.3f),
-                                        -9 + 22 * Sway(t, 13.1f));
+        var pitch = 45 * Mathf.Sin(2 * Mathf.PI * _pitchFrequency * time);
+        var rotation = Quaternion.AngleAxis(_spinSpeed * time, Vector3.up) *
+                       Quaternion.AngleAxis(pitch, Vector3.right) * _tilt;
         var pulse = Vector3.one * (0.80f * (1 + bass * 0.075f));
         var matrix = Matrix4x4.TRS(Vector3.zero, rotation, pulse) * _modelTransform;
         // Both draws share the orbital plane so the satellite follows the

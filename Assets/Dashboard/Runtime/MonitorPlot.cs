@@ -17,7 +17,7 @@ public static class InstrumentExtensions
 public sealed class MonitorPlot : VisualElement
 {
     readonly Instrument _kind;
-    internal Instrument Model { get; set; }
+    readonly HeartMonitor _monitor;
     internal PanelSet PanelSet { get; set; }
     readonly MonitorController _input;
     readonly Image _image;
@@ -35,9 +35,14 @@ public sealed class MonitorPlot : VisualElement
     public MonitorPlot(Instrument kind, MonitorController input, ScaleMode scaleMode = ScaleMode.ScaleAndCrop,
                        bool compact = false)
     {
-        _kind = Model = kind;
+        _kind = kind;
         _compact = compact;
         _input = input;
+        if (kind.IsModel())
+        {
+            _monitor = input.CreateMonitor();
+            SetModel(kind);
+        }
         pickingMode = PickingMode.Ignore;
         AddToClassList("plot");
         var history = kind == Instrument.Spectrogram || kind == Instrument.Spiral;
@@ -53,6 +58,8 @@ public sealed class MonitorPlot : VisualElement
         else
             generateVisualContent += Draw;
     }
+
+    internal void SetModel(Instrument kind) => _monitor.SetModel(_input.GetModel(kind));
 
     public void Refresh()
     {
@@ -74,7 +81,7 @@ public sealed class MonitorPlot : VisualElement
         if (_image != null)
             _image.image = _kind switch
             {
-                _ when _kind.IsModel() => _input.GetModelImage(Model),
+                _ when _kind.IsModel() => _input.GetModelImage(_monitor),
                 Instrument.Camera => _input.CameraImage,
                 _ => _input.MaskImage
             };

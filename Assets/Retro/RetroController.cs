@@ -21,7 +21,7 @@ public sealed class RetroController : MonitorController
         (Instrument.Smiley, "Smiley", "Object viewer", new(.82f, .82f, .47f, .59f)),
         (Instrument.Rainbow, "Rainbow", "Object viewer", new(.82f, .12f, .47f, .59f)),
         (Instrument.ThumbsUp, "Thumbs Up", "Object viewer", new(.14f, .82f, .47f, .59f)),
-        (Instrument.Music, "Notes & Treble Clef", "Object viewer", new(.48f, .42f, .47f, .59f)),
+        (Instrument.Music, "Notes", "Object viewer", new(.48f, .42f, .47f, .59f)),
         (Instrument.Spectrum, "Spectrum Analyzer", "32 bands  /  Log frequency", new(.88f, .88f, .45f, .37f)),
         (Instrument.Level, "Input Levels", "Stereo  /  dBFS", new(.14f, .80f, .35f, .29f)),
         (Instrument.Wave, "Oscilloscope", "Channel 1  /  256 samples", new(.94f, .12f, .48f, .35f)),

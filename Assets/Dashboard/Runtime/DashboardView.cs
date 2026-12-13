@@ -226,7 +226,7 @@ sealed class DashboardView
 
     public void SetLayout(RectInt[] cells, Instrument model, PanelSet set)
     {
-        _plots[(int)Instrument.Heart].Model = model;
+        _plots[(int)Instrument.Heart].SetModel(model);
         _modelTitle.text = model switch
         {
             Instrument.Handshake => "HANDSHAKE",

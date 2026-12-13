@@ -20,13 +20,21 @@ public abstract class MonitorController : MonoBehaviour
     [SerializeField] GameObject _handshake = null;
     [SerializeField, HideInInspector] Shader _heartShader = null;
 
-    public RenderTexture HeartImage => GetModelImage(Instrument.Heart);
-
     protected virtual bool ColorModels => false;
 
-    internal RenderTexture GetModelImage(Instrument kind)
+    // During a Dashboard transition two panels can show the same mesh
+    // with different rotations, so each needs its own render target.
+    internal HeartMonitor CreateMonitor()
     {
-        var monitor = _models[kind];
+        var monitor = new HeartMonitor(_heartShader);
+        _monitors.Add(monitor);
+        return monitor;
+    }
+
+    internal GameObject GetModel(Instrument kind) => _models[kind];
+
+    internal RenderTexture GetModelImage(HeartMonitor monitor)
+    {
         monitor.Render(Time.time, BandLevels.x, ColorModels);
         return monitor.Image;
     }
@@ -48,9 +56,10 @@ public abstract class MonitorController : MonoBehaviour
     protected abstract void ReleaseView();
 
     protected void RegisterModel(Instrument kind, GameObject model)
-      => _models.Add(kind, new HeartMonitor(model, _heartShader));
+      => _models.Add(kind, model);
 
-    readonly Dictionary<Instrument, HeartMonitor> _models = new();
+    readonly Dictionary<Instrument, GameObject> _models = new();
+    readonly List<HeartMonitor> _monitors = new();
     PanelRenderer _renderer;
     Texture _frame;
     bool _pendingMatte, _pendingPose;
@@ -74,8 +83,15 @@ public abstract class MonitorController : MonoBehaviour
     {
         var stage = root?.Q("stage");
         if (stage == null) return;
-        ReleaseView();
+        ReleaseMonitors();
         BindView(stage);
+    }
+
+    void ReleaseMonitors()
+    {
+        ReleaseView();
+        foreach (var monitor in _monitors) monitor.Release();
+        _monitors.Clear();
     }
 
     void ResetInput()
@@ -130,9 +146,8 @@ public abstract class MonitorController : MonoBehaviour
             _source.ResetRequested -= ResetInput;
             _source.Release();
         }
-        ReleaseView();
+        ReleaseMonitors();
         _frame = null;
-        foreach (var monitor in _models.Values) monitor.Release();
         _models.Clear();
     }
 }

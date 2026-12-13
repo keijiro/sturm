@@ -22,7 +22,7 @@ missing. With five windows, the cue closes the oldest. Cues received during
 an animation run in order as each animation finishes.
 
 Winta draws its model windows from Heart, Dove, Handshake and Smiley.
-Brand New draws from Heart, Smiley, Rainbow, Thumbs Up and Notes & Treble Clef.
+Brand New draws from Heart, Smiley, Rainbow, Thumbs Up and Notes.
 Each model has its own window, so several can appear together. The opening
 cue selects the models even if the operator changes Color Mode afterward.
 
