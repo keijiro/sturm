@@ -15,13 +15,20 @@ components across scenes as each effect requires.
 
 The final picture has a fixed resolution of 1920 × 1080 (Full HD). Each
 scene renders into the shared `Assets/Common/UI/StagePicture.renderTexture`.
-VFX, Aqua and [Words](Words.md) assign it to their stage camera. Dashboard and Retro use
+VFX, Aqua, [Words](Words.md) and Disco assign it to their stage camera.
+Dashboard and Retro use
 `StageSettings` to draw the final UI Toolkit panel into it. The
 `Show Output` prefab presents that texture on both displays.
 
 - The primary display shows a preview of the final picture alongside the
   operator controls.
 - The secondary display shows only the final picture for the audience.
+
+In Disco, the club camera first composites the RVM portrait over the 3D
+dance floor in `Club.renderTexture` (1024 × 768). Its Forward+ renderer
+handles the stage lights and the mirror ball’s baked reflections. The
+stage camera sees only the Television layer, where the curved screen
+samples that 4:3 picture.
 
 ## Live controls
 

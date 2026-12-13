@@ -1,0 +1,8 @@
+{
+  "name": "Sturm.Disco",
+  "rootNamespace": "Sturm.Disco",
+  "references": [
+    "Sturm.Common",
+    "Rvm.CoreML.Runtime"
+  ]
+}

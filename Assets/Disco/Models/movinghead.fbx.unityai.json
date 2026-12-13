@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "name": "unity-ai",
+    "version": "0.4.0-beta.1"
+  },
+  "digitalSourceType": "trainedAlgorithmicMedia",
+  "modelId": "model3d-tripo3-1",
+  "orgId": "20067061194790",
+  "jobId": "01a263dd-1464-7dc4-b304-67006d2200d9",
+  "assetId": "01a263de-5e8a-7009-aa85-5c9ac16f35be",
+  "approval": "yes",
+  "modelName": "Tripo 3.1",
+  "modality": "Model3d",
+  "params": {
+    "smart_low_poly": true,
+    "face_limit": 3000,
+    "targetFormat": "fbx",
+    "pbr": false,
+    "reference_image": "01a263dd-0bd0-777a-bddb-515404b32acf"
+  },
+  "inputs": [
+    {
+      "param": "reference_image",
+      "file": "concept-movinghead.png",
+      "assetId": "01a263dd-0bd0-777a-bddb-515404b32acf"
+    }
+  ],
+  "output": {
+    "index": 1,
+    "count": 1,
+    "generationId": "01a263dd-1464-7dc4-b304-67006d2200d9",
+    "format": "fbx",
+    "sha256": "20aef069c1c725be18077b931c99e0dbe30a6e128883326a01268105ef24b6a7"
+  },
+  "pointsCost": 52,
+  "createdAt": "2026-12-11T06:50:49.6356270+00:00"
+}

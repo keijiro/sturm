@@ -20,5 +20,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Words/Words.unity
     guid: 30378c2296b2442f89391b31cacc6300
+  - enabled: 1
+    path: Assets/Disco/Disco.unity
+    guid: 4cc6a021eae1e46618a6e6ca4e986597
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0
