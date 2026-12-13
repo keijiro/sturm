@@ -5191,6 +5191,7 @@ GameObject:
   - component: {fileID: 1454359311}
   - component: {fileID: 1454359310}
   - component: {fileID: 1454359309}
+  - component: {fileID: 1454359314}
   m_Layer: 0
   m_Name: Disco
   m_TagString: Untagged
@@ -5198,6 +5199,30 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1454359314
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1454359308}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9cadf0f55a043c9baf6d43b3dff2855, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Sturm.Disco::Sturm.Disco.ClubAnimation
+  _bpm: 120
+  _tiles: {fileID: 409830270}
+  _spots: {fileID: 35439919}
+  _heads:
+  - {fileID: 919114099}
+  - {fileID: 297312401}
+  - {fileID: 997671017}
+  - {fileID: 228878381}
+  _speakers:
+  - {fileID: 8129510}
+  - {fileID: 1788057410}
+  _floor: {fileID: 1939727543}
 --- !u!114 &1454359309
 MonoBehaviour:
   m_ObjectHideFlags: 0
