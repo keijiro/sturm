@@ -5377,6 +5377,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Sturm.Disco::Sturm.Disco.ClubAnimation
   _bpm: 120
   _bands: {fileID: 757275139}
+  _clubCamera: {fileID: 1132956605}
   _tiles: {fileID: 409830270}
   _spots: {fileID: 35439919}
   _heads:

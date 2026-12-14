@@ -7,6 +7,7 @@ public sealed class ClubAnimation : MonoBehaviour
 {
     [SerializeField, Range(60, 180)] float _bpm = 120;
     [SerializeField] AudioBands _bands = null;
+    [SerializeField] Transform _clubCamera = null;
     [SerializeField] Transform _tiles = null;
     [SerializeField] Transform _spots = null;
     [SerializeField] Transform[] _heads = null;
@@ -46,8 +47,11 @@ public sealed class ClubAnimation : MonoBehaviour
     void Update()
     {
         var previous = (int)_beat;
-        _beat = (_beat + Time.deltaTime * _bpm / 60) % 32;
+        // Two 80-beat camera loops fit five full turns of the 32-beat reflections.
+        _beat = (_beat + Time.deltaTime * _bpm / 60) % (2 * ClubCamera.LoopBeats);
         if ((int)_beat != previous) ShuffleFloor();
+
+        ClubCamera.Frame(_clubCamera, _beat % ClubCamera.LoopBeats);
 
         var phase = _beat * (2 * Mathf.PI);
         _tiles.localRotation = Quaternion.AngleAxis(_beat * 360 / 16, Vector3.up) * _tileRotation;
