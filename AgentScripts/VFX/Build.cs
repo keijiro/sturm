@@ -219,8 +219,8 @@ public static class Build
         // Flame-like aura rising off the outline, cooling from gold to violet
         var ember = Profile("Ember", p =>
         {
-            p.Capacity = 1 << 18;
-            p.EmissionRate = 60000;
+            p.Capacity = 1 << 20;
+            p.EmissionRate = 400000;
             p.RimBias = 0.9f;
             p.Thickness = 0.15f;
             p.Lifetime = 2.5f;
