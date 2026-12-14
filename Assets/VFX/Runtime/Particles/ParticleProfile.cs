@@ -5,7 +5,7 @@ namespace Sturm.Vfx
 {
 
 public enum ParticleEmitter { Silhouette, Meteors, Dust, FallingGlitter }
-public enum ParticleShape { Point, Polygon }
+public enum ParticleShape { Point, Polygon, Streak }
 
 // Everything that distinguishes one particle effect from another. A new look
 // is a new asset rather than new code (see ParticleEffect).
@@ -30,6 +30,11 @@ public sealed class ParticleProfile : ScriptableObject
     // 0 emits uniformly over the body; 1 emits only along the outline.
     [field:SerializeField, Range(0, 1)]
     public float RimBias { get; set; } = 0.6f;
+
+    // Favor contours facing this way in the image plane. A unit vector
+    // stops emission from the opposite edge. Zero keeps both sides even.
+    [field:SerializeField]
+    public Vector2 RimDirection { get; set; }
 
     // Depth range of the emitter around the image plane
     [field:SerializeField, Min(0)]
@@ -119,6 +124,11 @@ public sealed class ParticleProfile : ScriptableObject
     [field:SerializeField, GradientUsage(true)]
     public Gradient ColorOverLife { get; set; } = DefaultGradient();
 
+    // Offset along the color gradient per world unit above the emitter.
+    // The alpha envelope always follows age alone.
+    [field:SerializeField]
+    public float ColorHeightShift { get; set; }
+
     [field:SerializeField, Min(0)]
     public float Intensity { get; set; } = 2;
 
@@ -164,9 +174,13 @@ public sealed class ParticleProfile : ScriptableObject
     [field:SerializeField, Range(0, 1)]
     public float SizeRandomness { get; set; } = 0.5f;
 
-    // Polygon half extent in world units
+    // Polygon half extent or streak radius in world units
     [field:SerializeField, Min(0)]
     public float ShapeSize { get; set; } = 0.02f;
+
+    // Stretch a soft spot over this many seconds of travel.
+    [field:SerializeField, Min(0)]
+    public float StreakTime { get; set; } = 0.1f;
 
     // Maximum spin in radians per second; each particle picks a fraction.
     [field:SerializeField]

@@ -42,6 +42,9 @@ Target: macOS (Metal) on Unity 6000.7. Matting runs RVM through Core ML
 - Gold pairs Nebula’s grain motion and drifting dust with a golden rim light.
   The camera controls grain brightness as the particles shimmer from gold
   through champagne to amber. Shooting stars are exclusive to Nebula.
+- Plume trails smoke up and to the right from a cyan silhouette. Blue and
+  violet wisps rise above streaks of gold and red. Fine grains follow the
+  smoke while larger sparks scatter beyond it.
 - Effect selection wraps around at both ends.
 - Adding a look should need only a new `ParticleProfile` asset and a preset in
   the scene, never new shader code.

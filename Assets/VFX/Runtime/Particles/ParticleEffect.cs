@@ -41,12 +41,15 @@ public sealed class ParticleEffect : MonoBehaviour
     {
         if (Profile == null || _compute == null || _shader == null) return;
 
+        // Test the time already simulated. Counting this step before the
+        // test can leave the last few particles alive until the next cue.
+        if (!Emitting && IsIdle) return;
+
         EnsureResources();
 
         // A long hitch would otherwise fling particles out of the flow.
         var dt = Mathf.Min(Time.deltaTime, 1.0f / 20);
         _idleTime = Emitting ? 0 : _idleTime + dt;
-        if (IsIdle) return;
 
         Simulate(dt);
         Draw();
@@ -219,6 +222,7 @@ public sealed class ParticleEffect : MonoBehaviour
             _compute.SetVector(ShaderIDs.EmitterSize, new Vector2(source.Aspect, 1));
             _compute.SetFloat(ShaderIDs.EmitterThickness, p.Thickness);
             _compute.SetFloat(ShaderIDs.RimBias, p.RimBias);
+            _compute.SetVector(ShaderIDs.RimDirection, Vector2.ClampMagnitude(p.RimDirection, 1));
         }
         else
         {
@@ -244,6 +248,7 @@ public sealed class ParticleEffect : MonoBehaviour
 
         _material.SetBuffer(ShaderIDs.Particles, _particles);
         _material.SetTexture(ShaderIDs.ColorOverLife, _gradient);
+        _material.SetFloat(ShaderIDs.ColorHeightShift, colors.ColorHeightShift);
         _material.SetVector(ShaderIDs.BaseColor, colors.BaseColor.linear);
         _material.SetFloat(ShaderIDs.SourceTint, p.SourceTint);
         _material.SetFloat(ShaderIDs.SourceLuminance, p.SourceLuminance);
@@ -268,6 +273,7 @@ public sealed class ParticleEffect : MonoBehaviour
         _material.SetFloat(ShaderIDs.StrayMaxCoc, p.StrayMaxCoc);
         _material.SetFloat(ShaderIDs.StrayBrightness, p.StrayBrightness);
         _material.SetFloat(ShaderIDs.ShapeSize, p.ShapeSize);
+        _material.SetFloat(ShaderIDs.StreakTime, p.StreakTime);
         _material.SetFloat(ShaderIDs.ShapeSpin, p.ShapeSpin);
         _material.SetFloat(ShaderIDs.ShapeLineWidth, p.ShapeLineWidth);
 
@@ -275,6 +281,11 @@ public sealed class ParticleEffect : MonoBehaviour
             _material.EnableKeyword("_SHAPE_MODE");
         else
             _material.DisableKeyword("_SHAPE_MODE");
+
+        if (p.Shape == ParticleShape.Streak)
+            _material.EnableKeyword("_STREAK_MODE");
+        else
+            _material.DisableKeyword("_STREAK_MODE");
 
         var rparams = new RenderParams(_material)
         {
@@ -334,6 +345,7 @@ public sealed class ParticleEffect : MonoBehaviour
         public static readonly int EmitterSize = Shader.PropertyToID("_EmitterSize");
         public static readonly int EmitterThickness = Shader.PropertyToID("_EmitterThickness");
         public static readonly int RimBias = Shader.PropertyToID("_RimBias");
+        public static readonly int RimDirection = Shader.PropertyToID("_RimDirection");
         public static readonly int Lifetime = Shader.PropertyToID("_Lifetime");
         public static readonly int InitialVelocity = Shader.PropertyToID("_InitialVelocity");
         public static readonly int InitialSpread = Shader.PropertyToID("_InitialSpread");
@@ -360,6 +372,7 @@ public sealed class ParticleEffect : MonoBehaviour
         public static readonly int StrayMaxCoc = Shader.PropertyToID("_StrayMaxCoc");
         public static readonly int StrayBrightness = Shader.PropertyToID("_StrayBrightness");
         public static readonly int ColorOverLife = Shader.PropertyToID("_ColorOverLife");
+        public static readonly int ColorHeightShift = Shader.PropertyToID("_ColorHeightShift");
         public static readonly int Intensity = Shader.PropertyToID("_Intensity");
         public static readonly int IntensityRandomness = Shader.PropertyToID("_IntensityRandomness");
         public static readonly int Twinkle = Shader.PropertyToID("_Twinkle");
@@ -375,6 +388,7 @@ public sealed class ParticleEffect : MonoBehaviour
         public static readonly int FocusPoint = Shader.PropertyToID("_FocusPoint");
         public static readonly int FocusOffset = Shader.PropertyToID("_FocusOffset");
         public static readonly int ShapeSize = Shader.PropertyToID("_ShapeSize");
+        public static readonly int StreakTime = Shader.PropertyToID("_StreakTime");
         public static readonly int ShapeSpin = Shader.PropertyToID("_ShapeSpin");
         public static readonly int ShapeLineWidth = Shader.PropertyToID("_ShapeLineWidth");
     }

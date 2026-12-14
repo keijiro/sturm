@@ -154,6 +154,7 @@ Transform:
   - {fileID: 1520987377}
   - {fileID: 1978403947}
   - {fileID: 2123000001}
+  - {fileID: 377047630}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &120312374
@@ -205,6 +206,55 @@ MonoBehaviour:
   <Emitting>k__BackingField: 0
   _compute: {fileID: 7200000, guid: a988121fca76841d5952cb8b4979b909, type: 3}
   _shader: {fileID: 4800000, guid: 0de6db1e05dbd4c1d821baef5f4768af, type: 3}
+--- !u!1 &377047629
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 377047630}
+  - component: {fileID: 377047631}
+  m_Layer: 0
+  m_Name: Plume
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &377047630
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 377047629}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1786759525}
+  - {fileID: 1818349578}
+  - {fileID: 946650970}
+  m_Father: {fileID: 100904270}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &377047631
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 377047629}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8c9104cb711a4815b5c06c3811fce24, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Sturm.Vfx::Sturm.Vfx.EffectPreset
+  <RimColor>k__BackingField: {r: 0.3372549, g: 0.84313726, b: 1, a: 1}
+  <RimBrightness>k__BackingField: 2.3
 --- !u!1 &394437326
 GameObject:
   m_ObjectHideFlags: 0
@@ -363,6 +413,55 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &946650969
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 946650970}
+  - component: {fileID: 946650971}
+  m_Layer: 0
+  m_Name: Plume Sparks
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &946650970
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 946650969}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 377047630}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &946650971
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 946650969}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 307e2f0de005e4872b6309ff34587191, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Sturm.Vfx::Sturm.Vfx.ParticleEffect
+  <Profile>k__BackingField: {fileID: 11400000, guid: b23473078e6524836be9662e2d3afb07, type: 2}
+  <Source>k__BackingField: {fileID: 394437328}
+  <Emitting>k__BackingField: 0
+  _compute: {fileID: 7200000, guid: a988121fca76841d5952cb8b4979b909, type: 3}
+  _shader: {fileID: 4800000, guid: 0de6db1e05dbd4c1d821baef5f4768af, type: 3}
 --- !u!1 &1036383515
 GameObject:
   m_ObjectHideFlags: 0
@@ -1021,6 +1120,7 @@ MonoBehaviour:
   - {fileID: 1520987378}
   - {fileID: 1978403948}
   - {fileID: 2123000002}
+  - {fileID: 377047631}
   _view: {fileID: 1775276935}
 --- !u!4 &1745387487
 Transform:
@@ -1105,6 +1205,104 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c29d37b6c68234a23aef586f47d3be59, type: 3}
   m_Name:
   m_EditorClassIdentifier: Sturm.Common::Sturm.Common.AppView
+--- !u!1 &1786759524
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1786759525}
+  - component: {fileID: 1786759526}
+  m_Layer: 0
+  m_Name: Plume Smoke
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1786759525
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1786759524}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 377047630}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1786759526
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1786759524}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 307e2f0de005e4872b6309ff34587191, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Sturm.Vfx::Sturm.Vfx.ParticleEffect
+  <Profile>k__BackingField: {fileID: 11400000, guid: 08072e9c16cbd4598a499603f23dbabf, type: 2}
+  <Source>k__BackingField: {fileID: 394437328}
+  <Emitting>k__BackingField: 0
+  _compute: {fileID: 7200000, guid: a988121fca76841d5952cb8b4979b909, type: 3}
+  _shader: {fileID: 4800000, guid: 0de6db1e05dbd4c1d821baef5f4768af, type: 3}
+--- !u!1 &1818349577
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1818349578}
+  - component: {fileID: 1818349579}
+  m_Layer: 0
+  m_Name: Plume Grains
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1818349578
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1818349577}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 377047630}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1818349579
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1818349577}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 307e2f0de005e4872b6309ff34587191, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Sturm.Vfx::Sturm.Vfx.ParticleEffect
+  <Profile>k__BackingField: {fileID: 11400000, guid: aa4a2366054f745d4b6061d00f014b0a, type: 2}
+  <Source>k__BackingField: {fileID: 394437328}
+  <Emitting>k__BackingField: 0
+  _compute: {fileID: 7200000, guid: a988121fca76841d5952cb8b4979b909, type: 3}
+  _shader: {fileID: 4800000, guid: 0de6db1e05dbd4c1d821baef5f4768af, type: 3}
 --- !u!1 &1920971062
 GameObject:
   m_ObjectHideFlags: 0

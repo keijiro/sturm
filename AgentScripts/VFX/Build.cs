@@ -347,7 +347,8 @@ public static class Build
 
         // Keep the UI and the camera from the template; everything else
         // (and anything from a previous build) is rebuilt.
-        var ui = roots.First(go => go.name == "UI");
+        var view = roots.SelectMany(go => go.GetComponentsInChildren<AppView>(true)).First();
+        var ui = view.transform.root.gameObject;
         var camera = roots.SelectMany(go => go.GetComponentsInChildren<Camera>(true)).First();
         camera.transform.SetParent(null);
         foreach (var go in scene.GetRootGameObjects())
@@ -408,11 +409,12 @@ public static class Build
             Preset("Ember", effects, emitter, new Color32(0xff, 0x9a, 0x50, 0xff), 1.5f,
                    profiles.ember),
             Preset("Gold", effects, emitter, new Color32(0xff, 0xc6, 0x55, 0xff), 1.5f,
-                   GoldProfile(profiles.nebula), DustProfile(), FallingGlitterProfile())
+                   GoldProfile(profiles.nebula), DustProfile(), FallingGlitterProfile()),
+            Preset("Plume", effects, emitter, new Color32(0x56, 0xd7, 0xff, 0xff), 2.3f,
+                   PlumeProfiles())
         };
 
         // Overlay UI and the app controller
-        if (!ui.TryGetComponent<AppView>(out var view)) view = ui.AddComponent<AppView>();
         var app = new GameObject("App").AddComponent<AppController>();
         var so = new SerializedObject(app);
         so.FindProperty("_source").objectReferenceValue = source;
@@ -433,6 +435,123 @@ public static class Build
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
+    }
+
+    static ParticleProfile[] PlumeProfiles()
+    {
+        // Keep the sheet thin at birth so neighboring streaks trace the
+        // same eddies. Favor the downwind rim to leave the face in shadow.
+        var smoke = Profile("Plume Smoke", p =>
+        {
+            p.Capacity = 1 << 20;
+            p.EmissionRate = 320000;
+            p.RimBias = 1;
+            p.RimDirection = new Vector2(0.90f, 0.15f);
+            p.Thickness = 0.003f;
+            p.Lifetime = 3.2f;
+            p.LifetimeRandomness = 0.24f;
+            p.InitialVelocity = new Vector3(0.04f, 0.07f, 0);
+            p.InitialSpread = 0.003f;
+            p.NormalSpeed = 0.11f;
+            p.Gravity = new Vector3(1.15f, 0.42f, 0);
+            p.Drag = 5;
+            p.NoiseFrequency = 2.4f;
+            p.NoiseAmplitude = 1.9f;
+            p.NoiseSpeed = 0.13f;
+            p.NoiseOctaves = 3;
+            p.LightTint = 0;
+            p.ColorOverLife = Gradient((0, new Color(0.16f, 0.48f, 1)),
+                                       (0.07f, new Color(0.18f, 0.36f, 1)),
+                                       (0.13f, new Color(0.65f, 0.18f, 1)),
+                                       (0.23f, new Color(1, 0.1f, 0.39f)),
+                                       (0.37f, new Color(1, 0.70f, 0.13f)),
+                                       (0.52f, new Color(1, 0.36f, 0.05f)),
+                                       (1, new Color(0.86f, 0.04f, 0.1f)),
+                                       (0, 0), (0.04f, 1), (0.38f, 0.6f), (1, 0));
+            p.ColorHeightShift = -0.75f;
+            p.Intensity = 0.21f;
+            p.IntensityRandomness = 0.35f;
+            p.Shape = ParticleShape.Streak;
+            p.ShapeSize = 0.008f;
+            p.StreakTime = 0.18f;
+            p.SizeRandomness = 0.55f;
+        });
+
+        var grains = Profile("Plume Grains", p =>
+        {
+            p.Capacity = 1 << 19;
+            p.EmissionRate = 190000;
+            p.RimBias = 0.975f;
+            p.RimDirection = new Vector2(0.35f, 0);
+            p.Thickness = 0.08f;
+            p.Lifetime = 2.7f;
+            p.LifetimeRandomness = 0.55f;
+            p.InitialVelocity = new Vector3(0.02f, 0.04f, 0);
+            p.InitialSpread = 0.07f;
+            p.NormalSpeed = 0.11f;
+            p.Gravity = new Vector3(0.35f, 0.1f, 0);
+            p.Drag = 2;
+            p.NoiseFrequency = 2.4f;
+            p.NoiseAmplitude = 0.85f;
+            p.NoiseSpeed = 0.13f;
+            p.NoiseOctaves = 3;
+            p.LightTint = 0;
+            p.ColorOverLife = Gradient((0, new Color(1, 0.7f, 0.15f)),
+                                       (0.18f, new Color(1, 0.38f, 0.07f)),
+                                       (0.34f, new Color(1, 0.04f, 0.12f)),
+                                       (0.60f, new Color(1, 0.55f, 0.05f)),
+                                       (1, new Color(1, 0.05f, 0.06f)),
+                                       (0, 0), (0.02f, 1), (0.50f, 0.85f), (1, 0));
+            p.ColorHeightShift = -0.35f;
+            p.Intensity = 1.8f;
+            p.IntensityRandomness = 0.85f;
+            p.Twinkle = 0.55f;
+            p.TwinkleRate = 6;
+            p.SparkleDensity = 0.025f;
+            p.SparkleGain = 12;
+            p.PointRadius = 1.45f;
+            p.SizeRandomness = 0.65f;
+            p.Aperture = 30;
+            p.MaxCoc = 8;
+        });
+
+        var sparks = Profile("Plume Sparks", p =>
+        {
+            p.Capacity = 8192;
+            p.EmissionRate = 2250;
+            p.RimBias = 0.95f;
+            p.Thickness = 0.24f;
+            p.Lifetime = 3.4f;
+            p.LifetimeRandomness = 0.55f;
+            p.InitialVelocity = new Vector3(0.12f, 0.06f, 0);
+            p.InitialSpread = 0.3f;
+            p.NormalSpeed = 0.32f;
+            p.Gravity = new Vector3(0.23f, 0.09f, 0);
+            p.Drag = 0.85f;
+            p.NoiseFrequency = 2.4f;
+            p.NoiseAmplitude = 0.42f;
+            p.NoiseSpeed = 0.13f;
+            p.NoiseOctaves = 2;
+            p.LightTint = 0;
+            p.ColorOverLife = Gradient((0, new Color(0.08f, 0.46f, 1)),
+                                       (0.16f, new Color(0.55f, 0.08f, 1)),
+                                       (0.30f, new Color(1, 0.05f, 0.18f)),
+                                       (0.48f, new Color(1, 0.22f, 0.04f)),
+                                       (0.54f, new Color(1, 0.78f, 0.17f)),
+                                       (0.63f, new Color(1, 0.26f, 0.02f)),
+                                       (1, new Color(1, 0.03f, 0.09f)),
+                                       (0, 0), (0.14f, 1), (0.65f, 1), (1, 0));
+            p.Intensity = 2.75f;
+            p.IntensityRandomness = 0.85f;
+            p.Twinkle = 0.5f;
+            p.TwinkleRate = 4;
+            p.PointRadius = 7;
+            p.SizeRandomness = 0.8f;
+            p.Aperture = 35;
+            p.MaxCoc = 14;
+        });
+
+        return new[] { smoke, grains, sparks };
     }
 
     static ParticleProfile GoldProfile(ParticleProfile nebula)

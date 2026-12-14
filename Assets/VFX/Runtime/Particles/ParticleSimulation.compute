@@ -32,6 +32,7 @@ float4x4 _EmitterMatrix;
 float2 _EmitterSize;
 float _EmitterThickness;
 float _RimBias;
+float2 _RimDirection;
 
 float2 _Lifetime;           // x: base, y: randomness
 float3 _InitialVelocity;
@@ -86,6 +87,7 @@ void Emit(uint id : SV_DispatchThreadID)
         float2 uv = float2(NextRandom(seed), NextRandom(seed));
         float4 e = _EmissionMap.SampleLevel(linear_clamp_sampler, uv, 0);
         float density = e.r * lerp(1, e.a, _RimBias);
+        density *= 1 + dot(e.gb, _RimDirection);
         if (NextRandom(seed) >= density) continue;
 
         // Test luminance once per silhouette hit. Retrying a dark pixel

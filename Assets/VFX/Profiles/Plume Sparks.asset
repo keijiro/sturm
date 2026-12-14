@@ -1,0 +1,90 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 966a3b075f0944a2d912c5e8b4635415, type: 3}
+  m_Name: Plume Sparks
+  m_EditorClassIdentifier: Sturm.Vfx::Sturm.Vfx.ParticleProfile
+  <Emitter>k__BackingField: 0
+  <Capacity>k__BackingField: 8192
+  <EmissionRate>k__BackingField: 2250
+  <RimBias>k__BackingField: 0.95
+  <RimDirection>k__BackingField: {x: 0, y: 0}
+  <Thickness>k__BackingField: 0.24
+  <Lifetime>k__BackingField: 3.4
+  <LifetimeRandomness>k__BackingField: 0.55
+  <InitialVelocity>k__BackingField: {x: 0.12, y: 0.06, z: 0}
+  <InitialSpread>k__BackingField: 0.3
+  <NormalSpeed>k__BackingField: 0.32
+  <Gravity>k__BackingField: {x: 0.23, y: 0.09, z: 0}
+  <Drag>k__BackingField: 0.85
+  <NoiseFrequency>k__BackingField: 2.4
+  <NoiseAmplitude>k__BackingField: 0.42
+  <NoiseSpeed>k__BackingField: 0.13
+  <NoiseOctaves>k__BackingField: 2
+  <BaseColor>k__BackingField: {r: 1, g: 1, b: 1, a: 1}
+  <ColorProfile>k__BackingField: {fileID: 0}
+  <SourceTint>k__BackingField: 0
+  <SourceLuminance>k__BackingField: 0
+  <SourceAdd>k__BackingField: 0
+  <LightTint>k__BackingField: 0
+  <ColorOverLife>k__BackingField:
+    serializedVersion: 2
+    key0: {r: 0.08, g: 0.46, b: 1, a: 0}
+    key1: {r: 0.55, g: 0.08, b: 1, a: 1}
+    key2: {r: 1, g: 0.05, b: 0.18, a: 1}
+    key3: {r: 1, g: 0.22, b: 0.04, a: 0}
+    key4: {r: 1, g: 0.78, b: 0.17, a: 0}
+    key5: {r: 1, g: 0.26, b: 0.02, a: 0}
+    key6: {r: 1, g: 0.03, b: 0.09, a: 0}
+    key7: {r: 0, g: 0, b: 0, a: 0}
+    ctime0: 0
+    ctime1: 10486
+    ctime2: 19661
+    ctime3: 31457
+    ctime4: 35389
+    ctime5: 41287
+    ctime6: 65535
+    ctime7: 0
+    atime0: 0
+    atime1: 9175
+    atime2: 42598
+    atime3: 65535
+    atime4: 0
+    atime5: 0
+    atime6: 0
+    atime7: 0
+    m_Mode: 0
+    m_ColorSpace: -1
+    m_NumColorKeys: 7
+    m_NumAlphaKeys: 4
+  <ColorHeightShift>k__BackingField: 0
+  <Intensity>k__BackingField: 2.75
+  <IntensityRandomness>k__BackingField: 0.85
+  <Twinkle>k__BackingField: 0.5
+  <TwinkleRate>k__BackingField: 4
+  <SparkleDensity>k__BackingField: 0
+  <SparkleGain>k__BackingField: 16
+  <SparkleRate>k__BackingField: 1.5
+  <SparkleRays>k__BackingField: 0
+  <Shape>k__BackingField: 0
+  <PointRadius>k__BackingField: 7
+  <SizeRandomness>k__BackingField: 0.8
+  <ShapeSize>k__BackingField: 0.02
+  <StreakTime>k__BackingField: 0.1
+  <ShapeSpin>k__BackingField: 2
+  <ShapeLineWidth>k__BackingField: 0.12
+  <Aperture>k__BackingField: 35
+  <MaxCoc>k__BackingField: 14
+  <FocusOffset>k__BackingField: 0
+  <StrayRatio>k__BackingField: 0
+  <StraySpeed>k__BackingField: 0.5
+  <StrayMaxCoc>k__BackingField: 120
+  <StrayBrightness>k__BackingField: 0.05

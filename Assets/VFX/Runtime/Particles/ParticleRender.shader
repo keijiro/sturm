@@ -16,6 +16,7 @@ TEXTURE2D(_ColorOverLife);
 SAMPLER(sampler_ColorOverLife);
 
 float3 _BaseColor;
+float _ColorHeightShift;
 float _SourceTint;
 float _SourceLuminance;
 float _SourceAdd;
@@ -44,6 +45,7 @@ float _StrayBrightness;
 
 // Shape mode. Sizes are in world units.
 float _ShapeSize;
+float _StreakTime;
 float _ShapeSpin;
 float _ShapeLineWidth;
 
@@ -67,6 +69,12 @@ float3 ParticleColor(Particle p)
     float t = saturate(p.age / p.life);
     float4 grad = SAMPLE_TEXTURE2D_LOD(_ColorOverLife, sampler_ColorOverLife,
                                        float2(t, 0.5), 0);
+    if (_ColorHeightShift != 0)
+    {
+        float offset = (p.position.y - _FocusPoint.y) * _ColorHeightShift;
+        grad.rgb = SAMPLE_TEXTURE2D_LOD(_ColorOverLife, sampler_ColorOverLife,
+                                        float2(t + offset, 0.5), 0).rgb;
+    }
 
     // Perceptual luminance, doubled so that mid gray leaves it unchanged
     float3 source = p.color;
@@ -123,7 +131,27 @@ void Vert(uint vertexID : SV_VertexID,
     float sparkle = Sparkle(p);
     float3 color = ParticleColor(p) * (1 + _SparkleGain * sparkle);
 
-#ifdef _SHAPE_MODE
+#if defined(_STREAK_MODE)
+
+    // Subtract motion along the sightline so a particle flying straight
+    // toward the viewer stays round even at the edge of the picture.
+    float3 view = TransformWorldToView(p.position);
+    if (-view.z <= _ProjectionParams.y) return;
+    float3 velocity = mul((float3x3)UNITY_MATRIX_V, p.velocity);
+    float2 motion = velocity.xy - view.xy * (velocity.z / view.z);
+    float speed = length(motion);
+    float2 axis = speed > 1e-5 ? motion / speed : float2(1, 0);
+
+    // Conserve light as the spot stretches so fast particles don't wash
+    // out the folds where the flow slows down.
+    float radius = _ShapeSize * (1 - _SizeRandomness * SubRandom(p.random, 4));
+    float extent = radius + speed * _StreakTime * 0.5;
+    view.xy += axis * (corner.x * extent) + float2(-axis.y, axis.x) * (corner.y * radius);
+    outPosition = TransformWViewToHClip(view);
+    outCoord = corner;
+    outColor = float4(color * (radius / max(extent, 1e-6)), 1);
+
+#elif defined(_SHAPE_MODE)
 
     // View-aligned polygon outline with a fixed world size. Depth of field
     // is not simulated here: a defocused outline would need its own
@@ -191,7 +219,12 @@ float4 Frag(float4 position : SV_Position,
             float4 color : COLOR,
             float4 params : TEXCOORD1) : SV_Target
 {
-#ifdef _SHAPE_MODE
+#if defined(_STREAK_MODE)
+
+    float falloff = saturate(1 - dot(coord, coord));
+    return float4(color.rgb * (falloff * falloff * falloff), 0);
+
+#elif defined(_SHAPE_MODE)
 
     // Regular polygon outline inscribed in a circle of radius 0.9. The
     // distance is measured along the nearest edge normal, which keeps the
@@ -247,7 +280,7 @@ ENDHLSL
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_local _ _SHAPE_MODE
+            #pragma multi_compile_local _ _SHAPE_MODE _STREAK_MODE
             ENDHLSL
         }
     }

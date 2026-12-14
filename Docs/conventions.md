@@ -13,7 +13,7 @@ one usually fails silently: a wrong picture rather than an error.
   from the plane's local space once, at birth.
 - Sizes in the point mode are pixels at 1080 lines and scale with the output
   height, so a look tuned on a laptop preview holds on the stage projector.
-  Polygon shapes are the exception and are sized in world units.
+  Polygons and streaks are sized in world units.
 
 ## Light and color
 
@@ -52,7 +52,7 @@ of its own; sharing one would correlate two traits.
 | 1 | Intensity | `ParticleRender.shader` `ParticleColor` |
 | 2 | Twinkle phase | 〃 |
 | 3 | Twinkle rate | 〃 |
-| 4 | Size | `ParticleRender.shader` `Vert` |
+| 4 | Point radius, polygon size or streak radius | `ParticleRender.shader` `Vert` |
 | 5 | Polygon spin | 〃 |
 | 6 | Polygon start angle | 〃 |
 | 7 | Polygon side count | 〃 |
