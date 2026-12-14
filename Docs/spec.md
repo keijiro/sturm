@@ -45,6 +45,8 @@ Target: macOS (Metal) on Unity 6000.7. Matting runs RVM through Core ML
 - Plume trails smoke up and to the right from a cyan silhouette. Blue and
   violet wisps rise above streaks of gold and red. Fine grains follow the
   smoke while larger sparks scatter beyond it.
+- Ember’s smoke rises from both sides of the orange silhouette. Bright
+  grains cast a warm glow around the sparks as they flare.
 - Effect selection wraps around at both ends.
 - Adding a look should need only a new `ParticleProfile` asset and a preset in
   the scene, never new shader code.
