@@ -854,11 +854,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Sturm.Common::Sturm.Common.CameraDrift
   <Target>k__BackingField: {fileID: 836219904}
-  <Distance>k__BackingField: 5.9275
+  <Distance>k__BackingField: 4.5
   <Elevation>k__BackingField: 6
-  <Swing>k__BackingField: {x: 15, y: 15}
-  <Roll>k__BackingField: 15
-  <DistanceSwing>k__BackingField: 0.41712356
+  <Swing>k__BackingField: {x: 45, y: 45}
+  <Roll>k__BackingField: 30
+  <DistanceSwing>k__BackingField: 0.2
   <DistanceResponse>k__BackingField:
     serializedVersion: 2
     m_Curve:
@@ -883,7 +883,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  <Frequency>k__BackingField: 0.055
+  <Frequency>k__BackingField: 0.05
   <Seed>k__BackingField: 1
 --- !u!1 &178341501
 GameObject:
@@ -5199,30 +5199,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1454359314
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1454359308}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a9cadf0f55a043c9baf6d43b3dff2855, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Sturm.Disco::Sturm.Disco.ClubAnimation
-  _bpm: 120
-  _tiles: {fileID: 409830270}
-  _spots: {fileID: 35439919}
-  _heads:
-  - {fileID: 919114099}
-  - {fileID: 297312401}
-  - {fileID: 997671017}
-  - {fileID: 228878381}
-  _speakers:
-  - {fileID: 8129510}
-  - {fileID: 1788057410}
-  _floor: {fileID: 1939727543}
 --- !u!114 &1454359309
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5319,6 +5295,30 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1454359314
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1454359308}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9cadf0f55a043c9baf6d43b3dff2855, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Sturm.Disco::Sturm.Disco.ClubAnimation
+  _bpm: 120
+  _tiles: {fileID: 409830270}
+  _spots: {fileID: 35439919}
+  _heads:
+  - {fileID: 919114099}
+  - {fileID: 297312401}
+  - {fileID: 997671017}
+  - {fileID: 228878381}
+  _speakers:
+  - {fileID: 8129510}
+  - {fileID: 1788057410}
+  _floor: {fileID: 1939727543}
 --- !u!1 &1476544795
 GameObject:
   m_ObjectHideFlags: 0
