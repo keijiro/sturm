@@ -5674,7 +5674,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 315eda26e8d5c46e0b3db0b117679b58, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Sturm.Common::Sturm.Common.AudioBands
 --- !u!1 &836219903
 GameObject:
