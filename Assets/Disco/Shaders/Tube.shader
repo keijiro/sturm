@@ -3,6 +3,7 @@ Shader "Disco/Tube"
     Properties
     {
         _Picture("Picture", 2D) = "black" {}
+        _Interference("Interference", Range(0, 1)) = 0
     }
 
 HLSLINCLUDE
@@ -11,6 +12,10 @@ HLSLINCLUDE
 
 TEXTURE2D(_Picture);
 SAMPLER(sampler_Picture);
+
+CBUFFER_START(UnityPerMaterial)
+float _Interference;
+CBUFFER_END
 
 void Vert(float4 position : POSITION,
           float2 uv : TEXCOORD0,
@@ -61,6 +66,12 @@ float4 Frag(float4 clip : SV_Position, float2 uv : TEXCOORD0) : SV_Target
     float bar = exp2(-phase * phase * 260);
     float2 signalUV = uv;
     signalUV.x += 0.002 * jitter + bar * (0.004 + 0.005 * jitter);
+
+    // Adjacent lines lose sync together. Reserve the large horizontal
+    // tears for peaks so quieter passages retain a readable picture.
+    float slip = SignalNoise(float2(floor(row / 6), field + 17));
+    float burst = _Interference * _Interference;
+    signalUV.x += burst * (0.08 * slip + 0.018 * jitter + 0.04 * bar);
     float3 rgb = DecodeSignal(signalUV);
 
     // A delayed echo leaves a faint second outline to the right.
@@ -69,8 +80,7 @@ float4 Frag(float4 clip : SV_Position, float2 uv : TEXCOORD0) : SV_Target
     float2 grain = floor(uv * float2(640, 384));
     float snow = SignalNoise(grain + field * float2(13, 37));
     rgb *= 1 - 0.13 * bar + 0.05 * jitter;
-    rgb = max(0, rgb + snow * (0.022 + 0.03 * bar));
-
+    rgb = max(0, rgb + snow * (0.022 + 0.03 * bar + 0.09 * burst));
 
     float2 p = uv * 2 - 1;
     float edge = saturate(dot(p, p) * 0.62);
