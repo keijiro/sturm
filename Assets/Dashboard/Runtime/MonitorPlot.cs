@@ -4,13 +4,14 @@ using UnityEngine.UIElements;
 namespace Sturm.Dashboard {
 
 public enum Instrument { Heart, Spectrum, Level, Wave, Bands, Camera, Mask, Pose, Vu, Spectrogram, Spiral, HugeHug, Dove, Handshake, Smiley, Friends,
-                         Cake, Lipstick, WineBottle, Rainbow, ThumbsUp, Music }
+                         Cake, Lipstick, WineBottle, Rainbow, ThumbsUp, Music, ToyCar, Blocks, TeddyBear }
 
 public static class InstrumentExtensions
 {
     public static bool IsModel(this Instrument kind)
       => kind is Instrument.Heart or Instrument.Dove or Instrument.Handshake or Instrument.Smiley or Instrument.Friends
               or Instrument.Cake or Instrument.Lipstick or Instrument.WineBottle
+              or Instrument.ToyCar or Instrument.Blocks or Instrument.TeddyBear
               or Instrument.Rainbow or Instrument.ThumbsUp or Instrument.Music;
 }
 
@@ -59,7 +60,8 @@ public sealed class MonitorPlot : VisualElement
             generateVisualContent += Draw;
     }
 
-    internal void SetModel(Instrument kind) => _monitor.SetModel(_input.GetModel(kind));
+    internal void SetModel(Instrument kind)
+      => _monitor.SetModel(_input.GetModel(kind), kind is Instrument.ToyCar or Instrument.TeddyBear);
 
     public void Refresh()
     {
@@ -213,12 +215,23 @@ public sealed class MonitorPlot : VisualElement
                                           new(1, 3), new(4, 3), new(5, 4), new(5, 5), new(4, 6),
                                           new(1, 6), new(0, 5) };
 
+    static readonly Vector2[] TStem = { new(2, 0), new(2, 2), new(2, 5), new(3, 6), new(5, 6) };
+    static readonly Vector2[] TBar = { new(0, 2), new(2, 2), new(5, 2) };
+    static readonly Vector2[] YStroke = { new(0, 2), new(2.5f, 6), new(1.5f, 8), new(0, 8) };
+    static readonly Vector2[] YArm = { new(2.5f, 6), new(5, 2) };
+    static readonly Vector2[] LStroke = { new(0, 0), new(0, 5), new(1, 6), new(2, 6) };
+    static readonly Vector2[] IStroke = { new(0, 2), new(0, 6) };
+    static readonly Vector2[] IDot = { new(0, 0), new(0, 0.7f) };
+    static readonly Vector2[] CStroke = { new(5, 3), new(4, 2), new(1, 2), new(0, 3),
+                                          new(0, 5), new(1, 6), new(4, 6), new(5, 5) };
+
     void DrawBassText()
     {
         var woman = PanelSet == PanelSet.Woman;
         var halfWidth = woman ? 16.5f : 13;
         var scale = Mathf.Min(_w / (woman ? 56 : 45), _h / 21);
         var center = new Vector2(_w, _h) * 0.5f;
+        if (PanelSet == PanelSet.Toy) center.x = _w - 22.5f * scale;
 
         void Stroke(Vector2[] points, float x, float y)
         {
@@ -241,7 +254,22 @@ public sealed class MonitorPlot : VisualElement
             Stroke(UStroke, x + 7, y);
             Stroke(GStroke, x + 14, y);
         }
-        if (woman)
+        if (PanelSet == PanelSet.Toy)
+        {
+            Stroke(TStem, 7, 0);
+            Stroke(TBar, 7, 0);
+            Stroke(OStroke, 14, 0);
+            Stroke(YStroke, 21, 0);
+            Stroke(YArm, 21, 0);
+            Stroke(HStem, 0, 10);
+            Stroke(HShoulder, 0, 10);
+            Stroke(OStroke, 7, 10);
+            Stroke(LStroke, 14, 10);
+            Stroke(IStroke, 18, 10);
+            Stroke(IDot, 18, 10);
+            Stroke(CStroke, 21, 10);
+        }
+        else if (woman)
         {
             Stroke(WStroke, 0, 0);
             Stroke(OStroke, 7, 0);

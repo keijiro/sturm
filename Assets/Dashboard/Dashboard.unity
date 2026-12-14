@@ -444,6 +444,9 @@ MonoBehaviour:
   _cake: {fileID: -102380980666007386, guid: 44e35c64878bb4accb10b804363420f1, type: 3}
   _lipstick: {fileID: -102380980666007386, guid: a3661ee1af99c42e1ac425282fa9bacb, type: 3}
   _wineBottle: {fileID: -102380980666007386, guid: cb8694170d16e4b25a18e79fa1d3d6e5, type: 3}
+  _toyCar: {fileID: -102380980666007386, guid: fe893e6692a024946ab6e69372b554ef, type: 3}
+  _blocks: {fileID: 4453770146450046623, guid: d0cbcb157494a492dba8d92e63acb9df, type: 3}
+  _teddyBear: {fileID: -102380980666007386, guid: bd587113134fb495b8b305dc90468380, type: 3}
 --- !u!1931382934 &1529278597
 PanelRenderer:
   m_ObjectHideFlags: 0

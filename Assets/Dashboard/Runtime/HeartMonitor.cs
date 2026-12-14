@@ -46,6 +46,7 @@ sealed class HeartMonitor
         _orbit = BuildOrbit();
         _satellite = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
         _satelliteSurface.SetTexture("_MainTex", Texture2D.grayTexture);
+        _satelliteSurface.SetFloat("_FlatShading", 0);
 
         Image = new RenderTexture(192, 160, 16, RenderTextureFormat.ARGB32)
           { name = "Model View", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
@@ -55,12 +56,13 @@ sealed class HeartMonitor
         _material.SetMatrix("_Projection", GL.GetGPUProjectionMatrix(projection, true));
     }
 
-    public void SetModel(GameObject model)
+    public void SetModel(GameObject model, bool flatShading)
     {
         var filter = model.GetComponentInChildren<MeshFilter>();
         _mesh = filter.sharedMesh;
         _modelTransform = filter.transform.localToWorldMatrix;
         _material.mainTexture = filter.GetComponent<MeshRenderer>().sharedMaterial.mainTexture;
+        _material.SetFloat("_FlatShading", flatShading ? 1 : 0);
         Image.name = model.name;
 
         _tilt = Quaternion.AngleAxis(Random.Range(0f, 30f), Random.onUnitSphere);

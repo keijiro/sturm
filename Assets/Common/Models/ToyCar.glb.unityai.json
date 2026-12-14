@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "name": "unity-ai",
+    "version": "0.4.0-beta.1"
+  },
+  "digitalSourceType": "trainedAlgorithmicMedia",
+  "modelId": "model3d-tripo-p2",
+  "orgId": "12815",
+  "jobId": "01a27309-2574-7c95-b5d3-aad80ae6b04b",
+  "assetId": "01a2730a-1c9e-750b-86c5-d5edeebcd79b",
+  "approval": "yes",
+  "modelName": "Tripo P2",
+  "modality": "Model3d",
+  "params": {
+    "face_limit": 512,
+    "orientation": "align_image",
+    "reference_image": "01a27309-1a36-77bb-ab94-de8b78dfe820"
+  },
+  "inputs": [
+    {
+      "param": "reference_image",
+      "file": "ToyCar.png",
+      "assetId": "01a27309-1a36-77bb-ab94-de8b78dfe820"
+    }
+  ],
+  "output": {
+    "index": 1,
+    "count": 1,
+    "generationId": "01a27309-2574-7c95-b5d3-aad80ae6b04b",
+    "material": {
+      "roughnessMedian": 0.9,
+      "metallicMedian": 0.0,
+      "metalShare": 0.0,
+      "glossyShare": 0.0,
+      "samples": 584
+    },
+    "faces": {
+      "triangles": 548,
+      "flipped": 0,
+      "flippedShare": 0.0,
+      "unchecked": 0
+    },
+    "format": "glb",
+    "sha256": "1debd4149715205a84b899db6dab04ade817ef738b44cb2b141252efc8a1b0b6"
+  },
+  "pointsCost": 203,
+  "createdAt": "2026-12-14T05:32:56.3381830+00:00"
+}

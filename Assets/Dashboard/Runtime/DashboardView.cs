@@ -234,10 +234,18 @@ sealed class DashboardView
             Instrument.Cake => "CAKE",
             Instrument.Lipstick => "LIPSTICK",
             Instrument.WineBottle => "WINE BOTTLE",
+            Instrument.ToyCar => "TOY CAR",
+            Instrument.Blocks => "BLOCKS",
+            Instrument.TeddyBear => "TEDDY BEAR",
             _ => Legends[(int)Instrument.Heart].title
         };
         _plots[(int)Instrument.HugeHug].PanelSet = set;
-        _textTitle.text = set == PanelSet.Woman ? "WOMAN S" : Legends[(int)Instrument.HugeHug].title;
+        _textTitle.text = set switch
+        {
+            PanelSet.Woman => "WOMAN S",
+            PanelSet.Toy => "TOYHOLIC",
+            _ => Legends[(int)Instrument.HugeHug].title
+        };
         _cells = cells;
         for (var i = 0; i < _plots.Length; i++)
             _plots[i].parent.style.display = cells[i].width > 0 ? DisplayStyle.Flex : DisplayStyle.None;

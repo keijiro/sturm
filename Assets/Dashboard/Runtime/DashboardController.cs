@@ -4,7 +4,7 @@ using UnityEngine.UIElements;
 
 namespace Sturm.Dashboard {
 
-enum PanelSet { Hug, Woman }
+enum PanelSet { Hug, Woman, Toy }
 
 public sealed class DashboardController : MonitorController
 {
@@ -14,10 +14,15 @@ public sealed class DashboardController : MonitorController
 
     [SerializeField] GameObject _friends = null;
     [SerializeField] GameObject _cake = null, _lipstick = null, _wineBottle = null;
+    [SerializeField] GameObject _toyCar = null, _blocks = null, _teddyBear = null;
+
     readonly Instrument[] _hugModels = { Instrument.Heart, Instrument.Handshake, Instrument.Friends };
 
     readonly Instrument[] _womanModels =
       { Instrument.Heart, Instrument.Cake, Instrument.Lipstick, Instrument.WineBottle };
+
+    readonly Instrument[] _toyModels =
+      { Instrument.Heart, Instrument.ToyCar, Instrument.Blocks, Instrument.TeddyBear };
 
     AudioHistoryPlots _audioPlots;
 
@@ -42,6 +47,9 @@ public sealed class DashboardController : MonitorController
         RegisterModel(Instrument.Cake, _cake);
         RegisterModel(Instrument.Lipstick, _lipstick);
         RegisterModel(Instrument.WineBottle, _wineBottle);
+        RegisterModel(Instrument.ToyCar, _toyCar);
+        RegisterModel(Instrument.Blocks, _blocks);
+        RegisterModel(Instrument.TeddyBear, _teddyBear);
         _audioPlots = new AudioHistoryPlots(_audioPlotShader, Audio);
         Audio.WaveReceived += _audioPlots.AppendWave;
         _layout = null;
@@ -52,8 +60,9 @@ public sealed class DashboardController : MonitorController
         _setControls.Add(label);
         var buttons = new VisualElement();
         buttons.style.flexDirection = FlexDirection.Row;
+        buttons.style.flexWrap = Wrap.Wrap;
         _setControls.Add(buttons);
-        foreach (var set in new[] { PanelSet.Hug, PanelSet.Woman })
+        foreach (var set in new[] { PanelSet.Hug, PanelSet.Woman, PanelSet.Toy })
             buttons.Add(new Button(() => SelectSet(set)) { text = set.ToString() });
         Controls.SetEffects(_palettes, "PALETTE");
         Controls.EffectSelected += SelectPalette;
@@ -86,7 +95,13 @@ public sealed class DashboardController : MonitorController
 
     void SelectSet(PanelSet set)
     {
-        SelectPalette(System.Array.IndexOf(_palettes, set == PanelSet.Hug ? "Crimson" : "Mulberry"));
+        var palette = set switch
+        {
+            PanelSet.Woman => "Mulberry",
+            PanelSet.Toy => "Gray",
+            _ => "Crimson"
+        };
+        SelectPalette(System.Array.IndexOf(_palettes, palette));
         _directions.Clear();
         _opening = set;
     }
@@ -122,7 +137,12 @@ public sealed class DashboardController : MonitorController
             {
                 _direction = _directions.Dequeue();
                 _layout = DashboardView.GenerateLayout(_random);
-                var models = _set == PanelSet.Woman ? _womanModels : _hugModels;
+                var models = _set switch
+                {
+                    PanelSet.Woman => _womanModels,
+                    PanelSet.Toy => _toyModels,
+                    _ => _hugModels
+                };
                 _model = models[_random.Next(models.Length)];
             }
             _scrollStart = now;
