@@ -1,6 +1,7 @@
 using Rvm.CoreML;
 using Sturm.Common;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Sturm.Disco {
 
@@ -10,6 +11,7 @@ public sealed class DiscoController : MonoBehaviour
     [SerializeField] MatteGenerator _matting = null;
     [SerializeField] MeshRenderer _portrait = null;
     [SerializeField] AppView _controls = null;
+    [SerializeField] ParticleSystem _confetti = null;
 
     Texture _pendingFrame;
     MaterialPropertyBlock _properties;
@@ -22,7 +24,13 @@ public sealed class DiscoController : MonoBehaviour
         _source.ResetRequested += ResetInput;
         _controls.SourceSelected += _source.Select;
         _controls.SetSources(_source.SourceNames, _source.SelectedIndex);
-        _controls.Initialize();
+        var confetti = new Toggle { text = "Confetti", value = _confetti.emission.enabled };
+        confetti.RegisterValueChangedCallback(evt =>
+        {
+            var emission = _confetti.emission;
+            emission.enabled = evt.newValue;
+        });
+        _controls.Initialize(effectControls: confetti);
         _source.Select(_source.SelectedIndex);
     }
 
