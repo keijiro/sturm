@@ -23,10 +23,15 @@ public sealed class SpeedLines : MonoBehaviour
     [field:SerializeField, Min(0)]
     public float Length { get; set; } = 0.64f;
 
-    // Full width in pixels at 1080p
+    // Height of a horizontal quad in world units, before rotation
+    [field:SerializeField, Min(0)]
+    public float Height { get; set; } = 0.01f;
+
+    // Stroke width in pixels at 1080p
     [field:SerializeField, Min(0)]
     public float Width { get; set; } = 1.5f;
 
+    // Only Rush has an independent tint. Constellation follows the rim light.
     [field:SerializeField, ColorUsage(false, true)]
     public Color Tint { get; set; } = new Color(0.8f, 0.9f, 1);
 
@@ -70,10 +75,15 @@ public sealed class SpeedLines : MonoBehaviour
         _material.SetMatrix("_WorldToEmitter", source.transform.worldToLocalMatrix);
         _material.SetTexture("_Matte", source.Matte);
         _material.SetFloat("_MatteAspect", source.Matte != null ? source.Aspect : 0);
+        // Draw the solid quads before the additive particles and silhouette
+        // so both can use the same depth test against them.
+        _material.renderQueue = Horizontal ? (int)RenderQueue.Geometry : (int)RenderQueue.Transparent;
+        _material.SetInt("_ZWrite", Horizontal ? 1 : 0);
         _material.SetFloat("_Horizontal", Horizontal ? 1 : 0);
+        _material.SetFloat("_Height", Height);
         _material.SetVector("_Direction", Horizontal ? Vector3.right : _effect.RushProfile.Gravity.normalized);
         _material.SetFloat("_Rush", rush);
-        _material.SetColor("_Tint", Tint.linear);
+        _material.SetVector("_Tint", Horizontal ? _effect.LightHue() : (Vector4)Tint.linear);
 
         var rp = new RenderParams(_material)
         {

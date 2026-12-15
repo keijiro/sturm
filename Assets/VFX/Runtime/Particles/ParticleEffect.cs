@@ -319,7 +319,7 @@ public sealed class ParticleEffect : MonoBehaviour
     // shifts the particles' hue without dimming them. Read every frame, it
     // follows the rim light as it glides between presets, and the particles
     // of a fading preset take on the new light along with the silhouette.
-    Vector4 LightHue()
+    internal Vector4 LightHue()
     {
         if (Source == null) return Vector4.one;
         var c = Source.Color.linear;

@@ -1632,6 +1632,7 @@ MonoBehaviour:
   <Count>k__BackingField: 32
   <Speed>k__BackingField: 2.5
   <Length>k__BackingField: 0.5
+  <Height>k__BackingField: 0.01
   <Width>k__BackingField: 1.5
   <Tint>k__BackingField: {r: 0.8, g: 0.9, b: 1, a: 1}
   _shader: {fileID: 4800000, guid: 66e05e004da444cb950bc9bc866f5f52, type: 3}
