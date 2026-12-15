@@ -8,23 +8,20 @@ Target: macOS (Metal) on Unity 6000.7. Matting runs RVM through Core ML
 
 ## Input
 
-- Sources are listed as every camera WebCamTexture reports, then every MP4
-  under `StreamingAssets` (recursively, ordinal order). Duplicate camera names
-  are numbered.
+- The selector lists all cameras reported by `WebCamTexture.devices`.
+  Duplicate camera names are numbered.
 - The selected source is remembered by display name, so a source that comes
   back after a reboot or a re-plug is picked again even if its index moved.
-- MP4 sources loop. Video has no audio output.
-- A source that fails (camera denied or silent, missing or undecodable video)
-  shows its reason in the status line and leaves camera-driven layers empty; it never
-  falls back to another source on its own.
+- If camera access is denied or the camera fails to start, the status line
+  shows the reason. Camera-driven layers stay empty until the operator
+  selects a working camera.
 
 ## Matting and reset
 
 - The matte is a fixed 1280 × 720 texture regardless of input size.
-- RVM is recurrent. Its state is discarded, and the matte cleared, whenever
-  the image stream is discontinuous: on a source switch, when a video loops,
-  and when a source fails. Clearing the matte hides the silhouette and stops
-  emission until the new stream produces a matte.
+- Switching cameras or failing to start a camera resets RVM’s recurrent
+  state and clears the matte. The silhouette stays hidden and emission
+  stops until the new stream produces a matte.
 
 ## Effects
 
@@ -65,7 +62,7 @@ Target: macOS (Metal) on Unity 6000.7. Matting runs RVM through Core ML
 | Meteors (Nebula) | Allow new flights. Active flights and their trails finish naturally. |
 
 The operator sees the final picture alongside the controls and a preview of
-the selected camera or MP4 file.
+the selected camera.
 The status line shows RVM inference time. An error replaces the inference time
 with a dash and moves the message to the tooltip.
 

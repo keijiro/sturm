@@ -4,8 +4,7 @@ Use the scene buttons to switch to [Aqua](../Assets/Aqua/Aqua.unity). RVM isolat
 performer from the video feed. The scene composites the foreground onto white
 paper and applies KinoAqua to render a watercolor portrait.
 
-Use the input selector to choose a webcam or an MP4 from
-`Assets/StreamingAssets`.
+Use the input selector to choose a webcam.
 
 Leaves, Snow, Wind and Birds all start off. Turn on Snow to add drifting snowfall
 in front of and behind the performer. The two snow emitters share a prefab

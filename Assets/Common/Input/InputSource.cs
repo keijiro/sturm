@@ -1,24 +1,17 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using UnityEngine;
-using UnityEngine.Video;
 
 namespace Sturm.Common
 {
 
-// Camera or video file input. Cameras come from WebCamTexture; MP4 files
-// placed under StreamingAssets are listed after them for rehearsal without a
-// performer. Adapted from RvmInputSource in unity-rvm-coreml.
-[RequireComponent(typeof(VideoPlayer))]
+// Adapted from RvmInputSource in unity-rvm-coreml.
 public sealed class InputSource : MonoBehaviour
 {
     // Public members
 
-    // Raised when downstream state must be discarded: on a source switch and
-    // when a video loops back to its first frame.
+    // Discard downstream state when switching cameras or when startup fails.
     public event Action ResetRequested;
     public event Action<Texture> FrameReady;
 
@@ -28,15 +21,22 @@ public sealed class InputSource : MonoBehaviour
 
     public void Initialize()
     {
-        _videoPlayer = GetComponent<VideoPlayer>();
-        ConfigureVideoPlayer();
-        if (_sources != null) return;
+        if (_devices != null) return;
 
-        _sources = EnumerateSources();
-        _sourceNames = _sources.Select(s => s.DisplayName).ToList();
+        _devices = WebCamTexture.devices;
+        _sourceNames = new List<string>(_devices.Length);
+        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var device in _devices)
+        {
+            var baseName = $"Camera · {device.name}";
+            counts.TryGetValue(baseName, out var count);
+            counts[baseName] = ++count;
+            _sourceNames.Add(count == 1 ? baseName : $"{baseName} ({count})");
+        }
+
         var saved = PlayerPrefs.GetString(PreferenceKey);
-        _selectedIndex = _sources.FindIndex(s => s.DisplayName == saved);
-        if (_selectedIndex < 0 && _sources.Count > 0) _selectedIndex = 0;
+        _selectedIndex = _sourceNames.IndexOf(saved);
+        if (_selectedIndex < 0 && _devices.Length > 0) _selectedIndex = 0;
     }
 
     public void Release()
@@ -45,21 +45,20 @@ public sealed class InputSource : MonoBehaviour
         StopAllCoroutines();
         _switchCoroutine = null;
         StopCurrentSource();
-        _videoPlayer = null;
     }
 
     public void Select(int index)
     {
-        if (index < 0 || index >= _sources.Count)
+        if (index < 0 || index >= _devices.Length)
         {
             _selectedIndex = -1;
-            StatusMessage = "No camera or MP4 input was found.";
+            StatusMessage = "No camera was found.";
             return;
         }
         if (index == _currentIndex && _switchCoroutine == null) return;
 
         _selectedIndex = index;
-        PlayerPrefs.SetString(PreferenceKey, _sources[index].DisplayName);
+        PlayerPrefs.SetString(PreferenceKey, _sourceNames[index]);
         PlayerPrefs.Save();
         if (_switchCoroutine != null) StopCoroutine(_switchCoroutine);
         _switchCoroutine = StartCoroutine(SwitchSource(index));
@@ -69,26 +68,12 @@ public sealed class InputSource : MonoBehaviour
     public bool TryGetFrame(out Texture texture)
     {
         texture = null;
-        if (_currentIndex < 0 || _currentIndex >= _sources.Count) return false;
+        if (_webcam == null || !_webcam.isPlaying || !_webcam.didUpdateThisFrame ||
+            _webcam.width <= 16 || _webcam.height <= 16)
+            return false;
 
-        if (IsCameraActive)
-        {
-            if (_webcam == null || !_webcam.isPlaying || !_webcam.didUpdateThisFrame ||
-                _webcam.width <= 16 || _webcam.height <= 16)
-                return false;
-            texture = _webcam.videoVerticallyMirrored ? GetOrientedInput(_webcam) : _webcam;
-        }
-        else
-        {
-            texture = _videoPlayer.texture;
-            if (!_videoFrameReady || texture == null ||
-                texture.width <= 0 || texture.height <= 0)
-                return false;
-            _videoFrameReady = false;
-        }
-
-        // Share the oriented frame with the console. A second read would
-        // consume the VideoPlayer frame flag or repeat the camera blit.
+        // Share the oriented frame with the console to avoid a second blit.
+        texture = _webcam.videoVerticallyMirrored ? GetOrientedInput(_webcam) : _webcam;
         FrameReady?.Invoke(texture);
         return true;
     }
@@ -101,107 +86,42 @@ public sealed class InputSource : MonoBehaviour
     const int RequestedCameraFrameRate = 30;
     const string PreferenceKey = "Sturm.SelectedSource";
 
-    enum SourceKind { Camera, Video }
-
-    readonly struct SourceEntry
-    {
-        public SourceKind Kind { get; }
-        public string Location { get; }
-        public string DisplayName { get; }
-
-        public SourceEntry(SourceKind kind, string location, string displayName)
-          => (Kind, Location, DisplayName) = (kind, location, displayName);
-    }
-
-    List<SourceEntry> _sources;
+    WebCamDevice[] _devices;
     List<string> _sourceNames;
-    VideoPlayer _videoPlayer;
     WebCamTexture _webcam;
     RenderTexture _orientedInput;
     Coroutine _switchCoroutine;
-    Coroutine _loopCoroutine;
     int _selectedIndex = -1;
     int _currentIndex = -1;
     int _generation;
-    int _videoGeneration = -1;
-    bool _videoFrameReady;
-
-    bool IsCameraActive => _currentIndex >= 0 && _sources[_currentIndex].Kind == SourceKind.Camera;
-
-    static List<SourceEntry> EnumerateSources()
-    {
-        var sources = new List<SourceEntry>();
-        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
-        foreach (var device in WebCamTexture.devices)
-        {
-            var baseName = $"Camera · {device.name}";
-            counts.TryGetValue(baseName, out var count);
-            counts[baseName] = ++count;
-            var name = count == 1 ? baseName : $"{baseName} ({count})";
-            sources.Add(new SourceEntry(SourceKind.Camera, device.name, name));
-        }
-
-        foreach (var path in EnumerateVideoPaths(Application.streamingAssetsPath))
-            sources.Add(new SourceEntry(SourceKind.Video, path, $"Video · {path}"));
-
-        return sources;
-    }
-
-    static string[] EnumerateVideoPaths(string root)
-    {
-        if (!Directory.Exists(root)) return Array.Empty<string>();
-        return Directory
-            .EnumerateFiles(root, "*", SearchOption.AllDirectories)
-            .Where(path => string.Equals(Path.GetExtension(path), ".mp4",
-                                         StringComparison.OrdinalIgnoreCase))
-            .Select(path => Path.GetRelativePath(root, path).Replace('\\', '/'))
-            .OrderBy(path => path, StringComparer.Ordinal)
-            .ToArray();
-    }
-
-    void ConfigureVideoPlayer()
-    {
-        _videoPlayer.playOnAwake = false;
-        _videoPlayer.source = VideoSource.Url;
-        _videoPlayer.renderMode = VideoRenderMode.APIOnly;
-        _videoPlayer.audioOutputMode = VideoAudioOutputMode.None;
-        _videoPlayer.isLooping = false;
-        _videoPlayer.skipOnDrop = true;
-        _videoPlayer.sendFrameReadyEvents = true;
-    }
 
     IEnumerator SwitchSource(int index)
     {
         var generation = ++_generation;
         StopCurrentSource();
-        StatusMessage = $"Switching to {_sources[index].DisplayName}…";
+        StatusMessage = $"Switching to {_sourceNames[index]}…";
 
         ResetRequested?.Invoke();
         _currentIndex = index;
 
-        var source = _sources[index];
-        if (source.Kind == SourceKind.Camera)
-            yield return StartCamera(source, generation);
-        else
-            StartVideo(source, generation);
-
+        yield return StartCamera(_devices[index].name, generation);
         if (generation == _generation) _switchCoroutine = null;
     }
 
-    IEnumerator StartCamera(SourceEntry source, int generation)
+    IEnumerator StartCamera(string deviceName, int generation)
     {
         if (!Application.HasUserAuthorization(UserAuthorization.WebCam))
             yield return Application.RequestUserAuthorization(UserAuthorization.WebCam);
         if (generation != _generation) yield break;
         if (!Application.HasUserAuthorization(UserAuthorization.WebCam))
         {
-            SetSourceError("Camera access was denied. Select a video to continue.");
+            SetSourceError("Camera access was denied.");
             yield break;
         }
 
         try
         {
-            _webcam = new WebCamTexture(source.Location, RequestedCameraWidth,
+            _webcam = new WebCamTexture(deviceName, RequestedCameraWidth,
                                         RequestedCameraHeight, RequestedCameraFrameRate);
             _webcam.Play();
         }
@@ -222,84 +142,11 @@ public sealed class InputSource : MonoBehaviour
         {
             _webcam.Stop();
             _webcam = null;
-            SetSourceError($"Camera did not produce frames: {source.Location}.");
+            SetSourceError($"Camera did not produce frames: {deviceName}.");
             yield break;
         }
 
-        StatusMessage = $"Camera ready · {source.Location}";
-    }
-
-    void StartVideo(SourceEntry source, int generation)
-    {
-        var path = Path.Combine(Application.streamingAssetsPath, source.Location);
-        if (!File.Exists(path))
-        {
-            SetSourceError($"Video file is missing: {source.Location}.");
-            return;
-        }
-
-        _videoPlayer.prepareCompleted += OnVideoPrepared;
-        _videoPlayer.errorReceived += OnVideoError;
-        _videoPlayer.frameReady += OnVideoFrameReady;
-        _videoPlayer.loopPointReached += OnVideoLoopPoint;
-        _videoGeneration = generation;
-
-        try
-        {
-            _videoPlayer.url = new Uri(path).AbsoluteUri;
-            _videoPlayer.Prepare();
-        }
-        catch (Exception e)
-        {
-            DetachVideoEvents();
-            SetSourceError($"Video could not start: {e.Message}");
-        }
-    }
-
-    // VideoPlayer may deliver callbacks after a source switch, so each one
-    // checks that it still belongs to the current video.
-    bool IsCurrentVideoEvent(VideoPlayer player) =>
-        _videoGeneration == _generation && player == _videoPlayer;
-
-    void OnVideoPrepared(VideoPlayer player)
-    {
-        if (!IsCurrentVideoEvent(player)) return;
-        _videoFrameReady = false;
-        player.Play();
-        StatusMessage = $"Video ready · {_sources[_currentIndex].Location}";
-    }
-
-    void OnVideoError(VideoPlayer player, string message)
-    {
-        if (!IsCurrentVideoEvent(player)) return;
-        SetSourceError($"Video decode failed: {message}");
-    }
-
-    void OnVideoFrameReady(VideoPlayer player, long frame)
-    {
-        if (!IsCurrentVideoEvent(player)) return;
-        _videoFrameReady = true;
-    }
-
-    void OnVideoLoopPoint(VideoPlayer player)
-    {
-        if (!IsCurrentVideoEvent(player)) return;
-        if (_loopCoroutine != null) StopCoroutine(_loopCoroutine);
-        _loopCoroutine = StartCoroutine(RestartVideoLoop(_generation));
-    }
-
-    // The matting model keeps recurrent state, so a loop restarts it along
-    // with the video instead of letting it carry over the cut.
-    IEnumerator RestartVideoLoop(int generation)
-    {
-        _videoPlayer.Pause();
-        _videoFrameReady = false;
-        ResetRequested?.Invoke();
-        _videoPlayer.frame = 0;
-        yield return null;
-        if (generation != _generation) yield break;
-        _videoPlayer.Play();
-        _loopCoroutine = null;
+        StatusMessage = $"Camera ready · {deviceName}";
     }
 
     // A scene unload may destroy the input before its controller releases it.
@@ -307,11 +154,6 @@ public sealed class InputSource : MonoBehaviour
 
     void StopCurrentSource()
     {
-        if (_loopCoroutine != null)
-        {
-            StopCoroutine(_loopCoroutine);
-            _loopCoroutine = null;
-        }
         if (_webcam != null)
         {
             _webcam.Stop();
@@ -320,20 +162,7 @@ public sealed class InputSource : MonoBehaviour
         }
         ReleaseOrientedInput();
 
-        DetachVideoEvents();
-        if (_videoPlayer != null) _videoPlayer.Stop();
-        _videoFrameReady = false;
         _currentIndex = -1;
-    }
-
-    void DetachVideoEvents()
-    {
-        _videoGeneration = -1;
-        if (_videoPlayer == null) return;
-        _videoPlayer.prepareCompleted -= OnVideoPrepared;
-        _videoPlayer.errorReceived -= OnVideoError;
-        _videoPlayer.frameReady -= OnVideoFrameReady;
-        _videoPlayer.loopPointReached -= OnVideoLoopPoint;
     }
 
     Texture GetOrientedInput(Texture source)

@@ -1,8 +1,8 @@
 # Words
 
-Select **Words** on the operator panel and choose a webcam or a rehearsal
-MP4 as the video input. RVM tracks the performer so the flying words
-appear only inside their silhouette. The stage camera sends the animation
+Select **Words** on the operator panel and choose a webcam.
+RVM tracks the performer so the flying words appear only inside their
+silhouette. The stage camera sends the animation
 to the shared operator preview and audience display.
 See the [Words scene](../Assets/Words/Words.unity) and the
 [live concert output layout](live-show.md#video-output).
@@ -24,8 +24,8 @@ Turning it off lets particles already in flight finish their paths.
 
 **Slits** adds moving slits behind the performer. The low, mid
 and high bands of the default LASP input light up progressively coarser
-patterns, including when a rehearsal MP4 supplies the picture. The effect
-starts enabled and can be toggled independently of the particles.
+patterns. The effect starts enabled and can be toggled independently of
+the particles.
 
 Each word bends and twists like a short ribbon as it approaches the
 camera. The letters follow

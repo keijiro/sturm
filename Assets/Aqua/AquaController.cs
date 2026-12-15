@@ -56,7 +56,7 @@ public sealed class AquaController : MonoBehaviour
         _pendingFrame = null;
         _matting.Reset();
         // RVM keeps its output across resets. Clear the previous portrait
-        // before submitting the first frame of the next source or loop.
+        // before submitting the first frame of the next camera.
         _portrait.enabled = false;
         if (_matting.Output == null) return;
         var previous = RenderTexture.active;

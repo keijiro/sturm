@@ -10,7 +10,6 @@ Paths are relative to `Assets/`.
 | Clearing the matte on reset | `VFX/Runtime/App/AppController.cs` `OnResetRequested` |
 | Preset as a group of layers plus rim light | `VFX/Runtime/App/EffectPreset.cs` |
 | Overlay placement and hiding | `Common/UI/AppView.cs` header, `Common/UI/Main.uss` |
-| Reset events and why video loops raise one | `Common/Input/InputSource.cs` `ResetRequested`, `RestartVideoLoop` |
-| Stale VideoPlayer callbacks | `Common/Input/InputSource.cs` `IsCurrentVideoEvent` |
+| Camera switches and startup failures | `Common/Input/InputSource.cs` `ResetRequested` |
 | Origin in RvmInputSource | `Common/Input/InputSource.cs` header |
 | Camera drift: why it barely moves | `Common/Camera/CameraDrift.cs` header |

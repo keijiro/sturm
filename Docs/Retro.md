@@ -33,6 +33,5 @@ Turn on **Confetti** to scatter fluttering paper behind the desktop icons and
 windows. Emission starts switched off. Pieces appear throughout the desktop
 and last 1.5 seconds. Switching it off lets the remaining pieces finish.
 
-Use the input selector to choose a webcam or an MP4 from
-`Assets/StreamingAssets`. As in [Dashboard](Dashboard.md), the audio
-instruments use the default LASP audio input.
+Use the input selector to choose a webcam. As in [Dashboard](Dashboard.md),
+the audio instruments use the default LASP audio input.

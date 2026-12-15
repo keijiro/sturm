@@ -4,20 +4,20 @@ The player starts in [VFX](../Assets/VFX/VFX.unity). Use the VFX button to retur
 to it from another scene. The scene uses RVM to isolate the performer and
 emits GPU particles along the silhouette.
 
-Use the input selector to choose a webcam or an MP4 from `Assets/StreamingAssets`.
+Use the input selector to choose a webcam.
 The scene starts with Off selected and a black stage. Select a preset to show
 its effect, or press Off to clear the stage immediately. When switching between
 presets, existing particles live out their lifetimes.
 
 ## Structure
 
-`Assets/Common` contains the input sources, operator UI, camera drift and shared
+`Assets/Common` contains camera input, operator UI, camera drift and shared
 URP settings. The particle effect lives in `Assets/VFX`, with its scene,
 profiles and rendering code. Its `Sturm.Vfx` assembly uses `Sturm.Common`.
 
 ```
 InputSource ─▶ MatteGenerator (RVM) ─▶ Silhouette ─▶ ParticleEffect × N
- camera/MP4      RGB + matte           rim-lit plane    shared compute + render
+ camera          RGB + matte           rim-lit plane    shared compute + render
                                        emission map
 ```
 

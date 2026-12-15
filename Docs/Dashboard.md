@@ -23,6 +23,5 @@ Use the palette buttons to switch the instruments and
 halftone aura between Crimson, Gray, Mulberry, and Bubblegum.
 Bubblegum uses rose pink halftone dots on a deep navy background, with white text and lines.
 
-Use the input selector to choose a webcam or an MP4 from
-`Assets/StreamingAssets`. Audio plots use the default LASP audio input even
-when an MP4 supplies the video.
+Use the input selector to choose a webcam. Audio plots use the default
+LASP audio input.

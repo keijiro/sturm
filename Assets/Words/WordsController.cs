@@ -113,7 +113,7 @@ public sealed class WordsController : MonoBehaviour
 
     void BindMatte()
     {
-        // RVM reuses its output across source changes and video loops.
+        // RVM reuses its output across camera changes.
         // Clear the old silhouette until the first new inference writes its alpha.
         _matte = _matting.Output;
         var previous = RenderTexture.active;

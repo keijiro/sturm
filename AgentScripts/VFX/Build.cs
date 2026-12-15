@@ -8,7 +8,6 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UIElements;
-using UnityEngine.Video;
 
 // Scene and asset builder for the VFX scene, run through the Pipeline
 // package (see README.md).
@@ -388,7 +387,6 @@ public static class Build
 
         // Input and matting
         var input = new GameObject("Input");
-        input.AddComponent<VideoPlayer>();
         var source = input.AddComponent<InputSource>();
         var generator = new GameObject("Matting").AddComponent<MatteGenerator>();
 
