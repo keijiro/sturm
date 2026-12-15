@@ -10,11 +10,16 @@ float _Rush;
 float3 _Origin;
 float3 _Direction;
 float3 _Tint;
+float4x4 _WorldToEmitter;
+float _MatteAspect;
+TEXTURE2D(_Matte);
+SAMPLER(sampler_Matte);
 
 void VertLine(uint vertexID : SV_VertexID,
               out float4 outPosition : SV_Position,
               out float3 outCoord : TEXCOORD0,
-              out float outLight : TEXCOORD1)
+              out float outLight : TEXCOORD1,
+              out float3 outLocal : TEXCOORD2)
 {
     uint seed = PcgHash(vertexID / 6);
     float rate = lerp(1, 1.6, NextRandom(seed));
@@ -23,14 +28,14 @@ void VertLine(uint vertexID : SV_VertexID,
     outPosition = float4(-2, -2, 0, 1);
     outCoord = 0;
     outLight = 0;
+    outLocal = 0;
     if (age < _Flight.y * rate) return;
 
     // A new lane on every pass keeps the field from pulsing in place.
     seed = PcgHash(seed ^ PcgHash((uint)phase));
     float angle = NextRandom(seed) * TWO_PI;
     float2 axis = float2(cos(angle), sin(angle));
-    // Keep a clear cylinder around the world Z axis as the camera orbits.
-    float2 spread = lerp(float2(0.7, 0.7), float2(2.9, 2.25), NextRandom(seed));
+    float2 spread = float2(5.8, 2.25) * NextRandom(seed);
 
     // Keep the tip's path independent of the changing tail length.
     // A fixed exposure gives faster lanes proportionally longer trails.
@@ -39,7 +44,7 @@ void VertLine(uint vertexID : SV_VertexID,
     // Cross the emitter plane along the same world-space acceleration
     // as the sparks. Start behind the silhouette and carry the tail
     // beyond the camera even at the far end of its orbit.
-    const float startDepth = 3;
+    const float startDepth = 6;
     const float travel = startDepth + 2.35;
     float3 spawn = float3(axis * spread, _Origin.z + startDepth);
     float4 start = TransformWorldToHClip(spawn);
@@ -61,19 +66,34 @@ void VertLine(uint vertexID : SV_VertexID,
     float offset = side * (0.5 * width + 0.75);
     outPosition = lerp(a, b, head);
     outPosition.xy += normal * offset * 2 * outPosition.w / _ScaledScreenParams.xy;
+    outLocal = mul(_WorldToEmitter, mul(UNITY_MATRIX_I_VP, outPosition)).xyz;
     outCoord = float3(head, offset, width);
     outLight = smoothstep(0, 0.2, age) * lerp(0.25, 1.8, pow(NextRandom(seed), 3));
 }
 
+// The silhouette adds light without writing depth. Test against its plane
+// here so the other particles can still shine through the performer.
+float Visibility(float3 local)
+{
+    float3 eye = mul(_WorldToEmitter, float4(GetCameraPositionWS(), 1)).xyz;
+    if (_MatteAspect <= 0 || eye.z * local.z >= 0) return 1;
+
+    float2 hit = lerp(eye.xy, local.xy, eye.z / (eye.z - local.z));
+    float2 uv = hit / float2(_MatteAspect, 1) + 0.5;
+    if (any(uv < 0) || any(uv > 1)) return 1;
+    return 1 - saturate(SAMPLE_TEXTURE2D_LOD(_Matte, sampler_Matte, uv, 0).a);
+}
+
 float4 FragLine(float4 position : SV_Position,
                 float3 coord : TEXCOORD0,
-                float light : TEXCOORD1) : SV_Target
+                float light : TEXCOORD1,
+                float3 local : TEXCOORD2) : SV_Target
 {
     float taper = coord.x * smoothstep(0, 0.07, 1 - coord.x);
     // Integrate the stroke across one pixel so subpixel lines dim
     // smoothly instead of blinking as they cross the pixel grid.
     float coverage = min(coord.z, saturate(0.5 * (1 + coord.z) - abs(coord.y)));
-    return float4(_Tint * (light * taper * coverage), 0);
+    return float4(_Tint * (light * taper * coverage * Visibility(local)), 0);
 }
 
 ENDHLSL

@@ -58,7 +58,11 @@ public sealed class SpeedLines : MonoBehaviour
             _material = new Material(_shader) { hideFlags = HideFlags.DontSave };
 
         _material.SetVector("_Flight", new Vector4(_time, _time - _stopTime, Length, Width));
-        _material.SetVector("_Origin", _effect.Source.transform.position);
+        var source = _effect.Source;
+        _material.SetVector("_Origin", source.transform.position);
+        _material.SetMatrix("_WorldToEmitter", source.transform.worldToLocalMatrix);
+        _material.SetTexture("_Matte", source.Matte);
+        _material.SetFloat("_MatteAspect", source.Matte != null ? source.Aspect : 0);
         _material.SetVector("_Direction", _effect.RushProfile.Gravity.normalized);
         _material.SetFloat("_Rush", _effect.Rush);
         _material.SetColor("_Tint", Tint.linear);
