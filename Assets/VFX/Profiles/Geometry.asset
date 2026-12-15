@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Geometry
   m_EditorClassIdentifier: Sturm.Vfx::Sturm.Vfx.ParticleProfile
   <Capacity>k__BackingField: 4096
-  <EmissionRate>k__BackingField: 60
+  <EmissionRate>k__BackingField: 240
   <RimBias>k__BackingField: 0.9
   <Thickness>k__BackingField: 0.3
   <Lifetime>k__BackingField: 8

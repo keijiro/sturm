@@ -100,7 +100,7 @@ public static class Build
         var geometry = Profile("Geometry", p =>
         {
             p.Capacity = 1 << 12;
-            p.EmissionRate = 60;
+            p.EmissionRate = 240;
             p.RimBias = 0.9f;
             p.Thickness = 0.3f;
             p.Lifetime = 8;
@@ -400,8 +400,8 @@ public static class Build
         {
             EditorUtility.CopySerialized(profiles.stardust, p);
             p.name = "Constellation Dust";
-            p.Capacity = 1 << 18;
-            p.EmissionRate = 40000;
+            p.Capacity = 1 << 20;
+            p.EmissionRate = 160000;
             p.RimBias = 1;
         });
         var rush = Profile("Stardust Rush", p =>
