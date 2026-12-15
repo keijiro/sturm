@@ -37,6 +37,14 @@ choice exists over comments that restate what the code visibly does.
 Keep changes coherent: code, comments, and any affected documentation should agree in
 the same edit.
 
+Unity Play Mode
+---------------
+
+If the user asks you to change the project while the Unity Editor is in Play
+Mode, you may exit Play Mode without asking for confirmation. Prefer to exit
+before making changes, as editing the project during playback often causes
+problems.
+
 Unity AI assets
 ---------------
 
