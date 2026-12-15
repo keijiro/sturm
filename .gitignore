@@ -24,6 +24,7 @@ Desktop.ini
 /*.apk
 /*.tgz
 /*_DoNotShip
+/*_BackUpThisFolder_ButDontShipItWithYourGame/
 
 /.agents
 /.claude
