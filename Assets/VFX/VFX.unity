@@ -155,6 +155,7 @@ Transform:
   - {fileID: 1978403947}
   - {fileID: 2123000001}
   - {fileID: 377047630}
+  - {fileID: 296121057}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &120312374
@@ -818,7 +819,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1782345777}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1520987376
@@ -1091,9 +1093,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 901fc8f43c39e45c5b65c3b7ff9989ec, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Sturm.Vfx::Sturm.Vfx.AppController
   _source: {fileID: 1471347998}
+  _bands: {fileID: 1782345778}
   _generator: {fileID: 1641131708}
   _silhouette: {fileID: 394437328}
   _presets:
@@ -1104,6 +1107,7 @@ MonoBehaviour:
   - {fileID: 1571570989}
   - {fileID: 813222848}
   - {fileID: 377047631}
+  - {fileID: 296121058}
   _view: {fileID: 1775276935}
 --- !u!4 &1745387487
 Transform:
@@ -1795,6 +1799,177 @@ MonoBehaviour:
   m_EditorClassIdentifier: Sturm.Vfx::Sturm.Vfx.EffectPreset
   <RimColor>k__BackingField: {r: 1, g: 0.7764706, b: 0.33333334, a: 1}
   <RimBrightness>k__BackingField: 1.5
+--- !u!1 &296121056
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 296121057}
+  - component: {fileID: 296121058}
+  m_Layer: 0
+  m_Name: Silhouette
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &296121057
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 296121056}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2042695054}
+  m_Father: {fileID: 100904270}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &296121058
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 296121056}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8c9104cb711a4815b5c06c3811fce24, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Sturm.Vfx::Sturm.Vfx.EffectPreset
+  <RimOnly>k__BackingField: 1
+  <RimColor>k__BackingField: {r: 0.8784314, g: 0.9490196, b: 1, a: 1}
+  <RimBrightness>k__BackingField: 0.5
+--- !u!1 &2042695053
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2042695054}
+  - component: {fileID: 2042695055}
+  m_Layer: 0
+  m_Name: Silhouette Dust
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2042695054
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2042695053}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 296121057}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2042695055
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2042695053}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 307e2f0de005e4872b6309ff34587191, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Sturm.Vfx::Sturm.Vfx.ParticleEffect
+  <Profile>k__BackingField: {fileID: 11400000, guid: 372e53c5790a443248a12fdd15964a0d, type: 2}
+  <RushProfile>k__BackingField: {fileID: 0}
+  <Source>k__BackingField: {fileID: 394437328}
+  <Emitting>k__BackingField: 0
+  _compute: {fileID: 7200000, guid: a988121fca76841d5952cb8b4979b909, type: 3}
+  _shader: {fileID: 4800000, guid: 0de6db1e05dbd4c1d821baef5f4768af, type: 3}
+--- !u!1001 &1782345776
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1471348000}
+    m_Modifications:
+    - target: {fileID: 6806347827272028973, guid: 60c6d3e38d98743718cd1d92cfbb2c59, type: 3}
+      propertyPath: m_Name
+      value: Audio Bands
+      objectReference: {fileID: 0}
+    - target: {fileID: 8408721124846828202, guid: 60c6d3e38d98743718cd1d92cfbb2c59, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8408721124846828202, guid: 60c6d3e38d98743718cd1d92cfbb2c59, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8408721124846828202, guid: 60c6d3e38d98743718cd1d92cfbb2c59, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8408721124846828202, guid: 60c6d3e38d98743718cd1d92cfbb2c59, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8408721124846828202, guid: 60c6d3e38d98743718cd1d92cfbb2c59, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8408721124846828202, guid: 60c6d3e38d98743718cd1d92cfbb2c59, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8408721124846828202, guid: 60c6d3e38d98743718cd1d92cfbb2c59, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8408721124846828202, guid: 60c6d3e38d98743718cd1d92cfbb2c59, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8408721124846828202, guid: 60c6d3e38d98743718cd1d92cfbb2c59, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8408721124846828202, guid: 60c6d3e38d98743718cd1d92cfbb2c59, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 60c6d3e38d98743718cd1d92cfbb2c59, type: 3}
+--- !u!4 &1782345777 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8408721124846828202, guid: 60c6d3e38d98743718cd1d92cfbb2c59, type: 3}
+  m_PrefabInstance: {fileID: 1782345776}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1782345778 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4276261377110900013, guid: 60c6d3e38d98743718cd1d92cfbb2c59, type: 3}
+  m_PrefabInstance: {fileID: 1782345776}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 315eda26e8d5c46e0b3db0b117679b58, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Sturm.Common::Sturm.Common.AudioBands
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -25,12 +25,13 @@ Target: macOS (Metal) on Unity 6000.7. Matting runs RVM through Core ML
 
 ## Effects
 
-- An effect preset is one or more particle layers plus a rim light color and
-  brightness for the silhouette.
-- The scene starts with Off selected. Off immediately hides the silhouette and
-  all particles. When switching between active presets, the old
-  preset's particles live out their lifetimes while the new one starts, and the
-  rim light glides to the new values over about a second.
+- The scene starts with Silhouette selected. A few specks of dust drift
+  toward the viewer, tinted to match the very pale blue rim. The rim
+  brightens with the midrange level from the shared Audio Bands prefab.
+- Each particle preset combines one or more layers with a rim color and
+  brightness. On every change, including a return to Silhouette, the old
+  preset stops emitting and its particles live out their lifetimes. The rim
+  light glides to the new values over about a second.
 - Nebula combines the camera-driven grains with brief shooting stars that
   appear across the frame and follow parallel paths toward the lower right.
   The trails glow blue-white and emit even without a camera image. A sparse
@@ -57,7 +58,7 @@ Target: macOS (Metal) on Unity 6000.7. Matting runs RVM through Core ML
 | Effect button | Select preset |
 | Rush (Stardust) | Accelerate or slow the existing particles over one second. Speed lines lengthen in proportion to their speed. Off by default. |
 | Lines (Prism) | Send outlined, black-filled parallelograms from left to right. Each flies at a random tilt around the X axis and hides objects behind it. Switching off lets existing lines finish. Off by default. |
-| Dust (Nebula, Gold) | Toggle the drifting particles. On by default. |
+| Dust (Nebula, Gold, Silhouette) | Toggle the drifting particles. On by default. |
 | Glitter (Gold) | Start or stop a fall of gold, pale gold and silver particles. Depth of field softens the foreground and background. Off by default. |
 | Meteors (Nebula) | Allow new flights. Active flights and their trails finish naturally. |
 

@@ -10,8 +10,10 @@ public sealed class EffectPreset : MonoBehaviour
 {
     // Public properties
 
-    // Targets for Silhouette.Color and Silhouette.Brightness. AppController
-    // glides the silhouette toward them while this preset is selected.
+    [field:SerializeField]
+    public bool RimOnly { get; set; }
+
+    // The rim glides toward these values before audio modulation.
     [field:SerializeField, ColorUsage(false)]
     public Color RimColor { get; set; } = new Color32(0x8a, 0xb2, 0xcc, 0xff);
 

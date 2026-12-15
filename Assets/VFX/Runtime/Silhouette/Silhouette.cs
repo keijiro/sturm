@@ -87,6 +87,8 @@ public sealed class Silhouette : MonoBehaviour
     // RVM output: linear RGB of the camera image plus the matte in alpha.
     public Texture Matte { get; set; }
 
+    public float RimOnlyWeight { get; set; }
+
     public bool IsReady => Matte != null && _emission != null;
 
     public Texture ColorMap => Matte;
@@ -144,7 +146,7 @@ public sealed class Silhouette : MonoBehaviour
         _filter.SetTexture("_History", _historyValid ? (Texture)_history : Texture2D.blackTexture);
         var dt = Time.deltaTime;
         _filter.SetFloat("_TrailDecay", Mathf.Pow(0.5f, dt / Mathf.Max(0.001f, TrailHalfLife)));
-        _filter.SetFloat("_TrailStrength", TrailStrength);
+        _filter.SetFloat("_TrailStrength", TrailStrength * (1 - RimOnlyWeight));
         _filter.SetVector("_TrailStep", new Vector2(1f / level.width, 1f / level.height)
                                         * Mathf.Sqrt(dt * 60));
 
@@ -256,8 +258,8 @@ public sealed class Silhouette : MonoBehaviour
         _filter.SetVector("_Color", Color.linear);
         _filter.SetFloat("_Depth", Depth);
         _filter.SetFloat("_LightIntensity", LightIntensity);
-        _filter.SetFloat("_GlowIntensity", GlowIntensity);
-        _filter.SetFloat("_BodyColor", BodyColor);
+        _filter.SetFloat("_GlowIntensity", GlowIntensity * (1 - RimOnlyWeight));
+        _filter.SetFloat("_BodyColor", BodyColor * (1 - RimOnlyWeight));
         _filter.SetFloat("_EdgeFade", EdgeFade);
     }
 

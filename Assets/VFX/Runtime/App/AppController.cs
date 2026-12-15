@@ -13,6 +13,7 @@ namespace Sturm.Vfx
 public sealed class AppController : MonoBehaviour
 {
     [SerializeField] InputSource _source = null;
+    [SerializeField] AudioBands _bands = null;
     [SerializeField] MatteGenerator _generator = null;
     [SerializeField] Silhouette _silhouette = null;
     [SerializeField] EffectPreset[] _presets = null;
@@ -41,7 +42,7 @@ public sealed class AppController : MonoBehaviour
         _source.Initialize();
 
         _view.EffectSelected += SelectEffect;
-        _view.SetEffects(_presets.Select(p => p.name).Append("Off").ToList());
+        _view.SetEffects(_presets.Select(p => p.name).ToList());
         _rush = new Toggle { text = "Rush", value = false };
         _rushProgress = 0;
         _speedLines = new Toggle { text = "Lines", value = false };
@@ -68,7 +69,8 @@ public sealed class AppController : MonoBehaviour
                                         _driftingDust, _fallingGlitter);
         _view.Initialize(_source, _options);
 
-        SelectEffect(_presets.Length);
+        SelectEffect(System.Array.FindIndex(_presets, p => p.RimOnly));
+        UpdateRimLight(1);
         _source.Select(_source.SelectedIndex);
     }
 
@@ -106,7 +108,7 @@ public sealed class AppController : MonoBehaviour
             _pendingFrame = null;
 
         UpdateStardust(Time.deltaTime);
-        UpdateRimLight();
+        UpdateRimLight(1 - Mathf.Exp(-RimTransitionRate * Time.deltaTime));
 
         _view.SetStatus(_source.StatusMessage, _generator.LastError,
                         _generator.InferenceTime);
@@ -132,6 +134,7 @@ public sealed class AppController : MonoBehaviour
     ParticleEffect _dustEffect;
     ParticleEffect _meteorEffect;
     EffectPreset _selectedPreset;
+    float _baseBrightness;
 
     // Rim light changes glide over about a second, in step with the particle
     // cross-fade.
@@ -141,18 +144,12 @@ public sealed class AppController : MonoBehaviour
     // ParticleEffect.Emitting).
     void SelectEffect(int index)
     {
-        var count = _presets.Length + 1;
+        var count = _presets.Length;
         index = (index % count + count) % count;
 
-        _selectedPreset = index < _presets.Length ? _presets[index] : null;
-        var visible = _selectedPreset != null;
-        _silhouette.enabled = visible;
+        _selectedPreset = _presets[index];
         foreach (var preset in _presets)
-        {
-            // Off cuts even particles that are still fading from earlier presets.
-            preset.gameObject.SetActive(visible);
             preset.Emitting = preset == _selectedPreset;
-        }
 
         var hasOptions = false;
         void ShowOption(Toggle toggle, bool show)
@@ -161,16 +158,13 @@ public sealed class AppController : MonoBehaviour
             hasOptions |= show;
         }
 
-        var layers = _selectedPreset != null
-                   ? _selectedPreset.GetComponentsInChildren<ParticleEffect>()
-                   : System.Array.Empty<ParticleEffect>();
+        var layers = _selectedPreset.GetComponentsInChildren<ParticleEffect>();
         _stardust = layers.FirstOrDefault(e => e.RushProfile != null);
         ShowOption(_rush, _stardust != null);
         UpdateStardust(0);
 
-        _horizontalLines = _selectedPreset != null
-                         ? _selectedPreset.GetComponentsInChildren<SpeedLines>().FirstOrDefault(l => l.Horizontal)
-                         : null;
+        _horizontalLines = _selectedPreset.GetComponentsInChildren<SpeedLines>()
+                                          .FirstOrDefault(l => l.Horizontal);
         ShowOption(_speedLines, _horizontalLines != null);
         if (_horizontalLines != null) _horizontalLines.SpawnLines = _speedLines.value;
 
@@ -198,13 +192,17 @@ public sealed class AppController : MonoBehaviour
         _stardust.Rush = Mathf.SmoothStep(0, 1, _rushProgress);
     }
 
-    void UpdateRimLight()
+    void UpdateRimLight(float t)
     {
         var preset = _selectedPreset;
-        if (preset == null) return;
-        var t = 1 - Mathf.Exp(-RimTransitionRate * Time.deltaTime);
         _silhouette.Color = Color.Lerp(_silhouette.Color, preset.RimColor, t);
-        _silhouette.Brightness = Mathf.Lerp(_silhouette.Brightness, preset.RimBrightness, t);
+        _baseBrightness = Mathf.Lerp(_baseBrightness, preset.RimBrightness, t);
+        _silhouette.RimOnlyWeight = Mathf.Lerp(_silhouette.RimOnlyWeight, preset.RimOnly ? 1 : 0, t);
+
+        // Fade the audio response with the preset, but keep the tracker's
+        // attack out of the much slower rim transition.
+        var mid = _bands.Levels.y;
+        _silhouette.Brightness = _baseBrightness + 2 * mid * _silhouette.RimOnlyWeight;
     }
 
     void OnResetRequested()

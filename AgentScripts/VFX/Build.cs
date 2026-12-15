@@ -388,6 +388,7 @@ public static class Build
         // Input and matting
         var input = new GameObject("Input");
         var source = input.AddComponent<InputSource>();
+        var bands = AddAudioBands(input.transform);
         var generator = new GameObject("Matting").AddComponent<MatteGenerator>();
 
         // Effect presets
@@ -439,13 +440,15 @@ public static class Build
             stardust,
             prism,
             Preset("Plume", effects, emitter, new Color32(0x56, 0xd7, 0xff, 0xff), 2.3f,
-                   PlumeProfiles())
+                   PlumeProfiles()),
+            SilhouettePreset(effects, emitter)
         };
 
         // Overlay UI and the app controller
         var app = new GameObject("App").AddComponent<AppController>();
         var so = new SerializedObject(app);
         so.FindProperty("_source").objectReferenceValue = source;
+        so.FindProperty("_bands").objectReferenceValue = bands;
         so.FindProperty("_generator").objectReferenceValue = generator;
         so.FindProperty("_silhouette").objectReferenceValue = emitter;
         so.FindProperty("_view").objectReferenceValue = view;
@@ -635,6 +638,28 @@ public static class Build
             p.Aperture = 110;
             p.MaxCoc = 22;
         });
+    }
+
+    static AudioBands AddAudioBands(Transform parent)
+    {
+        var prefab = Load<GameObject>("Assets/Common/Input/Audio Bands.prefab");
+        var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+        return instance.GetComponent<AudioBands>();
+    }
+
+    static EffectPreset SilhouettePreset(Transform parent, Silhouette source)
+    {
+        var dust = Profile("Silhouette Dust", p =>
+        {
+            EditorUtility.CopySerialized(DustProfile(), p);
+            p.name = "Silhouette Dust";
+            p.EmissionRate = 6;
+            p.LightTint = 1;
+        });
+        var preset = Preset("Silhouette", parent, source,
+                            new Color32(0xe0, 0xf2, 0xff, 0xff), 0.5f, dust);
+        preset.RimOnly = true;
+        return preset;
     }
 
     static ParticleProfile DustProfile()
