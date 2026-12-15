@@ -40,6 +40,19 @@
 }
 .format, .readout { letter-spacing: 1px; }
 
+.scene-bar {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 10px 14px;
+    background-color: var(--surface);
+    border-top-width: 1px;
+    border-top-color: var(--line);
+}
+.scene-bar > .caption { margin-right: 14px; }
+#scenes { flex-grow: 1; flex-basis: 0; min-width: 0; }
+#scenes Button { flex-basis: 96px; -unity-text-align: middle-center; }
+
 .sidebar {
     width: 220px;
     max-width: 42%;
@@ -61,7 +74,7 @@ Buttons and toggles share one shape. A selected scene or effect is a
 disabled button and an enabled toggle is checked; both light up, so the
 operator reads every active state from the same fill.
 */
-.sidebar Button, .section Toggle > .unity-toggle__input {
+.console Button, .section Toggle > .unity-toggle__input {
     min-height: 30px;
     padding: 3px 10px;
     border-width: 0;
@@ -72,22 +85,22 @@ operator reads every active state from the same fill.
     transition-property: background-color, color;
     transition-duration: 0.12s;
 }
-.sidebar Button {
+.console Button {
     flex-grow: 1;
-    flex-basis: 45%;
     min-width: 0;
     margin: 2px;
     font-size: 16px;
     white-space: normal;
     -unity-text-align: middle-left;
 }
-.sidebar Button:hover, .section Toggle:hover > .unity-toggle__input {
+.sidebar Button { flex-basis: 45%; }
+.console Button:hover, .section Toggle:hover > .unity-toggle__input {
     background-color: var(--hover);
 }
-.sidebar Button:active, .section Toggle:active > .unity-toggle__input {
+.console Button:active, .section Toggle:active > .unity-toggle__input {
     background-color: var(--pressed);
 }
-.sidebar Button:disabled, .section Toggle:checked > .unity-toggle__input {
+.console Button:disabled, .section Toggle:checked > .unity-toggle__input {
     background-color: var(--lit);
     color: #101010;
     -unity-font-definition: url("Fonts/Economica-Bold.ttf");
