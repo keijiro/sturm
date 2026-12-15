@@ -420,11 +420,18 @@ public static class Build
         var stardust = Preset("Stardust", effects, emitter,
                               new Color32(0x8a, 0xb2, 0xcc, 0xff), 1.5f,
                               profiles.stardust);
+        var constellation = Preset("Constellation", effects, emitter,
+                                   new Color32(0xa0, 0xa8, 0xd8, 0xff), 1.5f,
+                                   constellationDust, profiles.geometry);
+        var horizontal = constellation.GetComponentInChildren<ParticleEffect>().gameObject.AddComponent<SpeedLines>();
+        horizontal.Horizontal = true;
+        horizontal.Count = 32;
+        horizontal.Length = 0.5f;
+        AssignShaders(horizontal, ("_shader", Root + "/Runtime/Particles/SpeedLines.shader"));
         var presets = new[]
         {
             stardust,
-            Preset("Constellation", effects, emitter, new Color32(0xa0, 0xa8, 0xd8, 0xff), 1.5f,
-                   constellationDust, profiles.geometry),
+            constellation,
             Preset("Ash", effects, emitter, new Color32(0xc8, 0xc8, 0xc8, 0xff), 1.2f,
                    profiles.ash),
             Preset("Nebula", effects, emitter, nebulaLight, 1.5f,

@@ -46,6 +46,11 @@ public sealed class AppController : MonoBehaviour
         _view.SetEffects(_presets.Select(p => p.name).Append("Off").ToList());
         _rush = new Toggle { text = "Stardust Rush", value = false };
         _rushProgress = 0;
+        _speedLines = new Toggle { text = "Horizontal Speed Lines", value = false };
+        _speedLines.RegisterValueChangedCallback(e =>
+        {
+            if (_horizontalLines != null) _horizontalLines.SpawnLines = e.newValue;
+        });
         _shootingStars = new Toggle { text = "Spawn Shooting Stars", value = false };
         _shootingStars.RegisterValueChangedCallback(e =>
         {
@@ -63,6 +68,7 @@ public sealed class AppController : MonoBehaviour
         });
         var controls = new VisualElement();
         controls.Add(_rush);
+        controls.Add(_speedLines);
         controls.Add(_shootingStars);
         controls.Add(_driftingDust);
         controls.Add(_fallingGlitter);
@@ -125,6 +131,8 @@ public sealed class AppController : MonoBehaviour
     RenderTexture _matte;
     Texture _pendingFrame;
     Toggle _rush;
+    Toggle _speedLines;
+    SpeedLines _horizontalLines;
     ParticleEffect _stardust;
     float _rushProgress;
     Toggle _fallingGlitter;
@@ -162,6 +170,12 @@ public sealed class AppController : MonoBehaviour
         _stardust = layers.FirstOrDefault(e => e.RushProfile != null);
         _rush.style.display = _stardust != null ? DisplayStyle.Flex : DisplayStyle.None;
         UpdateStardust(0);
+
+        _horizontalLines = _selectedPreset != null
+                         ? _selectedPreset.GetComponentsInChildren<SpeedLines>().FirstOrDefault(l => l.Horizontal)
+                         : null;
+        _speedLines.style.display = _horizontalLines != null ? DisplayStyle.Flex : DisplayStyle.None;
+        if (_horizontalLines != null) _horizontalLines.SpawnLines = _speedLines.value;
 
         _dustEffect = layers.FirstOrDefault(e => e.Profile != null && e.Profile.Emitter == ParticleEmitter.Dust);
         _driftingDust.style.display = _dustEffect != null ? DisplayStyle.Flex : DisplayStyle.None;

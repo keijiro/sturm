@@ -1576,6 +1576,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2091305049}
   - component: {fileID: 2091305050}
+  - component: {fileID: 2091305051}
   m_Layer: 0
   m_Name: Constellation Dust
   m_TagString: Untagged
@@ -1615,6 +1616,25 @@ MonoBehaviour:
   <Emitting>k__BackingField: 0
   _compute: {fileID: 7200000, guid: a988121fca76841d5952cb8b4979b909, type: 3}
   _shader: {fileID: 4800000, guid: 0de6db1e05dbd4c1d821baef5f4768af, type: 3}
+--- !u!114 &2091305051
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2091305048}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f954ff0684c549a8990e6226c524d55d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Sturm.Vfx::Sturm.Vfx.SpeedLines
+  <Horizontal>k__BackingField: 1
+  <Count>k__BackingField: 32
+  <Speed>k__BackingField: 2.5
+  <Length>k__BackingField: 0.5
+  <Width>k__BackingField: 1.5
+  <Tint>k__BackingField: {r: 0.8, g: 0.9, b: 1, a: 1}
+  _shader: {fileID: 4800000, guid: 66e05e004da444cb950bc9bc866f5f52, type: 3}
 --- !u!1 &2123000030
 GameObject:
   m_ObjectHideFlags: 0

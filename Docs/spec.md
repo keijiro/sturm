@@ -59,6 +59,7 @@ Target: macOS (Metal) on Unity 6000.7. Matting runs RVM through Core ML
 | Source dropdown | Switch input |
 | Effect button | Select preset |
 | Stardust Rush (Stardust) | Accelerate or slow the existing particles over one second. Speed lines lengthen in proportion to their speed. Off by default. |
+| Horizontal Speed Lines (Constellation) | Send lines from left to right. Switching off lets existing lines finish. Off by default. |
 | Drifting Dust (Nebula, Gold) | Toggle the drifting particles. On by default. |
 | Falling Glitter (Gold) | Start or stop a fall of gold, pale gold and silver particles. Depth of field softens the foreground and background. Off by default. |
 | Spawn Shooting Stars (Nebula) | Allow new flights. Active flights and their trails finish naturally. |

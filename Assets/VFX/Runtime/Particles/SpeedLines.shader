@@ -7,6 +7,7 @@ HLSLINCLUDE
 
 float4 _Flight; // elapsed flights, flights since stop, length, width at 1080p
 float _Rush;
+float _Horizontal;
 float3 _Origin;
 float3 _Direction;
 float3 _Tint;
@@ -33,25 +34,40 @@ void VertLine(uint vertexID : SV_VertexID,
 
     // A new lane on every pass keeps the field from pulsing in place.
     seed = PcgHash(seed ^ PcgHash((uint)phase));
-    float angle = NextRandom(seed) * TWO_PI;
-    float2 axis = float2(cos(angle), sin(angle));
-    float2 spread = float2(5.8, 2.25) * NextRandom(seed);
+    float3 spawn;
+    float travel;
+    if (_Horizontal)
+    {
+        // Keep each lane at a fixed depth on either side of the performer.
+        float y = lerp(-0.75, 0.75, NextRandom(seed));
+        float z = lerp(-0.4, 0.8, NextRandom(seed));
+        spawn = _Origin + float3(-2, y, z);
+        travel = 4;
+    }
+    else
+    {
+        float angle = NextRandom(seed) * TWO_PI;
+        float2 axis = float2(cos(angle), sin(angle));
+        float2 spread = float2(5.8, 2.25) * NextRandom(seed);
+
+        // Carry the tail beyond the camera even at the far end of its orbit.
+        const float startDepth = 6;
+        spawn = float3(axis * spread, _Origin.z + startDepth);
+        travel = startDepth + 2.35;
+    }
 
     // Keep the tip's path independent of the changing tail length.
     // A fixed exposure gives faster lanes proportionally longer trails.
     float span = _Flight.z * _Rush * (rate / 1.6);
 
-    // Cross the emitter plane along the same world-space acceleration
-    // as the sparks. Start behind the silhouette and carry the tail
-    // beyond the camera even at the far end of its orbit.
-    const float startDepth = 6;
-    const float travel = startDepth + 2.35;
-    float3 spawn = float3(axis * spread, _Origin.z + startDepth);
     float4 start = TransformWorldToHClip(spawn);
     float4 path = mul(UNITY_MATRIX_VP, float4(_Direction * travel, 0));
 
     float progress = age * (1 + _Flight.z);
-    float4 a = start + path * max(0, progress - span);
+    // Horizontal strokes can be longer than the entire crossing. Let
+    // their tails start offscreen so they enter at full length.
+    float tail = progress - span;
+    float4 a = start + path * (_Horizontal ? tail : max(0, tail));
     float4 b = start + path * progress;
 
     // Form the projected tangent without dividing by either endpoint's
@@ -89,7 +105,7 @@ float4 FragLine(float4 position : SV_Position,
                 float light : TEXCOORD1,
                 float3 local : TEXCOORD2) : SV_Target
 {
-    float taper = coord.x * smoothstep(0, 0.07, 1 - coord.x);
+    float taper = _Horizontal ? 1 : coord.x * smoothstep(0, 0.07, 1 - coord.x);
     // Integrate the stroke across one pixel so subpixel lines dim
     // smoothly instead of blinking as they cross the pixel grid.
     float coverage = min(coord.z, saturate(0.5 * (1 + coord.z) - abs(coord.y)));

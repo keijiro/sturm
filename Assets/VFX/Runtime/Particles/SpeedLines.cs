@@ -7,6 +7,11 @@ namespace Sturm.Vfx
 [RequireComponent(typeof(ParticleEffect))]
 public sealed class SpeedLines : MonoBehaviour
 {
+    [field:SerializeField]
+    public bool Horizontal { get; set; }
+
+    public bool SpawnLines { get; set; }
+
     [field:SerializeField, Range(1, 4096)]
     public int Count { get; set; } = 100;
 
@@ -15,7 +20,7 @@ public sealed class SpeedLines : MonoBehaviour
     public float Speed { get; set; } = 2.5f;
 
     // Longest trail at full speed, as a fraction of the flight distance
-    [field:SerializeField, Range(0, 1)]
+    [field:SerializeField, Min(0)]
     public float Length { get; set; } = 0.64f;
 
     // Full width in pixels at 1080p
@@ -49,10 +54,12 @@ public sealed class SpeedLines : MonoBehaviour
     {
         // On a preset change the Rush speed freezes. Let the last flights
         // finish but skip any line born after the cut.
-        if (_effect.Rush <= 0 || _effect.RushProfile == null || _shader == null) return;
-        if (!_effect.Emitting && _time - _stopTime >= 1) return;
-        _time += Time.deltaTime * Speed * _effect.Rush;
-        if (_effect.Emitting) _stopTime = _time;
+        var rush = Horizontal ? 1 : _effect.Rush;
+        var emitting = _effect.Emitting && (!Horizontal || SpawnLines);
+        if (rush <= 0 || _shader == null || (!Horizontal && _effect.RushProfile == null)) return;
+        if (!emitting && _time - _stopTime >= 1) return;
+        _time += Time.deltaTime * Speed * rush;
+        if (emitting) _stopTime = _time;
 
         if (_material == null)
             _material = new Material(_shader) { hideFlags = HideFlags.DontSave };
@@ -63,8 +70,9 @@ public sealed class SpeedLines : MonoBehaviour
         _material.SetMatrix("_WorldToEmitter", source.transform.worldToLocalMatrix);
         _material.SetTexture("_Matte", source.Matte);
         _material.SetFloat("_MatteAspect", source.Matte != null ? source.Aspect : 0);
-        _material.SetVector("_Direction", _effect.RushProfile.Gravity.normalized);
-        _material.SetFloat("_Rush", _effect.Rush);
+        _material.SetFloat("_Horizontal", Horizontal ? 1 : 0);
+        _material.SetVector("_Direction", Horizontal ? Vector3.right : _effect.RushProfile.Gravity.normalized);
+        _material.SetFloat("_Rush", rush);
         _material.SetColor("_Tint", Tint.linear);
 
         var rp = new RenderParams(_material)
