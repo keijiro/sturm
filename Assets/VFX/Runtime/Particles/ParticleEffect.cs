@@ -30,6 +30,8 @@ public sealed class ParticleEffect : MonoBehaviour
 
     public bool SpawnMeteors { get; set; } = true;
 
+    public float IntensityScale { get; set; } = 1;
+
     public int Capacity => _capacity;
 
     // Must match the Particle struct in ParticleCommon.hlsl.
@@ -52,7 +54,7 @@ public sealed class ParticleEffect : MonoBehaviour
         _idleTime = Emitting ? 0 : _idleTime + dt;
 
         Simulate(dt);
-        Draw();
+        if (IntensityScale > 0) Draw();
     }
 
     void OnDisable() => ReleaseResources();
@@ -255,7 +257,7 @@ public sealed class ParticleEffect : MonoBehaviour
         _material.SetFloat(ShaderIDs.SourceAdd, p.SourceAdd);
         _material.SetVector(ShaderIDs.LightHue, LightHue());
         _material.SetFloat(ShaderIDs.LightTint, colors.LightTint);
-        _material.SetFloat(ShaderIDs.Intensity, p.Intensity);
+        _material.SetFloat(ShaderIDs.Intensity, p.Intensity * IntensityScale);
         _material.SetFloat(ShaderIDs.IntensityRandomness, p.IntensityRandomness);
         _material.SetFloat(ShaderIDs.Twinkle, p.Twinkle);
         _material.SetFloat(ShaderIDs.TwinkleRate, p.TwinkleRate);

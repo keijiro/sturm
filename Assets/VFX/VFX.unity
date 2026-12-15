@@ -560,6 +560,74 @@ MonoBehaviour:
   <Emitting>k__BackingField: 0
   _compute: {fileID: 7200000, guid: a988121fca76841d5952cb8b4979b909, type: 3}
   _shader: {fileID: 4800000, guid: 0de6db1e05dbd4c1d821baef5f4768af, type: 3}
+--- !u!1 &2123000040
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2123000041}
+  - component: {fileID: 2123000042}
+  - component: {fileID: 2123000043}
+  m_Layer: 0
+  m_Name: Stardust Rush
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2123000041
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2123000040}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1571570988}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2123000042
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2123000040}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 307e2f0de005e4872b6309ff34587191, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Sturm.Vfx::Sturm.Vfx.ParticleEffect
+  <Profile>k__BackingField: {fileID: 11400000, guid: 72154ce71fa6471f9523cedeabe6a5ac, type: 2}
+  <Source>k__BackingField: {fileID: 394437328}
+  <Emitting>k__BackingField: 0
+  _compute: {fileID: 7200000, guid: a988121fca76841d5952cb8b4979b909, type: 3}
+  _shader: {fileID: 4800000, guid: 0de6db1e05dbd4c1d821baef5f4768af, type: 3}
+--- !u!114 &2123000043
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2123000040}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f954ff0684c549a8990e6226c524d55d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Sturm.Vfx::Sturm.Vfx.SpeedLines
+  <Count>k__BackingField: 100
+  <Speed>k__BackingField: 2.5
+  <Length>k__BackingField: 0.64
+  <Width>k__BackingField: 1.5
+  <Tint>k__BackingField: {r: 0.8, g: 0.9, b: 1, a: 1}
+  _shader: {fileID: 4800000, guid: 66e05e004da444cb950bc9bc866f5f52, type: 3}
 --- !u!1 &1104857155
 GameObject:
   m_ObjectHideFlags: 0
@@ -918,6 +986,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1057041031}
+  - {fileID: 2123000041}
   m_Father: {fileID: 100904270}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1571570989
@@ -1113,6 +1182,8 @@ MonoBehaviour:
   _source: {fileID: 1471347998}
   _generator: {fileID: 1641131708}
   _silhouette: {fileID: 394437328}
+  _stardust: {fileID: 1057041032}
+  _stardustRush: {fileID: 2123000042}
   _presets:
   - {fileID: 1571570989}
   - {fileID: 813222848}

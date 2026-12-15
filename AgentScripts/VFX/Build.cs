@@ -396,10 +396,25 @@ public static class Build
         var effects = new GameObject("Effects").transform;
         var meteors = MeteorProfile();
         var nebulaLight = new Color32(0x70, 0x90, 0xff, 0xff);
+        var rush = Profile("Stardust Rush", p =>
+        {
+            EditorUtility.CopySerialized(profiles.stardust, p);
+            p.name = "Stardust Rush";
+            p.Capacity = 1 << 19;
+            p.EmissionRate = 320000;
+            p.Lifetime = 1.5f;
+            p.LifetimeRandomness = 0.35f;
+            p.Gravity = new Vector3(0, 0.08f, -6);
+            p.Drag = 0.15f;
+            p.Aperture = 5;
+            p.MaxCoc = 6;
+        });
+        var stardust = Preset("Stardust", effects, emitter,
+                              new Color32(0x8a, 0xb2, 0xcc, 0xff), 1.5f,
+                              profiles.stardust, rush);
         var presets = new[]
         {
-            Preset("Stardust", effects, emitter, new Color32(0x8a, 0xb2, 0xcc, 0xff), 1.5f,
-                   profiles.stardust),
+            stardust,
             Preset("Constellation", effects, emitter, new Color32(0xa0, 0xa8, 0xd8, 0xff), 1.5f,
                    profiles.stardust, profiles.geometry),
             Preset("Ash", effects, emitter, new Color32(0xc8, 0xc8, 0xc8, 0xff), 1.2f,
@@ -421,6 +436,13 @@ public static class Build
         so.FindProperty("_generator").objectReferenceValue = generator;
         so.FindProperty("_silhouette").objectReferenceValue = emitter;
         so.FindProperty("_view").objectReferenceValue = view;
+        var layers = stardust.GetComponentsInChildren<ParticleEffect>();
+        so.FindProperty("_stardust").objectReferenceValue =
+            layers.Single(e => e.Profile == profiles.stardust);
+        var rushLayer = layers.Single(e => e.Profile == rush);
+        so.FindProperty("_stardustRush").objectReferenceValue = rushLayer;
+        var lines = rushLayer.gameObject.AddComponent<SpeedLines>();
+        AssignShaders(lines, ("_shader", Root + "/Runtime/Particles/SpeedLines.shader"));
         var list = so.FindProperty("_presets");
         list.arraySize = presets.Length;
         for (var i = 0; i < presets.Length; i++)

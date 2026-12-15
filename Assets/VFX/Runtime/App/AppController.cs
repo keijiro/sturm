@@ -15,6 +15,8 @@ public sealed class AppController : MonoBehaviour
     [SerializeField] InputSource _source = null;
     [SerializeField] MatteGenerator _generator = null;
     [SerializeField] Silhouette _silhouette = null;
+    [SerializeField] ParticleEffect _stardust = null;
+    [SerializeField] ParticleEffect _stardustRush = null;
     [SerializeField] EffectPreset[] _presets = null;
     [SerializeField] AppView _view = null;
 
@@ -44,6 +46,8 @@ public sealed class AppController : MonoBehaviour
         _view.EffectSelected += SelectEffect;
         _view.SetSources(_source.SourceNames, _source.SelectedIndex);
         _view.SetEffects(_presets.Select(p => p.name).Append("Off").ToList());
+        _rush = new Toggle { text = "Stardust Rush", value = false };
+        _rushProgress = 0;
         _shootingStars = new Toggle { text = "Spawn Shooting Stars", value = false };
         _shootingStars.RegisterValueChangedCallback(e =>
         {
@@ -60,6 +64,7 @@ public sealed class AppController : MonoBehaviour
             if (_glitterEffect != null) _glitterEffect.Emitting = e.newValue;
         });
         var controls = new VisualElement();
+        controls.Add(_rush);
         controls.Add(_shootingStars);
         controls.Add(_driftingDust);
         controls.Add(_fallingGlitter);
@@ -107,6 +112,7 @@ public sealed class AppController : MonoBehaviour
         if (_pendingFrame != null && _generator.Process(_pendingFrame))
             _pendingFrame = null;
 
+        UpdateStardust(Time.deltaTime);
         UpdateRimLight();
 
         _view.SetStatus(_source.StatusMessage, _generator.LastError,
@@ -120,6 +126,9 @@ public sealed class AppController : MonoBehaviour
 
     RenderTexture _matte;
     Texture _pendingFrame;
+    Toggle _rush;
+    bool _stardustSelected;
+    float _rushProgress;
     Toggle _fallingGlitter;
     ParticleEffect _glitterEffect;
     Toggle _shootingStars;
@@ -152,6 +161,10 @@ public sealed class AppController : MonoBehaviour
         var layers = _selectedPreset != null
                    ? _selectedPreset.GetComponentsInChildren<ParticleEffect>()
                    : System.Array.Empty<ParticleEffect>();
+        _stardustSelected = layers.Contains(_stardustRush);
+        _rush.style.display = _stardustSelected ? DisplayStyle.Flex : DisplayStyle.None;
+        UpdateStardust(0);
+
         _dustEffect = layers.FirstOrDefault(e => e.Profile != null && e.Profile.Emitter == ParticleEmitter.Dust);
         _driftingDust.style.display = _dustEffect != null ? DisplayStyle.Flex : DisplayStyle.None;
         if (_dustEffect != null) _dustEffect.enabled = _driftingDust.value;
@@ -165,6 +178,21 @@ public sealed class AppController : MonoBehaviour
         if (_glitterEffect != null) _glitterEffect.Emitting = _fallingGlitter.value;
 
         _view.SetSelectedEffect(index);
+    }
+
+    // The two populations have different lifetimes. Keep both emitting
+    // through the fade so its duration doesn't depend on which one is
+    // dying out. Reverse along the same curve if the cue changes again.
+    void UpdateStardust(float dt)
+    {
+        if (!_stardustSelected) return;
+        const float duration = 1;
+        _rushProgress = Mathf.MoveTowards(_rushProgress, _rush.value ? 1 : 0, dt / duration);
+        var mix = Mathf.SmoothStep(0, 1, _rushProgress);
+        _stardust.IntensityScale = 1 - mix;
+        _stardustRush.IntensityScale = mix;
+        _stardust.Emitting = _rushProgress < 1;
+        _stardustRush.Emitting = _rushProgress > 0;
     }
 
     void UpdateRimLight()
