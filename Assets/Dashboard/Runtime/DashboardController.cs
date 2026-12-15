@@ -1,3 +1,4 @@
+using Sturm.Common;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -34,12 +35,10 @@ public sealed class DashboardController : MonitorController
     Instrument _model;
     PanelSet _set;
     PanelSet? _opening;
-    VisualElement _setControls;
-    protected override VisualElement EffectControls => _setControls;
     Vector2 _direction;
     double _scrollStart;
-    readonly string[] _palettes = { "Gray", "Mulberry", "Crimson", "Bubblegum" };
-    int _palette;
+    readonly string[] _palettes = { "Crimson", "Gray", "Mulberry", "Bubblegum" };
+    int _palette = 1; // Start in Gray.
 
     protected override void OnEnable()
     {
@@ -54,17 +53,13 @@ public sealed class DashboardController : MonitorController
         Audio.WaveReceived += _audioPlots.AppendWave;
         _layout = null;
         _opening = null;
-        _setControls = new VisualElement();
-        var label = new Label("PANELS");
-        label.AddToClassList("caption");
-        _setControls.Add(label);
-        var buttons = new VisualElement();
-        buttons.style.flexDirection = FlexDirection.Row;
-        buttons.style.flexWrap = Wrap.Wrap;
-        _setControls.Add(buttons);
-        foreach (var set in new[] { PanelSet.Hug, PanelSet.Woman, PanelSet.Toy })
-            buttons.Add(new Button(() => SelectSet(set)) { text = set.ToString() });
-        Controls.SetEffects(_palettes, "PALETTE");
+        Button PanelButton(PanelSet set) => new Button(() => SelectSet(set)) { text = set.ToString() };
+        EffectControls = new[]
+        {
+            AppView.ControlGroup("PANELS", PanelButton(PanelSet.Hug),
+                                 PanelButton(PanelSet.Toy), PanelButton(PanelSet.Woman))
+        };
+        Controls.SetEffects(_palettes, "PALETTE", controlsFirst: true);
         Controls.EffectSelected += SelectPalette;
         Controls.SetSelectedEffect(_palette);
         base.OnEnable();

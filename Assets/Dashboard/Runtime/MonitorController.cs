@@ -48,7 +48,7 @@ public abstract class MonitorController : MonoBehaviour
     public RenderTexture MaskImage => _frame != null ? _matting.Output : null;
 
     protected virtual PanelRenderer StageRenderer => GetComponent<PanelRenderer>();
-    protected virtual VisualElement EffectControls => null;
+    protected VisualElement[] EffectControls { get; set; }
     protected AppView Controls => _controls;
 
     protected abstract void BindView(VisualElement stage);
@@ -73,9 +73,7 @@ public abstract class MonitorController : MonoBehaviour
         _renderer.RegisterUIReloadCallback(OnUIReload);
         _source.Initialize();
         _source.ResetRequested += ResetInput;
-        _controls.SourceSelected += _source.Select;
-        _controls.SetSources(_source.SourceNames, _source.SelectedIndex);
-        _controls.Initialize(effectControls: EffectControls);
+        _controls.Initialize(_source, EffectControls);
         _source.Select(_source.SelectedIndex);
     }
 
@@ -136,11 +134,7 @@ public abstract class MonitorController : MonoBehaviour
     protected virtual void OnDisable()
     {
         if (_renderer != null) _renderer.UnregisterUIReloadCallback(OnUIReload);
-        if (_controls != null)
-        {
-            _controls.SourceSelected -= _source.Select;
-            _controls.Release();
-        }
+        if (_controls != null) _controls.Release();
         if (_source != null)
         {
             _source.ResetRequested -= ResetInput;

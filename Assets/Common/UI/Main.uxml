@@ -21,7 +21,7 @@
             </ui:VisualElement>
             <ui:VisualElement name="effectSection" class="section">
                 <ui:Label name="effectLabel" class="caption" />
-                <ui:VisualElement name="effects" />
+                <ui:VisualElement name="effects" class="control-grid" />
             </ui:VisualElement>
         </ui:ScrollView>
     </ui:VisualElement>

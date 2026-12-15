@@ -31,7 +31,7 @@ public sealed class SpeedLines : MonoBehaviour
     [field:SerializeField, Min(0)]
     public float Width { get; set; } = 1.5f;
 
-    // Only Rush has an independent tint. Constellation follows the rim light.
+    // Only Rush has an independent tint. Prism follows the rim light.
     [field:SerializeField, ColorUsage(false, true)]
     public Color Tint { get; set; } = new Color(0.8f, 0.9f, 1);
 

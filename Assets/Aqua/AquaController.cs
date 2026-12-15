@@ -28,16 +28,12 @@ public sealed class AquaController : MonoBehaviour
         _properties = new MaterialPropertyBlock();
         _source.Initialize();
         _source.ResetRequested += ResetInput;
-        _controls.SourceSelected += _source.Select;
-        _controls.SetSources(_source.SourceNames, _source.SelectedIndex);
-        var effects = new VisualElement();
-        effects.Add(EmissionToggle("Leaves", _leaves));
-        effects.Add(EmissionToggle("Snow", _snow, _distantSnow));
         var wind = new Toggle { text = "Wind", value = _wind.enabled };
         wind.RegisterValueChangedCallback(evt => _wind.enabled = evt.newValue);
-        effects.Add(wind);
-        effects.Add(EmissionToggle("Birds", _birds, _birdLeaves));
-        _controls.Initialize(effectControls: effects);
+        var effects = AppView.ControlGroup("EFFECT",
+            EmissionToggle("Leaves", _leaves), EmissionToggle("Snow", _snow, _distantSnow),
+            wind, EmissionToggle("Birds", _birds, _birdLeaves));
+        _controls.Initialize(_source, effects);
         _source.Select(_source.SelectedIndex);
     }
 
@@ -89,11 +85,7 @@ public sealed class AquaController : MonoBehaviour
     void OnDisable()
     {
         if (_portrait != null) _portrait.enabled = false;
-        if (_controls != null)
-        {
-            _controls.SourceSelected -= _source.Select;
-            _controls.Release();
-        }
+        if (_controls != null) _controls.Release();
         if (_source != null)
         {
             _source.ResetRequested -= ResetInput;

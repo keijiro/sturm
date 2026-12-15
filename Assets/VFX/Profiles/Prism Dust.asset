@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 966a3b075f0944a2d912c5e8b4635415, type: 3}
-  m_Name: Constellation Dust
+  m_Name: Prism Dust
   m_EditorClassIdentifier: Sturm.Vfx::Sturm.Vfx.ParticleProfile
   <Capacity>k__BackingField: 1048576
   <EmissionRate>k__BackingField: 160000

@@ -27,11 +27,11 @@ public sealed class WordsController : MonoBehaviour
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // Fixed atlas ranges and tints.
     static readonly (string name, int first, int count, Color tint)[] WordGroups =
     {
-        ("Off", 0, 0, Color.white),
         ("Rainbow", 0, 30, Color.white),
+        ("Spiral", 59, 29, new Color32(184, 228, 255, 255)),
         ("Mori1", 30, 16, Color.white),
         ("Mori2", 46, 13, Color.red),
-        ("Spiral", 59, 29, new Color32(184, 228, 255, 255))
+        ("Off", 0, 0, Color.white)
     };
     int _wordGroup;
     readonly (float speed, float offset, int cycle, int cell)[] _words =
@@ -68,18 +68,14 @@ public sealed class WordsController : MonoBehaviour
         _material.SetInteger("_Segments", Segments);
         _source.Initialize();
         _source.ResetRequested += ResetInput;
-        _controls.SourceSelected += _source.Select;
-        _controls.SetSources(_source.SourceNames, _source.SelectedIndex);
         _controls.SetEffects(System.Array.ConvertAll(WordGroups, g => g.name), "WORDS");
         _controls.EffectSelected += SelectWordGroup;
-        SelectWordGroup(0);
-        _particles = new Toggle { text = "Background Particles", value = false };
-        _slits = new Toggle { text = "Audio Slits", value = true };
-        var effectControls = new VisualElement();
-        effectControls.Add(new Button(TriggerScan) { text = "Halftone Scan (Space)" });
-        effectControls.Add(_particles);
-        effectControls.Add(_slits);
-        _controls.Initialize(effectControls: effectControls);
+        SelectWordGroup(WordGroups.Length - 1); // Off
+        _particles = new Toggle { text = "Particles", value = false };
+        _slits = new Toggle { text = "Slits", value = true };
+        var scan = new Button(TriggerScan) { text = "Scan" };
+        _controls.Initialize(_source, AppView.ControlGroup("CUE (SPACE)", scan),
+                             AppView.ControlGroup("OPTIONS", _slits, _particles));
         _source.Select(_source.SelectedIndex);
     }
 
@@ -87,7 +83,6 @@ public sealed class WordsController : MonoBehaviour
     {
         _pendingFrame = null;
         _matte = null;
-        _controls.SetCameraPreview(null);
         _matting.Reset();
     }
 
@@ -107,11 +102,7 @@ public sealed class WordsController : MonoBehaviour
     void Update()
     {
         if (Keyboard.current?.spaceKey.wasPressedThisFrame == true) TriggerScan();
-        if (_source.TryGetFrame(out var frame))
-        {
-            _pendingFrame = frame;
-            if (_source.IsCameraActive) _controls.SetCameraPreview(frame);
-        }
+        if (_source.TryGetFrame(out var frame)) _pendingFrame = frame;
         if (_pendingFrame != null && _matting.Process(_pendingFrame))
         {
             _pendingFrame = null;
@@ -224,7 +215,6 @@ public sealed class WordsController : MonoBehaviour
     {
         if (_controls != null)
         {
-            _controls.SourceSelected -= _source.Select;
             _controls.EffectSelected -= SelectWordGroup;
             _controls.Release();
         }

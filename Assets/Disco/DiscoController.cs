@@ -22,15 +22,13 @@ public sealed class DiscoController : MonoBehaviour
         _properties = new MaterialPropertyBlock();
         _source.Initialize();
         _source.ResetRequested += ResetInput;
-        _controls.SourceSelected += _source.Select;
-        _controls.SetSources(_source.SourceNames, _source.SelectedIndex);
         var confetti = new Toggle { text = "Confetti", value = _confetti.emission.enabled };
         confetti.RegisterValueChangedCallback(evt =>
         {
             var emission = _confetti.emission;
             emission.enabled = evt.newValue;
         });
-        _controls.Initialize(effectControls: confetti);
+        _controls.Initialize(_source, AppView.ControlGroup("OPTIONS", confetti));
         _source.Select(_source.SelectedIndex);
     }
 
@@ -73,11 +71,7 @@ public sealed class DiscoController : MonoBehaviour
     void OnDisable()
     {
         if (_portrait != null) _portrait.enabled = false;
-        if (_controls != null)
-        {
-            _controls.SourceSelected -= _source.Select;
-            _controls.Release();
-        }
+        if (_controls != null) _controls.Release();
         if (_source != null)
         {
             _source.ResetRequested -= ResetInput;

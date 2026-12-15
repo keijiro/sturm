@@ -324,7 +324,7 @@ GameObject:
   - component: {fileID: 813222847}
   - component: {fileID: 813222848}
   m_Layer: 0
-  m_Name: Constellation
+  m_Name: Prism
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1134,12 +1134,12 @@ MonoBehaviour:
   _generator: {fileID: 1641131708}
   _silhouette: {fileID: 394437328}
   _presets:
-  - {fileID: 1571570989}
-  - {fileID: 813222848}
-  - {fileID: 1920971064}
   - {fileID: 1520987378}
+  - {fileID: 1920971064}
   - {fileID: 1978403948}
   - {fileID: 2123000002}
+  - {fileID: 1571570989}
+  - {fileID: 813222848}
   - {fileID: 377047631}
   _view: {fileID: 1775276935}
 --- !u!4 &1745387487
@@ -1578,7 +1578,7 @@ GameObject:
   - component: {fileID: 2091305050}
   - component: {fileID: 2091305051}
   m_Layer: 0
-  m_Name: Constellation Dust
+  m_Name: Prism Dust
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

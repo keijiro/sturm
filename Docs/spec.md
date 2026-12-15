@@ -58,14 +58,14 @@ Target: macOS (Metal) on Unity 6000.7. Matting runs RVM through Core ML
 | Scene button | Switch scene |
 | Source dropdown | Switch input |
 | Effect button | Select preset |
-| Stardust Rush (Stardust) | Accelerate or slow the existing particles over one second. Speed lines lengthen in proportion to their speed. Off by default. |
-| Horizontal Speed Lines (Constellation) | Send outlined, black-filled parallelograms from left to right. Each flies at a random tilt around the X axis and hides objects behind it. Switching off lets existing lines finish. Off by default. |
-| Drifting Dust (Nebula, Gold) | Toggle the drifting particles. On by default. |
-| Falling Glitter (Gold) | Start or stop a fall of gold, pale gold and silver particles. Depth of field softens the foreground and background. Off by default. |
-| Spawn Shooting Stars (Nebula) | Allow new flights. Active flights and their trails finish naturally. |
+| Rush (Stardust) | Accelerate or slow the existing particles over one second. Speed lines lengthen in proportion to their speed. Off by default. |
+| Lines (Prism) | Send outlined, black-filled parallelograms from left to right. Each flies at a random tilt around the X axis and hides objects behind it. Switching off lets existing lines finish. Off by default. |
+| Dust (Nebula, Gold) | Toggle the drifting particles. On by default. |
+| Glitter (Gold) | Start or stop a fall of gold, pale gold and silver particles. Depth of field softens the foreground and background. Off by default. |
+| Meteors (Nebula) | Allow new flights. Active flights and their trails finish naturally. |
 
 The operator sees the final picture alongside the controls and a preview of
-the active camera input.
+the selected camera or MP4 file.
 The status line shows RVM inference time. An error replaces the inference time
 with a dash and moves the message to the tooltip.
 

@@ -18,10 +18,22 @@ public sealed class AppView : MonoBehaviour
 
     // Public members
 
-    public event Action<int> SourceSelected;
     public event Action<int> EffectSelected;
 
-    public void Initialize(bool showVideoInput = true, VisualElement effectControls = null)
+    public static VisualElement ControlGroup(string title, params VisualElement[] controls)
+    {
+        var group = new VisualElement();
+        var label = new Label(title);
+        label.AddToClassList("caption");
+        group.Add(label);
+        var grid = new VisualElement();
+        grid.AddToClassList("control-grid");
+        foreach (var control in controls) grid.Add(control);
+        group.Add(grid);
+        return group;
+    }
+
+    public void Initialize(InputSource source, params VisualElement[] effectControls)
     {
         if (_arrivingScene >= 0 && _arrivingScene == gameObject.scene.buildIndex)
         {
@@ -32,7 +44,9 @@ public sealed class AppView : MonoBehaviour
         }
 
         _effectControls = effectControls;
-        _showVideoInput = showVideoInput;
+        _source = source;
+        _source.FrameReady += SetPreview;
+        _source.ResetRequested += ClearPreview;
         if (Display.displays.Length > 1 && !Display.displays[1].active)
             Display.displays[1].Activate();
         _audience.RegisterUIReloadCallback(BindAudience);
@@ -51,30 +65,23 @@ public sealed class AppView : MonoBehaviour
         if (_panelRenderer != null)
             _panelRenderer.UnregisterUIReloadCallback(OnUIReload);
         _panelRenderer = null;
-        SetCameraPreview(null);
+        if (_source != null)
+        {
+            _source.FrameReady -= SetPreview;
+            _source.ResetRequested -= ClearPreview;
+        }
+        _source = null;
+        ClearPreview();
         UnbindUI();
     }
 
-    public void SetSources(IReadOnlyList<string> names, int selected)
-    {
-        _sourceChoices.Clear();
-        if (names != null) _sourceChoices.AddRange(names);
-        _sourceIndex = selected;
-        BindDropdown(_sourceDropdown, _sourceChoices, _sourceIndex, OnSourceChanged);
-    }
-
-    public void SetEffects(IReadOnlyList<string> names, string label = "EFFECT")
+    public void SetEffects(IReadOnlyList<string> names, string label = "EFFECT", bool controlsFirst = false)
     {
         _effectLabel = label;
+        _controlsFirst = controlsFirst;
         _effectChoices.Clear();
         if (names != null) _effectChoices.AddRange(names);
         BindEffects();
-    }
-
-    public void SetSelectedSource(int index)
-    {
-        _sourceIndex = index;
-        SetDropdownValue(_sourceDropdown, _sourceChoices, index);
     }
 
     public void SetSelectedEffect(int index)
@@ -89,30 +96,20 @@ public sealed class AppView : MonoBehaviour
         RefreshStatus();
     }
 
-    public void SetCameraPreview(Texture frame)
-    {
-        // The source updates the texture in place. Keep its binding until
-        // the texture changes or the source resets.
-        if (_cameraFrame == frame) return;
-        _cameraFrame = frame;
-        RefreshCameraPreview();
-    }
-
     // Private members
 
-    readonly List<string> _sourceChoices = new();
+    InputSource _source;
     readonly List<string> _effectChoices = new();
     PanelRenderer _panelRenderer;
     VisualElement _root;
     string _effectLabel;
-    VisualElement _effectControls;
-    Image _cameraPreview;
-    Texture _cameraFrame;
+    bool _controlsFirst;
+    VisualElement[] _effectControls = Array.Empty<VisualElement>();
+    Image _inputPreview;
+    Texture _inputFrame;
     DropdownField _sourceDropdown;
     Label _statusLabel;
-    bool _showVideoInput;
     int _uiVersion = -1;
-    int _sourceIndex = -1;
     int _effectIndex = -1;
     string _status;
     string _error;
@@ -195,14 +192,18 @@ public sealed class AppView : MonoBehaviour
             button.SetEnabled(i != SceneManager.GetActiveScene().buildIndex);
             scenes.Add(button);
         }
-        root.Q("videoSection").style.display = _showVideoInput ? DisplayStyle.Flex : DisplayStyle.None;
-        _cameraPreview = root.Q<Image>("cameraPreview");
+        _inputPreview = root.Q<Image>("cameraPreview");
         _sourceDropdown = root.Q<DropdownField>("sourceDropdown");
         _statusLabel = root.Q<Label>("statusLabel");
 
-        BindDropdown(_sourceDropdown, _sourceChoices, _sourceIndex, OnSourceChanged);
+        var names = _source.SourceNames;
+        _sourceDropdown.choices = new List<string>(names);
+        _sourceDropdown.SetEnabled(names.Count > 0);
+        _sourceDropdown.SetValueWithoutNotify
+          (_source.SelectedIndex < 0 ? string.Empty : names[_source.SelectedIndex]);
+        _sourceDropdown.RegisterValueChangedCallback(OnSourceChanged);
         BindEffects();
-        RefreshCameraPreview();
+        _inputPreview.image = _inputFrame;
         RefreshStatus();
     }
 
@@ -218,11 +219,19 @@ public sealed class AppView : MonoBehaviour
     {
         if (_root == null) return;
         var section = _root.Q("effectSection");
-        section.style.display = _effectChoices.Count > 0 || _effectControls != null
+        var hasEffects = _effectChoices.Count > 0;
+        section.style.display = hasEffects || _effectControls.Length > 0
                               ? DisplayStyle.Flex : DisplayStyle.None;
-        if (_effectControls != null) section.Add(_effectControls);
-        _root.Q<Label>("effectLabel").text = _effectLabel;
-        var effects = _root.Q("effects");
+        foreach (var group in _effectControls) section.Add(group);
+        var label = section.Q<Label>("effectLabel");
+        label.text = _effectLabel;
+        var effects = section.Q("effects");
+        if (_controlsFirst)
+        {
+            label.BringToFront();
+            effects.BringToFront();
+        }
+        label.style.display = effects.style.display = hasEffects ? DisplayStyle.Flex : DisplayStyle.None;
         effects.Clear();
         for (var i = 0; i < _effectChoices.Count; i++)
         {
@@ -250,46 +259,27 @@ public sealed class AppView : MonoBehaviour
 
     void UnbindUI()
     {
-        _effectControls?.RemoveFromHierarchy();
+        foreach (var group in _effectControls) group.RemoveFromHierarchy();
         _sourceDropdown?.UnregisterValueChangedCallback(OnSourceChanged);
         _root?.Q("scenes")?.Clear();
         _root?.Q("effects")?.Clear();
         _root = null;
         _previewPicture = null;
-        _cameraPreview = null;
+        _inputPreview = null;
         _sourceDropdown = null;
         _statusLabel = null;
     }
 
-    static void BindDropdown(DropdownField dropdown, List<string> choices, int index,
-                             EventCallback<ChangeEvent<string>> callback)
-    {
-        if (dropdown == null) return;
-        dropdown.UnregisterValueChangedCallback(callback);
-        dropdown.choices = new List<string>(choices);
-        dropdown.SetEnabled(choices.Count > 0);
-        SetDropdownValue(dropdown, choices, index);
-        dropdown.RegisterValueChangedCallback(callback);
-    }
+    void OnSourceChanged(ChangeEvent<string> change) => _source.Select(_sourceDropdown.index);
 
-    static void SetDropdownValue(DropdownField dropdown, List<string> choices, int index)
-    {
-        if (dropdown == null) return;
-        var valid = index >= 0 && index < choices.Count;
-        dropdown.SetValueWithoutNotify(valid ? choices[index] : string.Empty);
-    }
+    void ClearPreview() => SetPreview(null);
 
-    void OnSourceChanged(ChangeEvent<string> change)
+    void SetPreview(Texture frame)
     {
-        _sourceIndex = _sourceDropdown.index;
-        SourceSelected?.Invoke(_sourceIndex);
-    }
-
-    void RefreshCameraPreview()
-    {
-        if (_cameraPreview == null) return;
-        _cameraPreview.image = _cameraFrame;
-        _cameraPreview.style.display = _cameraFrame != null ? DisplayStyle.Flex : DisplayStyle.None;
+        // Both sources update their textures in place between switches.
+        if (ReferenceEquals(_inputFrame, frame)) return;
+        _inputFrame = frame;
+        if (_inputPreview != null) _inputPreview.image = frame;
     }
 
     void RefreshStatus()

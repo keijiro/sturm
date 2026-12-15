@@ -40,39 +40,33 @@ public sealed class AppController : MonoBehaviour
         _source.ResetRequested += OnResetRequested;
         _source.Initialize();
 
-        _view.SourceSelected += OnSourceSelected;
         _view.EffectSelected += SelectEffect;
-        _view.SetSources(_source.SourceNames, _source.SelectedIndex);
         _view.SetEffects(_presets.Select(p => p.name).Append("Off").ToList());
-        _rush = new Toggle { text = "Stardust Rush", value = false };
+        _rush = new Toggle { text = "Rush", value = false };
         _rushProgress = 0;
-        _speedLines = new Toggle { text = "Horizontal Speed Lines", value = false };
+        _speedLines = new Toggle { text = "Lines", value = false };
         _speedLines.RegisterValueChangedCallback(e =>
         {
             if (_horizontalLines != null) _horizontalLines.SpawnLines = e.newValue;
         });
-        _shootingStars = new Toggle { text = "Spawn Shooting Stars", value = false };
+        _shootingStars = new Toggle { text = "Meteors", value = false };
         _shootingStars.RegisterValueChangedCallback(e =>
         {
             if (_meteorEffect != null) _meteorEffect.SpawnMeteors = e.newValue;
         });
-        _driftingDust = new Toggle { text = "Drifting Dust", value = true };
+        _driftingDust = new Toggle { text = "Dust", value = true };
         _driftingDust.RegisterValueChangedCallback(e =>
         {
             if (_dustEffect != null) _dustEffect.enabled = e.newValue;
         });
-        _fallingGlitter = new Toggle { text = "Falling Glitter", value = false };
+        _fallingGlitter = new Toggle { text = "Glitter", value = false };
         _fallingGlitter.RegisterValueChangedCallback(e =>
         {
             if (_glitterEffect != null) _glitterEffect.Emitting = e.newValue;
         });
-        var controls = new VisualElement();
-        controls.Add(_rush);
-        controls.Add(_speedLines);
-        controls.Add(_shootingStars);
-        controls.Add(_driftingDust);
-        controls.Add(_fallingGlitter);
-        _view.Initialize(effectControls: controls);
+        _options = AppView.ControlGroup("OPTIONS", _rush, _speedLines, _shootingStars,
+                                        _driftingDust, _fallingGlitter);
+        _view.Initialize(_source, _options);
 
         SelectEffect(_presets.Length);
         _source.Select(_source.SelectedIndex);
@@ -82,7 +76,6 @@ public sealed class AppController : MonoBehaviour
     {
         if (_view != null)
         {
-            _view.SourceSelected -= OnSourceSelected;
             _view.EffectSelected -= SelectEffect;
             _view.Release();
         }
@@ -108,11 +101,7 @@ public sealed class AppController : MonoBehaviour
     {
         // Camera and video textures update in place, so a frame the generator
         // was too busy to accept is still current when retried.
-        if (_source.TryGetFrame(out var frame))
-        {
-            _pendingFrame = frame;
-            if (_source.IsCameraActive) _view.SetCameraPreview(frame);
-        }
+        if (_source.TryGetFrame(out var frame)) _pendingFrame = frame;
         if (_pendingFrame != null && _generator.Process(_pendingFrame))
             _pendingFrame = null;
 
@@ -130,6 +119,7 @@ public sealed class AppController : MonoBehaviour
 
     RenderTexture _matte;
     Texture _pendingFrame;
+    VisualElement _options;
     Toggle _rush;
     Toggle _speedLines;
     SpeedLines _horizontalLines;
@@ -164,31 +154,39 @@ public sealed class AppController : MonoBehaviour
             preset.Emitting = preset == _selectedPreset;
         }
 
+        var hasOptions = false;
+        void ShowOption(Toggle toggle, bool show)
+        {
+            toggle.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+            hasOptions |= show;
+        }
+
         var layers = _selectedPreset != null
                    ? _selectedPreset.GetComponentsInChildren<ParticleEffect>()
                    : System.Array.Empty<ParticleEffect>();
         _stardust = layers.FirstOrDefault(e => e.RushProfile != null);
-        _rush.style.display = _stardust != null ? DisplayStyle.Flex : DisplayStyle.None;
+        ShowOption(_rush, _stardust != null);
         UpdateStardust(0);
 
         _horizontalLines = _selectedPreset != null
                          ? _selectedPreset.GetComponentsInChildren<SpeedLines>().FirstOrDefault(l => l.Horizontal)
                          : null;
-        _speedLines.style.display = _horizontalLines != null ? DisplayStyle.Flex : DisplayStyle.None;
+        ShowOption(_speedLines, _horizontalLines != null);
         if (_horizontalLines != null) _horizontalLines.SpawnLines = _speedLines.value;
 
         _dustEffect = layers.FirstOrDefault(e => e.Profile != null && e.Profile.Emitter == ParticleEmitter.Dust);
-        _driftingDust.style.display = _dustEffect != null ? DisplayStyle.Flex : DisplayStyle.None;
+        ShowOption(_driftingDust, _dustEffect != null);
         if (_dustEffect != null) _dustEffect.enabled = _driftingDust.value;
 
         _meteorEffect = layers.FirstOrDefault(e => e.Profile != null && e.Profile.Emitter == ParticleEmitter.Meteors);
-        _shootingStars.style.display = _meteorEffect != null ? DisplayStyle.Flex : DisplayStyle.None;
+        ShowOption(_shootingStars, _meteorEffect != null);
         if (_meteorEffect != null) _meteorEffect.SpawnMeteors = _shootingStars.value;
 
         _glitterEffect = layers.FirstOrDefault(e => e.Profile != null && e.Profile.Emitter == ParticleEmitter.FallingGlitter);
-        _fallingGlitter.style.display = _glitterEffect != null ? DisplayStyle.Flex : DisplayStyle.None;
+        ShowOption(_fallingGlitter, _glitterEffect != null);
         if (_glitterEffect != null) _glitterEffect.Emitting = _fallingGlitter.value;
 
+        _options.style.display = hasOptions ? DisplayStyle.Flex : DisplayStyle.None;
         _view.SetSelectedEffect(index);
     }
 
@@ -209,18 +207,9 @@ public sealed class AppController : MonoBehaviour
         _silhouette.Brightness = Mathf.Lerp(_silhouette.Brightness, preset.RimBrightness, t);
     }
 
-    void OnSourceSelected(int index)
-    {
-        _source.Select(index);
-        _view.SetSelectedSource(_source.SelectedIndex);
-    }
-
-    // Drop the previous source's preview as well as its matte, so neither
-    // stays on screen while the new stream starts.
     void OnResetRequested()
     {
         _pendingFrame = null;
-        _view.SetCameraPreview(null);
         _generator.Reset();
         _silhouette.ResetHistory();
         ClearTexture(_matte);

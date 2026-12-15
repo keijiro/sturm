@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Sturm.Common;
 using Sturm.Dashboard;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -58,8 +59,6 @@ public sealed class RetroController : MonitorController
     VisualElement _stage;
     protected override bool ColorModels => _colorMode.value;
     RetroConfetti _confetti;
-    VisualElement _effects;
-    protected override VisualElement EffectControls => _effects;
 
     // One layout point is one desktop pixel, including Painter2D strokes.
     [SerializeField] Vector2Int _resolution = new(640, 360);
@@ -83,14 +82,15 @@ public sealed class RetroController : MonitorController
         GetComponent<PanelRenderer>().RegisterUIReloadCallback(BindDisplay);
         _dance = new Toggle { text = "Dance" };
         _confettiToggle = new Toggle { text = "Confetti" };
-        _effects = new VisualElement();
-        _colorMode = new Toggle { text = "Color Mode" };
+        _colorMode = new Toggle { text = "Color" };
         _colorMode.RegisterValueChangedCallback(evt => SetColorMode(evt.newValue));
-        _effects.Add(_colorMode);
-        _effects.Add(_dance);
-        _effects.Add(_confettiToggle);
-        Controls.SetEffects(new[] { "Winta", "Brand New", "Switch Window (Space)" }, "CUE");
-        Controls.EffectSelected += OnCue;
+        EffectControls = new[]
+        {
+            AppView.ControlGroup("CUE (SPACE)", new Button(QueueWindow) { text = "Switch" }),
+            AppView.ControlGroup("OPTIONS", _colorMode, _dance, _confettiToggle)
+        };
+        Controls.SetEffects(new[] { "Winta", "Brand New" }, "DESKTOP");
+        Controls.EffectSelected += OpenDesktop;
         base.OnEnable();
     }
 
@@ -121,7 +121,7 @@ public sealed class RetroController : MonitorController
 
     protected override void OnDisable()
     {
-        Controls.EffectSelected -= OnCue;
+        Controls.EffectSelected -= OpenDesktop;
         base.OnDisable();
         GetComponent<PanelRenderer>().UnregisterUIReloadCallback(BindDisplay);
         if (_display is { resourcesReleased: false }) _display.image = null;
@@ -256,7 +256,7 @@ public sealed class RetroController : MonitorController
             _minute = now.Minute;
         }
 
-        if (Keyboard.current?.spaceKey.wasPressedThisFrame == true) _pendingCues++;
+        if (Keyboard.current?.spaceKey.wasPressedThisFrame == true) QueueWindow();
         if (_zoomWindow != null) UpdateZoom();
         if (_zoomWindow == null && _startupWindows.Count > 0)
         {
@@ -277,14 +277,14 @@ public sealed class RetroController : MonitorController
         }
     }
 
-    void OnCue(int index)
+    void QueueWindow()
+    {
+        if (_started) _pendingCues++;
+    }
+
+    void OpenDesktop(int index)
     {
         if (_desktop == null) return;
-        if (index == 2)
-        {
-            if (_started) _pendingCues++;
-            return;
-        }
 
         // A new opening cue supersedes any window animation already in flight.
         _zoomWindow = null;

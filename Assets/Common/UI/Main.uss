@@ -51,7 +51,7 @@
 }
 .scene-bar > .caption { margin-right: 14px; }
 #scenes { flex-grow: 1; flex-basis: 0; min-width: 0; }
-#scenes Button { flex-basis: 96px; -unity-text-align: middle-center; }
+#scenes Button { flex-basis: 0; white-space: nowrap; -unity-text-align: middle-center; }
 
 .sidebar {
     width: 220px;
@@ -67,7 +67,10 @@
     border-bottom-color: var(--line);
 }
 .section > .caption { margin: 0 1px 8px; }
-#scenes, #effects { flex-direction: row; flex-wrap: wrap; margin: -2px; }
+#effectSection { padding-top: 0; }
+#effectSection .caption { margin: 14px 1px 8px; }
+#scenes, .control-grid { flex-direction: row; margin: -2px; }
+.control-grid { flex-wrap: wrap; }
 
 /*
 Buttons and toggles share one shape. A selected scene or effect is a
@@ -93,7 +96,11 @@ operator reads every active state from the same fill.
     white-space: normal;
     -unity-text-align: middle-left;
 }
-.sidebar Button { flex-basis: 45%; }
+.control-grid Button, .control-grid Toggle {
+    flex-grow: 0;
+    width: 48%;
+    margin: 2px 1%;
+}
 .console Button:hover, .section Toggle:hover > .unity-toggle__input {
     background-color: var(--hover);
 }
@@ -108,7 +115,6 @@ operator reads every active state from the same fill.
 }
 .section Toggle:checked:hover > .unity-toggle__input { background-color: var(--lit-hover); }
 
-.section Toggle { margin: 6px 0 0; }
 .section Toggle > .unity-toggle__input { flex-grow: 1; align-items: center; }
 .section Toggle .unity-toggle__checkmark { display: none; }
 .section Toggle .unity-toggle__text {

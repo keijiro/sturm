@@ -31,7 +31,7 @@ InputSource ─▶ MatteGenerator (RVM) ─▶ Silhouette ─▶ ParticleEffect 
   differences in look and behavior are expressed as parameters of a
   `ParticleProfile` asset.
 - **EffectPreset** (`VFX/Runtime/App`) — The unit of selection. It runs its child
-  ParticleEffects together as layers (e.g. Constellation = points + shapes) and
+  ParticleEffects together as layers (e.g. Prism = points + shapes) and
   sets the rim light color of the silhouette.
 - **CameraDrift** (`Common/Camera`) — A camera that keeps looking at the origin
   while drifting slightly with noise.

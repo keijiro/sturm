@@ -20,10 +20,10 @@ public sealed class InputSource : MonoBehaviour
     // Raised when downstream state must be discarded: on a source switch and
     // when a video loops back to its first frame.
     public event Action ResetRequested;
+    public event Action<Texture> FrameReady;
 
     public IReadOnlyList<string> SourceNames => _sourceNames;
     public int SelectedIndex => _selectedIndex;
-    public bool IsCameraActive => _currentIndex >= 0 && _sources[_currentIndex].Kind == SourceKind.Camera;
     public string StatusMessage { get; private set; }
 
     public void Initialize()
@@ -87,6 +87,9 @@ public sealed class InputSource : MonoBehaviour
             _videoFrameReady = false;
         }
 
+        // Share the oriented frame with the console. A second read would
+        // consume the VideoPlayer frame flag or repeat the camera blit.
+        FrameReady?.Invoke(texture);
         return true;
     }
 
@@ -122,6 +125,8 @@ public sealed class InputSource : MonoBehaviour
     int _generation;
     int _videoGeneration = -1;
     bool _videoFrameReady;
+
+    bool IsCameraActive => _currentIndex >= 0 && _sources[_currentIndex].Kind == SourceKind.Camera;
 
     static List<SourceEntry> EnumerateSources()
     {

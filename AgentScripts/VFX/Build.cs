@@ -96,7 +96,7 @@ public static class Build
             p.StrayBrightness = 0.04f;
         });
 
-        // Sparse polygon outlines drifting upward, layered over Constellation Dust
+        // Sparse polygon outlines drifting upward, layered over Prism Dust
         var geometry = Profile("Geometry", p =>
         {
             p.Capacity = 1 << 12;
@@ -396,10 +396,10 @@ public static class Build
         var effects = new GameObject("Effects").transform;
         var meteors = MeteorProfile();
         var nebulaLight = new Color32(0x70, 0x90, 0xff, 0xff);
-        var constellationDust = Profile("Constellation Dust", p =>
+        var prismDust = Profile("Prism Dust", p =>
         {
             EditorUtility.CopySerialized(profiles.stardust, p);
-            p.name = "Constellation Dust";
+            p.name = "Prism Dust";
             p.Capacity = 1 << 20;
             p.EmissionRate = 160000;
             p.RimBias = 1;
@@ -420,26 +420,26 @@ public static class Build
         var stardust = Preset("Stardust", effects, emitter,
                               new Color32(0x8a, 0xb2, 0xcc, 0xff), 1.5f,
                               profiles.stardust);
-        var constellation = Preset("Constellation", effects, emitter,
-                                   new Color32(0xa0, 0xa8, 0xd8, 0xff), 1.5f,
-                                   constellationDust, profiles.geometry);
-        var horizontal = constellation.GetComponentInChildren<ParticleEffect>().gameObject.AddComponent<SpeedLines>();
+        var prism = Preset("Prism", effects, emitter,
+                           new Color32(0xa0, 0xa8, 0xd8, 0xff), 1.5f,
+                           prismDust, profiles.geometry);
+        var horizontal = prism.GetComponentInChildren<ParticleEffect>().gameObject.AddComponent<SpeedLines>();
         horizontal.Horizontal = true;
         horizontal.Count = 32;
         horizontal.Length = 0.5f;
         AssignShaders(horizontal, ("_shader", Root + "/Runtime/Particles/SpeedLines.shader"));
         var presets = new[]
         {
-            stardust,
-            constellation,
-            Preset("Ash", effects, emitter, new Color32(0xc8, 0xc8, 0xc8, 0xff), 1.2f,
-                   profiles.ash),
             Preset("Nebula", effects, emitter, nebulaLight, 1.5f,
                    profiles.nebula, meteors, DustProfile()),
+            Preset("Ash", effects, emitter, new Color32(0xc8, 0xc8, 0xc8, 0xff), 1.2f,
+                   profiles.ash),
             Preset("Ember", effects, emitter, new Color32(0xff, 0x9a, 0x50, 0xff), 1.5f,
                    profiles.ember),
             Preset("Gold", effects, emitter, new Color32(0xff, 0xc6, 0x55, 0xff), 1.5f,
                    GoldProfile(profiles.nebula), DustProfile(), FallingGlitterProfile()),
+            stardust,
+            prism,
             Preset("Plume", effects, emitter, new Color32(0x56, 0xd7, 0xff, 0xff), 2.3f,
                    PlumeProfiles())
         };
