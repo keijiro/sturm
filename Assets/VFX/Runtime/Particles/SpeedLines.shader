@@ -6,6 +6,7 @@ HLSLINCLUDE
 #include "ParticleCommon.hlsl"
 
 float4 _Flight; // elapsed flights, flights since stop, length, width at 1080p
+float _Rush;
 float3 _Origin;
 float3 _Direction;
 float3 _Tint;
@@ -28,17 +29,25 @@ void VertLine(uint vertexID : SV_VertexID,
     seed = PcgHash(seed ^ PcgHash((uint)phase));
     float angle = NextRandom(seed) * TWO_PI;
     float2 axis = float2(cos(angle), sin(angle));
-    float radius = lerp(0.12, 0.95, NextRandom(seed));
-    float span = _Flight.z * lerp(0.5, 1, NextRandom(seed));
+    // Keep a clear cylinder around the world Z axis as the camera orbits.
+    float2 spread = lerp(float2(0.7, 0.7), float2(2.9, 2.25), NextRandom(seed));
+
+    // Keep the tip's path independent of the changing tail length.
+    // A fixed exposure gives faster lanes proportionally longer trails.
+    float span = _Flight.z * _Rush * (rate / 1.6);
 
     // Cross the emitter plane along the same world-space acceleration
     // as the sparks. Start behind the silhouette and carry the tail
     // beyond the camera even at the far end of its orbit.
-    const float travel = 3.6;
-    float3 lane = _Origin + float3(axis * radius, 0);
-    float3 tip = lane + _Direction * (age * (1 + span) * travel - 1.25);
-    float4 a = TransformWorldToHClip(tip - _Direction * (span * travel));
-    float4 b = TransformWorldToHClip(tip);
+    const float startDepth = 3;
+    const float travel = startDepth + 2.35;
+    float3 spawn = float3(axis * spread, _Origin.z + startDepth);
+    float4 start = TransformWorldToHClip(spawn);
+    float4 path = mul(UNITY_MATRIX_VP, float4(_Direction * travel, 0));
+
+    float progress = age * (1 + _Flight.z);
+    float4 a = start + path * max(0, progress - span);
+    float4 b = start + path * progress;
 
     // Form the projected tangent without dividing by either endpoint's
     // w. The GPU can then clip a line crossing the eye without flipping
@@ -53,7 +62,7 @@ void VertLine(uint vertexID : SV_VertexID,
     outPosition = lerp(a, b, head);
     outPosition.xy += normal * offset * 2 * outPosition.w / _ScaledScreenParams.xy;
     outCoord = float3(head, offset, width);
-    outLight = smoothstep(0, 0.35, age) * lerp(0.25, 1.8, pow(NextRandom(seed), 3));
+    outLight = smoothstep(0, 0.2, age) * lerp(0.25, 1.8, pow(NextRandom(seed), 3));
 }
 
 float4 FragLine(float4 position : SV_Position,

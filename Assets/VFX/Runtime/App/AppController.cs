@@ -15,8 +15,6 @@ public sealed class AppController : MonoBehaviour
     [SerializeField] InputSource _source = null;
     [SerializeField] MatteGenerator _generator = null;
     [SerializeField] Silhouette _silhouette = null;
-    [SerializeField] ParticleEffect _stardust = null;
-    [SerializeField] ParticleEffect _stardustRush = null;
     [SerializeField] EffectPreset[] _presets = null;
     [SerializeField] AppView _view = null;
 
@@ -127,7 +125,7 @@ public sealed class AppController : MonoBehaviour
     RenderTexture _matte;
     Texture _pendingFrame;
     Toggle _rush;
-    bool _stardustSelected;
+    ParticleEffect _stardust;
     float _rushProgress;
     Toggle _fallingGlitter;
     ParticleEffect _glitterEffect;
@@ -161,8 +159,8 @@ public sealed class AppController : MonoBehaviour
         var layers = _selectedPreset != null
                    ? _selectedPreset.GetComponentsInChildren<ParticleEffect>()
                    : System.Array.Empty<ParticleEffect>();
-        _stardustSelected = layers.Contains(_stardustRush);
-        _rush.style.display = _stardustSelected ? DisplayStyle.Flex : DisplayStyle.None;
+        _stardust = layers.FirstOrDefault(e => e.RushProfile != null);
+        _rush.style.display = _stardust != null ? DisplayStyle.Flex : DisplayStyle.None;
         UpdateStardust(0);
 
         _dustEffect = layers.FirstOrDefault(e => e.Profile != null && e.Profile.Emitter == ParticleEmitter.Dust);
@@ -180,19 +178,12 @@ public sealed class AppController : MonoBehaviour
         _view.SetSelectedEffect(index);
     }
 
-    // The two populations have different lifetimes. Keep both emitting
-    // through the fade so its duration doesn't depend on which one is
-    // dying out. Reverse along the same curve if the cue changes again.
     void UpdateStardust(float dt)
     {
-        if (!_stardustSelected) return;
+        if (_stardust == null) return;
         const float duration = 1;
         _rushProgress = Mathf.MoveTowards(_rushProgress, _rush.value ? 1 : 0, dt / duration);
-        var mix = Mathf.SmoothStep(0, 1, _rushProgress);
-        _stardust.IntensityScale = 1 - mix;
-        _stardustRush.IntensityScale = mix;
-        _stardust.Emitting = _rushProgress < 1;
-        _stardustRush.Emitting = _rushProgress > 0;
+        _stardust.Rush = Mathf.SmoothStep(0, 1, _rushProgress);
     }
 
     void UpdateRimLight()

@@ -14,6 +14,7 @@ public sealed class SpeedLines : MonoBehaviour
     [field:SerializeField, Min(0.1f)]
     public float Speed { get; set; } = 2.5f;
 
+    // Longest trail at full speed, as a fraction of the flight distance
     [field:SerializeField, Range(0, 1)]
     public float Length { get; set; } = 0.64f;
 
@@ -26,14 +27,14 @@ public sealed class SpeedLines : MonoBehaviour
 
     [SerializeField, HideInInspector] Shader _shader = null;
 
-    ParticleEffect _rush;
+    ParticleEffect _effect;
     Material _material;
     float _time;
     float _stopTime;
 
     void OnEnable()
     {
-        _rush = GetComponent<ParticleEffect>();
+        _effect = GetComponent<ParticleEffect>();
         _time = 0;
         _stopTime = -1;
     }
@@ -46,20 +47,21 @@ public sealed class SpeedLines : MonoBehaviour
 
     void LateUpdate()
     {
-        // On a preset change the Rush mix freezes. Let the last flights
+        // On a preset change the Rush speed freezes. Let the last flights
         // finish but skip any line born after the cut.
-        if (!_rush.Emitting && (_time - _stopTime >= 1 || _rush.IntensityScale <= 0)) return;
-        _time += Time.deltaTime * Speed;
-        if (_rush.Emitting) _stopTime = _time;
-        if (_rush.IntensityScale <= 0 || _shader == null) return;
+        if (_effect.Rush <= 0 || _effect.RushProfile == null || _shader == null) return;
+        if (!_effect.Emitting && _time - _stopTime >= 1) return;
+        _time += Time.deltaTime * Speed * _effect.Rush;
+        if (_effect.Emitting) _stopTime = _time;
 
         if (_material == null)
             _material = new Material(_shader) { hideFlags = HideFlags.DontSave };
 
         _material.SetVector("_Flight", new Vector4(_time, _time - _stopTime, Length, Width));
-        _material.SetVector("_Origin", _rush.Source.transform.position);
-        _material.SetVector("_Direction", _rush.Profile.Gravity.normalized);
-        _material.SetColor("_Tint", Tint.linear * _rush.IntensityScale);
+        _material.SetVector("_Origin", _effect.Source.transform.position);
+        _material.SetVector("_Direction", _effect.RushProfile.Gravity.normalized);
+        _material.SetFloat("_Rush", _effect.Rush);
+        _material.SetColor("_Tint", Tint.linear);
 
         var rp = new RenderParams(_material)
         {

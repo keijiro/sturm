@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 966a3b075f0944a2d912c5e8b4635415, type: 3}
   m_Name: Stardust
   m_EditorClassIdentifier: Sturm.Vfx::Sturm.Vfx.ParticleProfile
-  <Capacity>k__BackingField: 262144
-  <EmissionRate>k__BackingField: 40000
-  <RimBias>k__BackingField: 1
+  <Capacity>k__BackingField: 524288
+  <EmissionRate>k__BackingField: 80000
+  <RimBias>k__BackingField: 0.975
   <Thickness>k__BackingField: 0.15
   <Lifetime>k__BackingField: 4
   <LifetimeRandomness>k__BackingField: 0.6

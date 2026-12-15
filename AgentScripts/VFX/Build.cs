@@ -57,9 +57,9 @@ public static class Build
         // Fine white dust peeling off the outline and rising
         var stardust = Profile("Stardust", p =>
         {
-            p.Capacity = 1 << 18;
-            p.EmissionRate = 40000;
-            p.RimBias = 1;
+            p.Capacity = 1 << 19;
+            p.EmissionRate = 80000;
+            p.RimBias = 0.975f;
             p.Thickness = 0.15f;
             p.Lifetime = 4;
             p.LifetimeRandomness = 0.6f;
@@ -96,7 +96,7 @@ public static class Build
             p.StrayBrightness = 0.04f;
         });
 
-        // Sparse polygon outlines drifting upward, layered over Stardust
+        // Sparse polygon outlines drifting upward, layered over Constellation Dust
         var geometry = Profile("Geometry", p =>
         {
             p.Capacity = 1 << 12;
@@ -396,6 +396,14 @@ public static class Build
         var effects = new GameObject("Effects").transform;
         var meteors = MeteorProfile();
         var nebulaLight = new Color32(0x70, 0x90, 0xff, 0xff);
+        var constellationDust = Profile("Constellation Dust", p =>
+        {
+            EditorUtility.CopySerialized(profiles.stardust, p);
+            p.name = "Constellation Dust";
+            p.Capacity = 1 << 18;
+            p.EmissionRate = 40000;
+            p.RimBias = 1;
+        });
         var rush = Profile("Stardust Rush", p =>
         {
             EditorUtility.CopySerialized(profiles.stardust, p);
@@ -411,12 +419,12 @@ public static class Build
         });
         var stardust = Preset("Stardust", effects, emitter,
                               new Color32(0x8a, 0xb2, 0xcc, 0xff), 1.5f,
-                              profiles.stardust, rush);
+                              profiles.stardust);
         var presets = new[]
         {
             stardust,
             Preset("Constellation", effects, emitter, new Color32(0xa0, 0xa8, 0xd8, 0xff), 1.5f,
-                   profiles.stardust, profiles.geometry),
+                   constellationDust, profiles.geometry),
             Preset("Ash", effects, emitter, new Color32(0xc8, 0xc8, 0xc8, 0xff), 1.2f,
                    profiles.ash),
             Preset("Nebula", effects, emitter, nebulaLight, 1.5f,
@@ -436,12 +444,9 @@ public static class Build
         so.FindProperty("_generator").objectReferenceValue = generator;
         so.FindProperty("_silhouette").objectReferenceValue = emitter;
         so.FindProperty("_view").objectReferenceValue = view;
-        var layers = stardust.GetComponentsInChildren<ParticleEffect>();
-        so.FindProperty("_stardust").objectReferenceValue =
-            layers.Single(e => e.Profile == profiles.stardust);
-        var rushLayer = layers.Single(e => e.Profile == rush);
-        so.FindProperty("_stardustRush").objectReferenceValue = rushLayer;
-        var lines = rushLayer.gameObject.AddComponent<SpeedLines>();
+        var dust = stardust.GetComponentInChildren<ParticleEffect>();
+        dust.RushProfile = rush;
+        var lines = dust.gameObject.AddComponent<SpeedLines>();
         AssignShaders(lines, ("_shader", Root + "/Runtime/Particles/SpeedLines.shader"));
         var list = so.FindProperty("_presets");
         list.arraySize = presets.Length;

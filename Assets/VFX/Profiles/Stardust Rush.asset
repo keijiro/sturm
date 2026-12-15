@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Sturm.Vfx::Sturm.Vfx.ParticleProfile
   <Capacity>k__BackingField: 524288
   <EmissionRate>k__BackingField: 320000
-  <RimBias>k__BackingField: 1
+  <RimBias>k__BackingField: 0.975
   <Thickness>k__BackingField: 0.15
   <Lifetime>k__BackingField: 1.5
   <LifetimeRandomness>k__BackingField: 0.35

@@ -15,6 +15,13 @@ public sealed class ParticleEffect : MonoBehaviour
     [field:SerializeField]
     public ParticleProfile Profile { get; set; }
 
+    // Optional second set of motion, emission and focus parameters.
+    // The original profile still supplies the shape and color.
+    [field:SerializeField]
+    public ParticleProfile RushProfile { get; set; }
+
+    public float Rush { get; set; }
+
     [field:SerializeField]
     public Silhouette Source { get; set; }
 
@@ -26,11 +33,9 @@ public sealed class ParticleEffect : MonoBehaviour
     // True once emission has stopped and every particle has expired. The
     // effect then skips both simulation and drawing.
     public bool IsIdle => Profile == null || _capacity == 0 ||
-        (!Emitting && _idleTime > Profile.Lifetime);
+        (!Emitting && _idleTime > Mathf.Max(Profile.Lifetime, Target.Lifetime));
 
     public bool SpawnMeteors { get; set; } = true;
-
-    public float IntensityScale { get; set; } = 1;
 
     public int Capacity => _capacity;
 
@@ -54,7 +59,7 @@ public sealed class ParticleEffect : MonoBehaviour
         _idleTime = Emitting ? 0 : _idleTime + dt;
 
         Simulate(dt);
-        if (IntensityScale > 0) Draw();
+        Draw();
     }
 
     void OnDisable() => ReleaseResources();
@@ -62,6 +67,8 @@ public sealed class ParticleEffect : MonoBehaviour
     void OnDestroy() => ReleaseResources();
 
     // Private members
+
+    ParticleProfile Target => RushProfile != null ? RushProfile : Profile;
 
     const int GradientWidth = 128;
     const int EmitThreads = 64;
@@ -120,10 +127,13 @@ public sealed class ParticleEffect : MonoBehaviour
                 filterMode = FilterMode.Bilinear
             };
 
-        if (_particles != null && _capacity == Profile.Capacity) return;
+        // Resizing clears the buffer, so reserve both endpoints' capacity
+        // before the first cue and keep the same slots throughout the ramp.
+        var capacity = Mathf.Max(Profile.Capacity, Target.Capacity);
+        if (_particles != null && _capacity == capacity) return;
 
         _particles?.Dispose();
-        _capacity = Profile.Capacity;
+        _capacity = capacity;
         _particles = new GraphicsBuffer
           (GraphicsBuffer.Target.Structured, _capacity, ParticleStride);
         _head = 0;
@@ -155,7 +165,11 @@ public sealed class ParticleEffect : MonoBehaviour
         // set again before each dispatch.
         _compute.SetInt(ShaderIDs.Capacity, _capacity);
         _compute.SetFloat(ShaderIDs.DeltaTime, dt);
-        _compute.SetFloat(ShaderIDs.DragFactor, Mathf.Exp(-p.Drag * dt));
+        var drag = Mathf.Lerp(p.Drag, Target.Drag, Rush);
+        _compute.SetFloat(ShaderIDs.DragFactor, Mathf.Exp(-drag * dt));
+        Vector4 motion = (Target.Gravity - p.Gravity) * Rush;
+        motion.w = drag;
+        _compute.SetVector(ShaderIDs.RushMotion, motion);
         _compute.SetVector(ShaderIDs.Gravity, p.Gravity);
         _compute.SetFloat(ShaderIDs.NoiseFrequency, p.NoiseFrequency);
         _compute.SetFloat(ShaderIDs.NoiseAmplitude, p.NoiseAmplitude);
@@ -193,7 +207,7 @@ public sealed class ParticleEffect : MonoBehaviour
         }
 
         if (meteors) AdvanceMeteors(dt);
-        _emitRemainder += p.EmissionRate * dt;
+        _emitRemainder += Mathf.Lerp(p.EmissionRate, Target.EmissionRate, Rush) * dt;
         var count = Mathf.Min((int)_emitRemainder, _capacity);
         _emitRemainder -= (int)_emitRemainder;
         if (count == 0) return;
@@ -230,7 +244,9 @@ public sealed class ParticleEffect : MonoBehaviour
         {
             _compute.SetMatrix(ShaderIDs.EmitterMatrix, transform.localToWorldMatrix);
         }
-        _compute.SetVector(ShaderIDs.Lifetime, new Vector2(p.Lifetime, p.LifetimeRandomness));
+        var life = Mathf.Lerp(p.Lifetime, Target.Lifetime, Rush);
+        var randomness = Mathf.Lerp(p.LifetimeRandomness, Target.LifetimeRandomness, Rush);
+        _compute.SetVector(ShaderIDs.Lifetime, new Vector2(life, randomness));
         _compute.SetVector(ShaderIDs.InitialVelocity, p.InitialVelocity);
         _compute.SetFloat(ShaderIDs.InitialSpread, p.InitialSpread);
         _compute.SetFloat(ShaderIDs.NormalSpeed, p.NormalSpeed);
@@ -257,7 +273,7 @@ public sealed class ParticleEffect : MonoBehaviour
         _material.SetFloat(ShaderIDs.SourceAdd, p.SourceAdd);
         _material.SetVector(ShaderIDs.LightHue, LightHue());
         _material.SetFloat(ShaderIDs.LightTint, colors.LightTint);
-        _material.SetFloat(ShaderIDs.Intensity, p.Intensity * IntensityScale);
+        _material.SetFloat(ShaderIDs.Intensity, p.Intensity);
         _material.SetFloat(ShaderIDs.IntensityRandomness, p.IntensityRandomness);
         _material.SetFloat(ShaderIDs.Twinkle, p.Twinkle);
         _material.SetFloat(ShaderIDs.TwinkleRate, p.TwinkleRate);
@@ -267,8 +283,8 @@ public sealed class ParticleEffect : MonoBehaviour
         _material.SetFloat(ShaderIDs.SparkleRays, p.SparkleRays);
         _material.SetFloat(ShaderIDs.PointRadius, p.PointRadius);
         _material.SetFloat(ShaderIDs.SizeRandomness, p.SizeRandomness);
-        _material.SetFloat(ShaderIDs.Aperture, p.Aperture);
-        _material.SetFloat(ShaderIDs.MaxCoc, p.MaxCoc);
+        _material.SetFloat(ShaderIDs.Aperture, Mathf.Lerp(p.Aperture, Target.Aperture, Rush));
+        _material.SetFloat(ShaderIDs.MaxCoc, Mathf.Lerp(p.MaxCoc, Target.MaxCoc, Rush));
         _material.SetVector(ShaderIDs.FocusPoint, focus);
         _material.SetFloat(ShaderIDs.FocusOffset, p.FocusOffset);
         _material.SetFloat(ShaderIDs.StrayRatio, p.StrayRatio);
@@ -362,6 +378,7 @@ public sealed class ParticleEffect : MonoBehaviour
         public static readonly int ColorMap = Shader.PropertyToID("_ColorMap");
         public static readonly int DeltaTime = Shader.PropertyToID("_DeltaTime");
         public static readonly int DragFactor = Shader.PropertyToID("_DragFactor");
+        public static readonly int RushMotion = Shader.PropertyToID("_RushMotion");
         public static readonly int Gravity = Shader.PropertyToID("_Gravity");
         public static readonly int NoiseFrequency = Shader.PropertyToID("_NoiseFrequency");
         public static readonly int NoiseAmplitude = Shader.PropertyToID("_NoiseAmplitude");

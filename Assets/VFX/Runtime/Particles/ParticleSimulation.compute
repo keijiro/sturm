@@ -50,6 +50,7 @@ SamplerState linear_clamp_sampler;
 float _DeltaTime;
 float _DragFactor;
 float3 _Gravity;
+float4 _RushMotion; // xyz: additional acceleration, w: drag per second
 float _NoiseFrequency;
 float _NoiseAmplitude;
 uint _NoiseOctaves;
@@ -237,7 +238,19 @@ void Update(uint id : SV_DispatchThreadID)
 
     p.velocity += (flow * _NoiseAmplitude + _Gravity) * _DeltaTime;
     p.velocity *= _DragFactor;
-    p.position += p.velocity * _DeltaTime;
+    // Keep the drift velocity intact. Integrate the extra acceleration
+    // over each particle's age with exponential drag, then scale that
+    // motion with the cue. Removing the cue also removes the accumulated
+    // forward speed without pulling particles back to their old positions.
+    float3 velocity = p.velocity;
+    if (any(_RushMotion.xyz != 0))
+    {
+        float age = p.age + _DeltaTime;
+        float drag = _RushMotion.w;
+        float duration = drag > 1e-5 ? (1 - exp(-drag * age)) / drag : age;
+        velocity += _RushMotion.xyz * duration;
+    }
+    p.position += velocity * _DeltaTime;
     if (IsStray(p, _StrayRatio)) p.position += StrayDrift(p) * _DeltaTime;
     p.age += _DeltaTime;
 
