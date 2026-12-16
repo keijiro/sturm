@@ -1,6 +1,7 @@
 using Rvm.CoreML;
 using Sturm.Common;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace Sturm.Disco {
@@ -16,6 +17,8 @@ public sealed class DiscoController : MonoBehaviour
 
     Texture _pendingFrame;
     MaterialPropertyBlock _properties;
+    ClubAnimation _club;
+    Toggle _confettiToggle;
 
     void OnEnable()
     {
@@ -24,20 +27,26 @@ public sealed class DiscoController : MonoBehaviour
         _source.Initialize();
         _source.ResetRequested += ResetInput;
         _stageCamera.Cut();
-        var club = GetComponent<ClubAnimation>();
-        var cut = new Button(() =>
+        _club = GetComponent<ClubAnimation>();
+        var cut = new Button(CutCamera) { text = "Camera Cut (Z)" };
+        _confettiToggle = new Toggle
         {
-            _stageCamera.Cut(5.5f);
-            club.CutCamera();
-        }) { text = "Camera Cut" };
-        var confetti = new Toggle { text = "Confetti", value = _confetti.emission.enabled };
-        confetti.RegisterValueChangedCallback(evt =>
+            text = "Confetti (X)",
+            value = _confetti.emission.enabled
+        };
+        _confettiToggle.RegisterValueChangedCallback(evt =>
         {
             var emission = _confetti.emission;
             emission.enabled = evt.newValue;
         });
-        _controls.Initialize(_source, AppView.ControlGroup("OPTIONS", cut, confetti));
+        _controls.Initialize(_source, AppView.ControlGroup("OPTIONS", cut, _confettiToggle));
         _source.Select(_source.SelectedIndex);
+    }
+
+    void CutCamera()
+    {
+        _stageCamera.Cut(5.5f);
+        _club.CutCamera();
     }
 
     void ResetInput()
@@ -56,6 +65,11 @@ public sealed class DiscoController : MonoBehaviour
 
     void Update()
     {
+        var keyboard = Keyboard.current;
+        if (keyboard?.zKey.wasPressedThisFrame == true) CutCamera();
+        if (keyboard?.xKey.wasPressedThisFrame == true)
+            _confettiToggle.value = !_confettiToggle.value;
+
         if (_source.TryGetFrame(out var frame)) _pendingFrame = frame;
         if (_pendingFrame != null && _matting.Process(_pendingFrame))
         {

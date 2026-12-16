@@ -3,6 +3,7 @@
   "rootNamespace": "Sturm.Disco",
   "references": [
     "Sturm.Common",
-    "Rvm.CoreML.Runtime"
+    "Rvm.CoreML.Runtime",
+    "Unity.InputSystem"
   ]
 }
