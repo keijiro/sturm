@@ -55,9 +55,10 @@ public sealed class RetroController : MonitorController
     bool _started;
     int _minute;
     int _pendingCues;
-    Toggle _dance, _confettiToggle, _colorMode;
+    Toggle _dance, _confettiToggle;
+    bool _colorMode;
     VisualElement _stage;
-    protected override bool ColorModels => _colorMode.value;
+    protected override bool ColorModels => _colorMode;
     RetroConfetti _confetti;
 
     // One layout point is one desktop pixel, including Painter2D strokes.
@@ -80,14 +81,12 @@ public sealed class RetroController : MonitorController
         _desktopSettings = _desktopRenderer.panelSettings;
         ResizeScreen();
         GetComponent<PanelRenderer>().RegisterUIReloadCallback(BindDisplay);
-        _dance = new Toggle { text = "Dance" };
-        _confettiToggle = new Toggle { text = "Confetti" };
-        _colorMode = new Toggle { text = "Color" };
-        _colorMode.RegisterValueChangedCallback(evt => SetColorMode(evt.newValue));
+        _dance = new Toggle { text = "Dance (X)" };
+        _confettiToggle = new Toggle { text = "Confetti (C)" };
         EffectControls = new[]
         {
-            AppView.ControlGroup("CUE (SPACE)", new Button(QueueWindow) { text = "Switch" }),
-            AppView.ControlGroup("OPTIONS", _colorMode, _dance, _confettiToggle)
+            AppView.ControlGroup("CUE", new Button(QueueWindow) { text = "Switch (Z)" }),
+            AppView.ControlGroup("OPTIONS", _dance, _confettiToggle)
         };
         Controls.SetEffects(new[] { "Winta", "Brand New" }, "DESKTOP");
         Controls.EffectSelected += OpenDesktop;
@@ -138,7 +137,7 @@ public sealed class RetroController : MonitorController
         _stage = stage;
         _desktop = stage.Q("windows");
         _confetti = new RetroConfetti();
-        SetColorMode(_colorMode.value);
+        SetColorMode(_colorMode);
         stage.Q("desktop").Insert(0, _confetti);
         _driveIcon = stage.Q(className: "disk-icon");
         _zoom = stage.Q("zoom");
@@ -154,8 +153,9 @@ public sealed class RetroController : MonitorController
 
     void SetColorMode(bool enabled)
     {
-        _stage?.EnableInClassList("color-mode", enabled);
-        if (_confetti != null) _confetti.ColorMode = enabled;
+        _colorMode = enabled;
+        _stage.EnableInClassList("color-mode", enabled);
+        _confetti.ColorMode = enabled;
     }
 
     void Open(RetroWindow window, Vector2 offset)
@@ -248,6 +248,12 @@ public sealed class RetroController : MonitorController
     {
         ResizeScreen();
         if (!_started) return;
+        var keyboard = Keyboard.current;
+        if (keyboard?.zKey.wasPressedThisFrame == true) QueueWindow();
+        if (keyboard?.xKey.wasPressedThisFrame == true) _dance.value = !_dance.value;
+        if (keyboard?.cKey.wasPressedThisFrame == true)
+            _confettiToggle.value = !_confettiToggle.value;
+
         _confetti.Advance(_confettiToggle.value, Time.unscaledDeltaTime);
         var now = DateTime.Now;
         if (now.Minute != _minute)
@@ -256,7 +262,6 @@ public sealed class RetroController : MonitorController
             _minute = now.Minute;
         }
 
-        if (Keyboard.current?.spaceKey.wasPressedThisFrame == true) QueueWindow();
         if (_zoomWindow != null) UpdateZoom();
         if (_zoomWindow == null && _startupWindows.Count > 0)
         {
@@ -312,7 +317,7 @@ public sealed class RetroController : MonitorController
         _startupWindows.Enqueue(Instrument.Camera);
         _startupWindows.Enqueue(Instrument.Vu);
         _driveLabel.text = index == 0 ? "winta hd" : "brand new";
-        _colorMode.value = index == 1;
+        SetColorMode(index == 1);
         _stage.RemoveFromClassList("standby");
         _started = true;
     }
