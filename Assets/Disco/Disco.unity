@@ -7580,6 +7580,7 @@ MonoBehaviour:
   _matting: {fileID: 1454359310}
   _portrait: {fileID: 1305950693}
   _controls: {fileID: 2127444613}
+  _stageCamera: {fileID: 163807374}
   _confetti: {fileID: 320575217}
 --- !u!114 &1454359310
 MonoBehaviour:

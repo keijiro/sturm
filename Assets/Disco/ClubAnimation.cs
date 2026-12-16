@@ -25,7 +25,15 @@ public sealed class ClubAnimation : MonoBehaviour
     Vector3[] _speakerScales;
     MaterialPropertyBlock _properties;
     float _beat;
+    int _shot;
+    float _shotBeat;
     int _floorPattern;
+
+    public void CutCamera()
+    {
+        _shot = (_shot + 1) % ClubCamera.ShotCount;
+        _shotBeat = 0;
+    }
 
     void Awake()
     {
@@ -47,11 +55,10 @@ public sealed class ClubAnimation : MonoBehaviour
     void Update()
     {
         var previous = (int)_beat;
-        // Two 80-beat camera loops fit five full turns of the 32-beat reflections.
-        _beat = (_beat + Time.deltaTime * _bpm / 60) % (2 * ClubCamera.LoopBeats);
+        var beats = Time.deltaTime * _bpm / 60;
+        _beat = (_beat + beats) % 32;
+        _shotBeat = (_shotBeat + beats) % ClubCamera.LoopBeats;
         if ((int)_beat != previous) ShuffleFloor();
-
-        ClubCamera.Frame(_clubCamera, _beat % ClubCamera.LoopBeats);
 
         var phase = _beat * (2 * Mathf.PI);
         _tiles.localRotation = Quaternion.AngleAxis(_beat * 360 / 16, Vector3.up) * _tileRotation;
@@ -79,6 +86,8 @@ public sealed class ClubAnimation : MonoBehaviour
         _tubeProperties.SetFloat("_Interference", levels.y);
         _tube.SetPropertyBlock(_tubeProperties);
     }
+
+    void LateUpdate() => ClubCamera.Frame(_clubCamera, _shot, _shotBeat);
 
     void AnimateSpeakers(float low, float mid)
     {

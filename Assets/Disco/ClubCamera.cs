@@ -5,14 +5,16 @@ namespace Sturm.Disco {
 static class ClubCamera
 {
     const int ShotBeats = 16;
-    public const int LoopBeats = 5 * ShotBeats;
+    public const int ShotCount = 5;
+    public const int LoopBeats = 2 * ShotBeats;
 
     // The portrait quad fills the frustum at a fixed distance from the lens.
     // Move the camera through the room without changing its field of view.
-    public static void Frame(Transform camera, float beat)
+    public static void Frame(Transform camera, int shot, float beat)
     {
-        var shot = (int)beat / ShotBeats;
-        var t = beat / ShotBeats - shot;
+        // A shot can stay on air indefinitely. Retrace the move instead
+        // of jumping back to its starting point after sixteen beats.
+        var t = Mathf.PingPong(beat / ShotBeats, 1);
         var booth = new Vector3(0, 2.1f, 0);
         Vector3 eye, target;
 

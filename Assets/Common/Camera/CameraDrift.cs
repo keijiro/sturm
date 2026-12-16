@@ -43,11 +43,21 @@ public sealed class CameraDrift : MonoBehaviour
     [field:SerializeField]
     public uint Seed { get; set; } = 1;
 
+    // Sample the same orbit as continuous playback, holding the shot
+    // until the next cut.
+    public void Cut(float initialAngle = 0)
+    {
+        _shot = UnityEngine.Random.Range(0f, 1000f);
+        _cutAxis = UnityEngine.Random.onUnitSphere;
+        _cutAngle = math.radians(initialAngle);
+        _cutTime = Time.time;
+    }
+
     // MonoBehaviour implementation
 
     void LateUpdate()
     {
-        var t = Time.time * Frequency;
+        var t = _shot ?? Time.time * Frequency;
         var target = Target != null ? (float3)Target.position : float3.zero;
 
         var yaw = math.radians(Swing.x) * Fbm(t, 0);
@@ -63,10 +73,29 @@ public sealed class CameraDrift : MonoBehaviour
         // The orbit already points at the target. Roll around that local axis.
         var rotation = math.mul(orbit, quaternion.RotateZ(roll));
 
+        if (_shot.HasValue)
+        {
+            // Keep one local axis throughout the decay so the camera
+            // settles into the shot without changing its position.
+            var angle = _cutAngle * math.exp(-10 * (Time.time - _cutTime));
+            rotation = math.mul(rotation, quaternion.AxisAngle(_cutAxis, angle));
+
+            // At a 24.5 degree vertical FOV, 0.09 degrees moves the center
+            // about four pixels at 1080p. Apply it in camera space so the
+            // tremor doesn't grow with the distance to the subject.
+            var s = Time.time * 0.45f;
+            var shake = new float3(Fbm(s, 4), Fbm(s, 5), Fbm(s, 6));
+            rotation = math.mul(rotation, quaternion.EulerXYZ(math.radians(shake * 0.09f)));
+        }
+
         transform.SetPositionAndRotation(position, rotation);
     }
 
     // Private members
+
+    float? _shot;
+    float3 _cutAxis;
+    float _cutAngle, _cutTime;
 
     // Two octaves of simplex noise, roughly in [-1, 1]. Each channel samples
     // its own row of the 2D field.

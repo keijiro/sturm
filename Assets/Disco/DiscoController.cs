@@ -11,6 +11,7 @@ public sealed class DiscoController : MonoBehaviour
     [SerializeField] MatteGenerator _matting = null;
     [SerializeField] MeshRenderer _portrait = null;
     [SerializeField] AppView _controls = null;
+    [SerializeField] CameraDrift _stageCamera = null;
     [SerializeField] ParticleSystem _confetti = null;
 
     Texture _pendingFrame;
@@ -22,13 +23,20 @@ public sealed class DiscoController : MonoBehaviour
         _properties = new MaterialPropertyBlock();
         _source.Initialize();
         _source.ResetRequested += ResetInput;
+        _stageCamera.Cut();
+        var club = GetComponent<ClubAnimation>();
+        var cut = new Button(() =>
+        {
+            _stageCamera.Cut(5.5f);
+            club.CutCamera();
+        }) { text = "Camera Cut" };
         var confetti = new Toggle { text = "Confetti", value = _confetti.emission.enabled };
         confetti.RegisterValueChangedCallback(evt =>
         {
             var emission = _confetti.emission;
             emission.enabled = evt.newValue;
         });
-        _controls.Initialize(_source, AppView.ControlGroup("OPTIONS", confetti));
+        _controls.Initialize(_source, AppView.ControlGroup("OPTIONS", cut, confetti));
         _source.Select(_source.SelectedIndex);
     }
 
