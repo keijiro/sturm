@@ -12,17 +12,22 @@
                 <ui:VisualElement name="scenes" />
             </ui:VisualElement>
         </ui:VisualElement>
-        <ui:ScrollView class="sidebar">
-            <ui:VisualElement name="videoSection" class="section">
-                <ui:Label text="VIDEO INPUT" class="caption" />
-                <ui:DropdownField name="sourceDropdown" />
-                <ui:Image name="cameraPreview" scale-mode="ScaleToFit" picking-mode="Ignore" />
-                <ui:Label name="statusLabel" class="readout" />
+        <ui:VisualElement class="sidebar">
+            <ui:ScrollView>
+                <ui:VisualElement name="videoSection" class="section">
+                    <ui:Label text="VIDEO INPUT" class="caption" />
+                    <ui:DropdownField name="sourceDropdown" />
+                    <ui:Image name="cameraPreview" scale-mode="ScaleToFit" picking-mode="Ignore" />
+                    <ui:Label name="statusLabel" class="readout" />
+                </ui:VisualElement>
+                <ui:VisualElement name="effectSection" class="section">
+                    <ui:Label name="effectLabel" class="caption" />
+                    <ui:VisualElement name="effects" class="control-grid" />
+                </ui:VisualElement>
+            </ui:ScrollView>
+            <ui:VisualElement class="section output-bar">
+                <ui:Toggle name="ftb" text="FTB" tooltip="Fade To Black" />
             </ui:VisualElement>
-            <ui:VisualElement name="effectSection" class="section">
-                <ui:Label name="effectLabel" class="caption" />
-                <ui:VisualElement name="effects" class="control-grid" />
-            </ui:VisualElement>
-        </ui:ScrollView>
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

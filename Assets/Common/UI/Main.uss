@@ -66,6 +66,16 @@
     border-bottom-width: 1px;
     border-bottom-color: var(--line);
 }
+.sidebar > ScrollView { flex-grow: 1; flex-basis: 0; min-height: 0; }
+.output-bar {
+    flex-shrink: 0;
+    padding: 10px 12px;
+    border-bottom-width: 0;
+    border-top-width: 1px;
+    border-top-color: var(--line);
+}
+#ftb { margin: 0; }
+#ftb .unity-toggle__text { -unity-text-align: middle-center; }
 .section > .caption { margin: 0 1px 8px; }
 #effectSection { padding-top: 0; }
 #effectSection .caption { margin: 14px 1px 8px; }

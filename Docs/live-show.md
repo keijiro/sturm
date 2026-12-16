@@ -42,8 +42,13 @@ toggle to control emission. Turning it off stops new elements from spawning
 while existing ones remain visible and finish their lifetimes naturally.
 Turning it back on resumes emission.
 
+The **FTB** (Fade To Black) toggle at the bottom right fades both the
+program preview and audience picture to black in 0.5 seconds. Turning it
+off restores both pictures at the same speed. The input preview and
+controls remain live, and FTB stays on across scene changes.
+
 The scene buttons follow the enabled scenes in Build Settings. A scene change
 fades both pictures to black over 0.5 seconds, holds black while loading,
-then fades in the new scene over 0.5 seconds. Include the
-`Show Output` prefab when adding a scene and connect its `AppView` to the
-scene controller for input and effect selection.
+then fades in the new scene over 0.5 seconds unless FTB is on.
+Include the `Show Output` prefab when adding a scene and connect its
+`AppView` to the scene controller for input and effect selection.

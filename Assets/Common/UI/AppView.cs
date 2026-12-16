@@ -40,9 +40,11 @@ public sealed class AppView : MonoBehaviour
         {
             _arrivingScene = -1;
             _transitioning = true;
+            _sceneBlack = true;
             SetPictureTint(0);
             StartCoroutine(FadeIn());
         }
+        else if (_fadeToBlack) SetPictureTint(0);
 
         _effectControls = effectControls;
         _source = source;
@@ -69,6 +71,7 @@ public sealed class AppView : MonoBehaviour
     {
         StopAllCoroutines();
         _transitioning = false;
+        _sceneBlack = false;
         _pictureTint = Color.white;
         _audiencePicture = null;
         if (_audience != null) _audience.UnregisterUIReloadCallback(BindAudience);
@@ -129,13 +132,34 @@ public sealed class AppView : MonoBehaviour
     // Each scene owns its AppView. Hand the fade-in to the destination
     // so opening a scene directly still shows the picture immediately.
     static int _arrivingScene = -1;
+    static bool _fadeToBlack;
+    Toggle _ftb;
     bool _transitioning;
+    bool _sceneBlack;
     Color _pictureTint = Color.white;
     Image _previewPicture;
     Image _audiencePicture;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetTransition() => _arrivingScene = -1;
+    static void ResetTransition()
+    {
+        _arrivingScene = -1;
+        _fadeToBlack = false;
+    }
+
+    // Both cues drive one ramp so reversing a fade or changing scenes
+    // midway never resets the picture to full brightness.
+    float TargetBrightness => _sceneBlack || _fadeToBlack ? 0 : 1;
+
+    void Update()
+    {
+        var brightness = _pictureTint.r;
+        if (brightness == TargetBrightness) return;
+        SetPictureTint(Mathf.MoveTowards(brightness, TargetBrightness,
+                                        Time.unscaledDeltaTime / FadeDuration));
+    }
+
+    void OnFadeToBlackChanged(ChangeEvent<bool> change) => _fadeToBlack = change.newValue;
 
     void SwitchScene(int index)
     {
@@ -147,7 +171,8 @@ public sealed class AppView : MonoBehaviour
 
     IEnumerator FadeOutAndLoad(int index)
     {
-        yield return FadePicture(1, 0);
+        _sceneBlack = true;
+        while (_pictureTint.r > 0) yield return null;
         _arrivingScene = index;
         SceneManager.LoadSceneAsync(index);
     }
@@ -156,21 +181,10 @@ public sealed class AppView : MonoBehaviour
     {
         // Let the new scene finish its first frame at black before timing the fade.
         yield return null;
-        yield return FadePicture(0, 1);
+        _sceneBlack = false;
+        while (_pictureTint.r != TargetBrightness) yield return null;
         _transitioning = false;
         _root?.Q("scenes")?.SetEnabled(true);
-    }
-
-    IEnumerator FadePicture(float from, float to)
-    {
-        var start = Time.unscaledTimeAsDouble;
-        while (Time.unscaledTimeAsDouble - start < FadeDuration)
-        {
-            var t = (float)(Time.unscaledTimeAsDouble - start) / FadeDuration;
-            SetPictureTint(Mathf.Lerp(from, to, t));
-            yield return null;
-        }
-        SetPictureTint(to);
     }
 
     void SetPictureTint(float value)
@@ -190,6 +204,9 @@ public sealed class AppView : MonoBehaviour
         _previewPicture = root.Q<Image>("picture");
         _previewPicture.image = _picture;
         _previewPicture.tintColor = _pictureTint;
+        _ftb = root.Q<Toggle>("ftb");
+        _ftb.SetValueWithoutNotify(_fadeToBlack);
+        _ftb.RegisterValueChangedCallback(OnFadeToBlackChanged);
         var scenes = root.Q("scenes");
         scenes.Clear();
         scenes.SetEnabled(!_transitioning);
@@ -270,6 +287,8 @@ public sealed class AppView : MonoBehaviour
     void UnbindUI()
     {
         foreach (var group in _effectControls) group.RemoveFromHierarchy();
+        _ftb?.UnregisterValueChangedCallback(OnFadeToBlackChanged);
+        _ftb = null;
         _sourceDropdown?.UnregisterValueChangedCallback(OnSourceChanged);
         _root?.Q("scenes")?.Clear();
         _root?.Q("effects")?.Clear();
