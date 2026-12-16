@@ -13,19 +13,19 @@ words already in flight finish their paths. **Mori2** turns all stage effects re
 **Spiral** gives them a bluish white tint with a hint of green, including words already in flight.
 **Off**, **Rainbow** and **Mori1** use white.
 
-Press **Scan** or **Space** to sweep a monochrome halftone of
+Press **Scan** or **Z** to sweep a monochrome halftone of
 the performer up the silhouette. The band clears behind itself and leaves
 the stage after two seconds. Trigger it again to restart at the bottom.
 
 Small particles drift toward the camera at different speeds across
 the black background. The performer occludes them throughout the scan.
-Turn on **Particles** on the operator panel to start emission.
+Click **Particles** or press **C** to toggle emission.
 Turning it off lets particles already in flight finish their paths.
 
 **Slits** adds moving slits behind the performer. The low, mid
 and high bands of the default LASP input light up progressively coarser
-patterns. The effect starts enabled and can be toggled independently of
-the particles.
+patterns. The effect starts enabled. Click **Slits** or press **X** to
+toggle it independently of the particles.
 
 Each word bends and twists like a short ribbon as it approaches the
 camera. The letters follow

@@ -71,10 +71,10 @@ public sealed class WordsController : MonoBehaviour
         _controls.SetEffects(System.Array.ConvertAll(WordGroups, g => g.name), "WORDS");
         _controls.EffectSelected += SelectWordGroup;
         SelectWordGroup(WordGroups.Length - 1); // Off
-        _particles = new Toggle { text = "Particles", value = false };
-        _slits = new Toggle { text = "Slits", value = true };
-        var scan = new Button(TriggerScan) { text = "Scan" };
-        _controls.Initialize(_source, AppView.ControlGroup("CUE (SPACE)", scan),
+        _particles = new Toggle { text = "Particles (C)", value = false };
+        _slits = new Toggle { text = "Slits (X)", value = true };
+        var scan = new Button(TriggerScan) { text = "Scan (Z)" };
+        _controls.Initialize(_source, AppView.ControlGroup("CUE", scan),
                              AppView.ControlGroup("OPTIONS", _slits, _particles));
         _source.Select(_source.SelectedIndex);
     }
@@ -101,7 +101,11 @@ public sealed class WordsController : MonoBehaviour
 
     void Update()
     {
-        if (Keyboard.current?.spaceKey.wasPressedThisFrame == true) TriggerScan();
+        var keyboard = Keyboard.current;
+        if (keyboard?.zKey.wasPressedThisFrame == true) TriggerScan();
+        if (keyboard?.xKey.wasPressedThisFrame == true) _slits.value = !_slits.value;
+        if (keyboard?.cKey.wasPressedThisFrame == true) _particles.value = !_particles.value;
+
         if (_source.TryGetFrame(out var frame)) _pendingFrame = frame;
         if (_pendingFrame != null && _matting.Process(_pendingFrame))
         {
