@@ -15,6 +15,7 @@ public sealed class AppView : MonoBehaviour
 {
     [SerializeField] RenderTexture _picture = null;
     [SerializeField] PanelRenderer _audience = null;
+    [SerializeField] Camera _audienceCamera = null;
 
     // Public members
 
@@ -47,8 +48,17 @@ public sealed class AppView : MonoBehaviour
         _source = source;
         _source.FrameReady += SetPreview;
         _source.ResetRequested += ClearPreview;
-        if (Display.displays.Length > 1 && !Display.displays[1].active)
-            Display.displays[1].Activate();
+
+        // URP needs a camera on the audience display to draw the overlay
+        // even though the panel supplies the entire picture.
+        var target = _audienceCamera.targetDisplay;
+        if (target < Display.displays.Length)
+        {
+            var display = Display.displays[target];
+            if (!display.active) display.Activate();
+            _audienceCamera.enabled = true;
+        }
+
         _audience.RegisterUIReloadCallback(BindAudience);
         _uiVersion = -1;
         _panelRenderer = GetComponent<PanelRenderer>();
