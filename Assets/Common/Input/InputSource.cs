@@ -11,7 +11,7 @@ public sealed class InputSource : MonoBehaviour
 {
     // Public members
 
-    // Discard downstream state when switching cameras or when startup fails.
+    // Discard downstream state when switching cameras or losing the stream.
     public event Action ResetRequested;
     public event Action<Texture> FrameReady;
 
@@ -41,9 +41,7 @@ public sealed class InputSource : MonoBehaviour
 
     public void Release()
     {
-        _generation++;
         StopAllCoroutines();
-        _switchCoroutine = null;
         StopCurrentSource();
     }
 
@@ -55,13 +53,13 @@ public sealed class InputSource : MonoBehaviour
             StatusMessage = "No camera was found.";
             return;
         }
-        if (index == _currentIndex && _switchCoroutine == null) return;
 
         _selectedIndex = index;
         PlayerPrefs.SetString(PreferenceKey, _sourceNames[index]);
         PlayerPrefs.Save();
-        if (_switchCoroutine != null) StopCoroutine(_switchCoroutine);
-        _switchCoroutine = StartCoroutine(SwitchSource(index));
+        Release();
+        ResetRequested?.Invoke();
+        StartCoroutine(RunCamera(_devices[index].name));
     }
 
     // Returns a frame only when the source has produced a new one.
@@ -72,6 +70,13 @@ public sealed class InputSource : MonoBehaviour
             _webcam.width <= 16 || _webcam.height <= 16)
             return false;
 
+        if (!_receiving)
+        {
+            _receiving = true;
+            StatusMessage = $"Camera ready · {_devices[_selectedIndex].name}";
+        }
+        _deadline = Time.realtimeSinceStartupAsDouble + FrameTimeout;
+
         // Share the oriented frame with the console to avoid a second blit.
         texture = _webcam.videoVerticallyMirrored ? GetOrientedInput(_webcam) : _webcam;
         FrameReady?.Invoke(texture);
@@ -80,7 +85,8 @@ public sealed class InputSource : MonoBehaviour
 
     // Private members
 
-    const float CameraStartTimeout = 5;
+    const double FrameTimeout = 5;
+    const double RetryDelay = 5;
     const int RequestedCameraWidth = 1280;
     const int RequestedCameraHeight = 720;
     const int RequestedCameraFrameRate = 30;
@@ -90,63 +96,61 @@ public sealed class InputSource : MonoBehaviour
     List<string> _sourceNames;
     WebCamTexture _webcam;
     RenderTexture _orientedInput;
-    Coroutine _switchCoroutine;
     int _selectedIndex = -1;
-    int _currentIndex = -1;
-    int _generation;
+    bool _receiving;
+    double _deadline;
 
-    IEnumerator SwitchSource(int index)
+    IEnumerator RunCamera(string deviceName)
     {
-        var generation = ++_generation;
-        StopCurrentSource();
-        StatusMessage = $"Switching to {_sourceNames[index]}…";
-
-        ResetRequested?.Invoke();
-        _currentIndex = index;
-
-        yield return StartCamera(_devices[index].name, generation);
-        if (generation == _generation) _switchCoroutine = null;
-    }
-
-    IEnumerator StartCamera(string deviceName, int generation)
-    {
+        StatusMessage = $"Switching to {_sourceNames[_selectedIndex]}…";
         if (!Application.HasUserAuthorization(UserAuthorization.WebCam))
             yield return Application.RequestUserAuthorization(UserAuthorization.WebCam);
-        if (generation != _generation) yield break;
         if (!Application.HasUserAuthorization(UserAuthorization.WebCam))
         {
-            SetSourceError("Camera access was denied.");
+            StatusMessage = "Camera access was denied.";
             yield break;
         }
 
+        while (true)
+        {
+            // Unity can fall back to the default camera for an unknown name.
+            // Never put another camera on stage while waiting for a re-plug.
+            if (!Array.Exists(WebCamTexture.devices, device => device.name == deviceName))
+                StatusMessage = $"Waiting for camera · {deviceName}";
+            else if (StartCamera(deviceName))
+            {
+                // isPlaying and the dimensions can survive a stalled stream.
+                // Only a frame delivered to the scene extends the deadline.
+                _deadline = Time.realtimeSinceStartupAsDouble + FrameTimeout;
+                while (Time.realtimeSinceStartupAsDouble < _deadline)
+                    yield return null;
+
+                StatusMessage = $"No camera frames · Retrying {deviceName}…";
+                StopCurrentSource();
+                ResetRequested?.Invoke();
+            }
+
+            var retryAt = Time.realtimeSinceStartupAsDouble + RetryDelay;
+            while (Time.realtimeSinceStartupAsDouble < retryAt)
+                yield return null;
+        }
+    }
+
+    bool StartCamera(string deviceName)
+    {
         try
         {
             _webcam = new WebCamTexture(deviceName, RequestedCameraWidth,
                                         RequestedCameraHeight, RequestedCameraFrameRate);
             _webcam.Play();
+            return true;
         }
         catch (Exception e)
         {
-            _webcam = null;
-            SetSourceError($"Camera could not start: {e.Message}");
-            yield break;
+            StopCurrentSource();
+            StatusMessage = $"Camera could not start: {e.Message}";
+            return false;
         }
-
-        var deadline = Time.realtimeSinceStartup + CameraStartTimeout;
-        while (generation == _generation && _webcam.isPlaying &&
-               (_webcam.width <= 16 || _webcam.height <= 16) &&
-               Time.realtimeSinceStartup < deadline)
-            yield return null;
-        if (generation != _generation) yield break;
-        if (!_webcam.isPlaying || _webcam.width <= 16 || _webcam.height <= 16)
-        {
-            _webcam.Stop();
-            _webcam = null;
-            SetSourceError($"Camera did not produce frames: {deviceName}.");
-            yield break;
-        }
-
-        StatusMessage = $"Camera ready · {deviceName}";
     }
 
     // A scene unload may destroy the input before its controller releases it.
@@ -156,13 +160,12 @@ public sealed class InputSource : MonoBehaviour
     {
         if (_webcam != null)
         {
-            _webcam.Stop();
+            if (_webcam.isPlaying) _webcam.Stop();
             Destroy(_webcam);
             _webcam = null;
         }
         ReleaseOrientedInput();
-
-        _currentIndex = -1;
+        _receiving = false;
     }
 
     Texture GetOrientedInput(Texture source)
@@ -192,12 +195,6 @@ public sealed class InputSource : MonoBehaviour
         _orientedInput.Release();
         Destroy(_orientedInput);
         _orientedInput = null;
-    }
-
-    void SetSourceError(string message)
-    {
-        ResetRequested?.Invoke();
-        StatusMessage = message;
     }
 }
 

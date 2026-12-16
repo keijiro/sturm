@@ -14,23 +14,22 @@ HLSLINCLUDE
 float4 _Tint;
 TEXTURE2D(_Matte);
 SAMPLER(sampler_Matte);
-float _ParticleTravel[360]; // WordsController.ParticleCount
+float4 _ParticleTravel[360]; // WordsController.ParticleCount
 
 void VertParticle(uint vertex : SV_VertexID, uint particle : SV_InstanceID,
                   out float4 position : SV_Position, out float2 disc : TEXCOORD0,
                   out float brightness : TEXCOORD1)
 {
-    float travel = _ParticleTravel[particle];
-    if (travel < 0)
+    float phase = _ParticleTravel[particle].x;
+    if (phase < 0)
     {
         position = float4(2, 2, 0, 1);
         disc = 0;
         brightness = 0;
         return;
     }
-    float phase = frac(travel);
     // Seed the next flight at the far plane while the previous disc is faded out.
-    uint2 seed = uint2(particle, (uint)travel);
+    uint2 seed = uint2(particle, (uint)_ParticleTravel[particle].y);
     float2 origin = float2(GenerateHashedRandomFloat(uint3(seed, 2)),
                            GenerateHashedRandomFloat(uint3(seed, 3))) * 2 - 1;
     float scale = rcp(lerp(1, 0.36, phase));

@@ -80,7 +80,7 @@ void VertWord(uint vertex : SV_VertexID, uint word : SV_InstanceID,
               out float4 outPosition : SV_Position,
               out float2 outUV : TEXCOORD0, out float outInk : TEXCOORD1)
 {
-    float2 flight = _WordData[word].xy;
+    float4 flight = _WordData[word];
     if (flight.y < 0)
     {
         outPosition = float4(0, 0, 0, 1);
@@ -92,8 +92,7 @@ void VertWord(uint vertex : SV_VertexID, uint word : SV_InstanceID,
     float u = (vertex / 6 + (corner == 1 || corner == 2 || corner == 4)) / (float)_Segments;
     float v = (corner == 2 || corner == 4 || corner == 5) ? 1 : 0;
 
-    // Recycle depth independently of the turns in the picture plane.
-    float t = _Time.y;
+    float t = flight.z + flight.w;
     float travel = flight.x;
     float depth = lerp(20, 5.6, travel);
     float fade = smoothstep(0, 0.05, travel) * (1 - smoothstep(0.92, 1, travel));

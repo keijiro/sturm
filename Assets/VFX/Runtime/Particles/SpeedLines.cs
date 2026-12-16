@@ -39,8 +39,8 @@ public sealed class SpeedLines : MonoBehaviour
 
     ParticleEffect _effect;
     Material _material;
-    float _time;
-    float _stopTime;
+    double _time;
+    double _stopTime;
 
     void OnEnable()
     {
@@ -69,7 +69,10 @@ public sealed class SpeedLines : MonoBehaviour
         if (_material == null)
             _material = new Material(_shader) { hideFlags = HideFlags.DontSave };
 
-        _material.SetVector("_Flight", new Vector4(_time, _time - _stopTime, Length, Width));
+        var block = (int)(_time / 256);
+        _material.SetInteger("_FlightBlock", block);
+        _material.SetVector("_Flight", new Vector4((float)(_time - block * 256.0),
+                                                    (float)(_time - _stopTime), Length, Width));
         var source = _effect.Source;
         _material.SetVector("_Origin", source.transform.position);
         _material.SetMatrix("_WorldToEmitter", source.transform.worldToLocalMatrix);

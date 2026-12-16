@@ -15,6 +15,8 @@ float4 _Tint;
 TEXTURE2D(_Matte);
 SAMPLER(sampler_Matte);
 float3 _Bands;
+uint _Row;
+float2 _Phase;
 float _HasMatte;
 
 void VertSlits(uint vertex : SV_VertexID, out float4 position : SV_Position)
@@ -25,6 +27,7 @@ void VertSlits(uint vertex : SV_VertexID, out float4 position : SV_Position)
 float Noise(float2 p)
 {
     uint2 cell = asuint((int2)floor(p));
+    cell.y += _Row;
     float2 f = smoothstep(0, 1, frac(p));
     float a = lerp(GenerateHashedRandomFloat(cell), GenerateHashedRandomFloat(cell + uint2(1, 0)), f.x);
     float b = lerp(GenerateHashedRandomFloat(cell + uint2(0, 1)), GenerateHashedRandomFloat(cell + 1u), f.x);
@@ -42,10 +45,9 @@ float Slit(float2 p, float level, float pulse)
 float4 FragSlits(float4 position : SV_Position) : SV_Target
 {
     float2 uv = GetNormalizedScreenSpaceUV(position);
-    float time = _Time.y;
     float x = uv.x - 0.5;
-    float y = time * 2.1;
-    float pulse = pow(1 - frac(time * 4), 3);
+    float y = _Phase.x;
+    float pulse = pow(1 - _Phase.y, 3);
     float low = Slit(float2(x * 8, y), _Bands.x, pulse);
     float mid = Slit(float2(x * 4, y + 41), _Bands.y, pulse);
     float high = Slit(float2(x * 2, y + 83), _Bands.z, pulse);

@@ -12,9 +12,12 @@ Target: macOS (Metal) on Unity 6000.7. Matting runs RVM through Core ML
   Duplicate camera names are numbered.
 - The selected source is remembered by display name, so a source that comes
   back after a reboot or a re-plug is picked again even if its index moved.
-- If camera access is denied or the camera fails to start, the status line
-  shows the reason. Camera-driven layers stay empty until the operator
-  selects a working camera.
+- The status tooltip reports camera errors. If access is denied, the
+  operator must grant permission before selecting the camera again.
+- After five seconds without a usable frame, the scene clears its camera
+  layers. It retries the selected device by name after five seconds and
+  keeps retrying until frames resume or the operator switches sources.
+  Camera-independent effects continue throughout.
 
 ## Matting and reset
 

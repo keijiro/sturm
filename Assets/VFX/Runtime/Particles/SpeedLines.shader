@@ -10,7 +10,8 @@ HLSLINCLUDE
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "ParticleCommon.hlsl"
 
-float4 _Flight; // elapsed flights, flights since stop, length, width at 1080p
+uint _FlightBlock;
+float4 _Flight; // flights within block, flights since stop, length, width at 1080p
 float _Rush;
 float _Horizontal;
 float _Height;
@@ -29,7 +30,11 @@ void VertLine(uint vertexID : SV_VertexID,
               out float3 outLocal : TEXCOORD2)
 {
     uint seed = PcgHash(vertexID / 6);
-    float rate = lerp(1, 1.6, NextRandom(seed));
+    // Each lane completes a whole number of flights in 256 base flights.
+    // Keep the block out of the fractional age, but carry it into the lane
+    // seed so crossing the boundary never restarts a flight.
+    uint flights = (uint)round(lerp(256, 409.6, NextRandom(seed)));
+    float rate = flights / 256.0;
     float phase = _Flight.x * rate + NextRandom(seed);
     float age = frac(phase);
     outPosition = float4(-2, -2, 0, 1);
@@ -39,7 +44,7 @@ void VertLine(uint vertexID : SV_VertexID,
     if (age < _Flight.y * rate) return;
 
     // A new lane on every pass keeps the field from pulsing in place.
-    seed = PcgHash(seed ^ PcgHash((uint)phase));
+    seed = PcgHash(seed ^ PcgHash(_FlightBlock * flights + (uint)phase));
     float3 spawn;
     float travel;
     if (_Horizontal)

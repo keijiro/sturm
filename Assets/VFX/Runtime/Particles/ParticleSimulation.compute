@@ -25,8 +25,7 @@ uint _EmitCount;
 uint _EmitTries;
 uint _Seed;
 uint _MeteorSeed;
-float _MeteorTime;
-float4 _MeteorFlights[5]; // x: launch time, y: one-based flight ID (zero before first launch)
+float4 _MeteorFlights[5]; // x: elapsed seconds, y: one-based flight ID (zero before first launch)
 
 float4x4 _EmitterMatrix;
 float2 _EmitterSize;
@@ -175,7 +174,7 @@ void EmitMeteors(uint id : SV_DispatchThreadID)
     uint seed = PcgHash(PcgHash(_Seed) ^ id);
     float2 flight = _MeteorFlights[(_EmitHead + id) % 5].xy;
     if (flight.y == 0) return;
-    float elapsed = (_MeteorTime - flight.x) - NextRandom(seed) * _DeltaTime;
+    float elapsed = flight.x - NextRandom(seed) * _DeltaTime;
     uint path = PcgHash(_MeteorSeed ^ (uint)flight.y);
     float duration = lerp(0.20, 0.36, NextRandom(path));
     if (elapsed < 0 || elapsed >= duration) return;

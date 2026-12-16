@@ -39,7 +39,7 @@ public sealed class WordsController : MonoBehaviour
     readonly Vector4[] _wordData = new Vector4[WordCount];
     readonly (float speed, float offset, int cycle, bool alive)[] _flights =
         new (float, float, int, bool)[ParticleCount];
-    readonly float[] _particleTravel = new float[ParticleCount];
+    readonly Vector4[] _particleTravel = new Vector4[ParticleCount];
     Material _material;
     Material _scanMaterial;
     Material _particleMaterial;
@@ -132,21 +132,26 @@ public sealed class WordsController : MonoBehaviour
 
     bool UpdateWordFlights()
     {
-        var time = Time.timeSinceLevelLoad;
+        var time = Time.timeSinceLevelLoadAsDouble;
         var group = WordGroups[_wordGroup];
         var anyAlive = false;
         for (var i = 0; i < WordCount; i++)
         {
             ref var flight = ref _words[i];
             var travel = time * flight.speed + flight.offset;
-            var cycle = Mathf.FloorToInt(travel);
+            var cycle = (int)travel;
             // Keep the atlas cell for the whole approach, including its fade at the camera.
             if (cycle != flight.cycle)
             {
                 flight.cycle = cycle;
                 flight.cell = group.count == 0 ? -1 : group.first + i % group.count;
+                // Rebase only at the invisible end of a flight. Wrapping the
+                // clock mid-turn would tear the strip across the stage.
+                _wordData[i].z = (float)(((cycle - (double)flight.offset) / flight.speed) % 128);
             }
-            _wordData[i] = new Vector4(travel - cycle, flight.cell, 0, 0);
+            _wordData[i].x = (float)(travel - cycle);
+            _wordData[i].y = flight.cell;
+            _wordData[i].w = (float)((travel - cycle) / flight.speed);
             anyAlive |= flight.cell >= 0;
         }
         if (anyAlive) _material.SetVectorArray("_WordData", _wordData);
@@ -155,23 +160,23 @@ public sealed class WordsController : MonoBehaviour
 
     bool UpdateParticleFlights()
     {
-        var time = Time.timeSinceLevelLoad;
+        var time = Time.timeSinceLevelLoadAsDouble;
         var anyAlive = false;
         for (var i = 0; i < ParticleCount; i++)
         {
             ref var flight = ref _flights[i];
             var travel = time * flight.speed + flight.offset;
-            var cycle = Mathf.FloorToInt(travel);
+            var cycle = (int)travel;
             // Latch emission at each birth so later cues cannot interrupt or revive a flight.
             if (cycle != flight.cycle)
             {
                 flight.cycle = cycle;
                 flight.alive = _particles.value;
             }
-            _particleTravel[i] = flight.alive ? travel : -1;
+            _particleTravel[i] = new Vector4(flight.alive ? (float)(travel - cycle) : -1, cycle, 0, 0);
             anyAlive |= flight.alive;
         }
-        if (anyAlive) _particleMaterial.SetFloatArray("_ParticleTravel", _particleTravel);
+        if (anyAlive) _particleMaterial.SetVectorArray("_ParticleTravel", _particleTravel);
         return anyAlive;
     }
 
@@ -189,6 +194,10 @@ public sealed class WordsController : MonoBehaviour
         var bands = _bands.Levels;
         if (_slits.value && bands.sqrMagnitude > 0)
         {
+            var time = Time.timeAsDouble;
+            var row = time * 2.1;
+            _slitsMaterial.SetInteger("_Row", (int)row);
+            _slitsMaterial.SetVector("_Phase", new Vector2((float)(row % 1), (float)(time * 4 % 1)));
             _slitsMaterial.SetVector("_Bands", bands);
             _slitsMaterial.SetFloat("_HasMatte", _matte != null ? 1 : 0);
             draw.material = _slitsMaterial;

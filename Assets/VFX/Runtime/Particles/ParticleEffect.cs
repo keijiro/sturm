@@ -92,25 +92,33 @@ public sealed class ParticleEffect : MonoBehaviour
     float _emitRemainder;
     float _idleTime;
     float _noiseTime;
-    float _meteorTime;
+    double _meteorTime;
     int _meteorSlot;
-    float _nextMeteorTime;
+    double _nextMeteorTime;
     readonly System.Random _meteorRandom = new();
     readonly Vector4[] _meteorFlights = new Vector4[5];
+    readonly double[] _launchTimes = new double[5];
 
     void AdvanceMeteors(float dt)
     {
         _meteorTime += dt;
-        if (_meteorTime < _nextMeteorTime) return;
+        if (_meteorTime >= _nextMeteorTime)
+        {
+            // Latch the cue at launch. A later toggle can neither cut an active
+            // head short nor bring back a flight skipped while the cue was off.
+            if (SpawnMeteors)
+            {
+                var slot = _meteorSlot % _meteorFlights.Length;
+                _launchTimes[slot] = _nextMeteorTime;
+                _meteorFlights[slot].y = _meteorSlot + 1;
+            }
+            _meteorSlot++;
+            _nextMeteorTime = _meteorSlot * 0.28 + _meteorRandom.NextDouble() * 0.04;
+        }
 
-        // Latch the cue at launch. A later toggle can neither cut an active
-        // head short nor bring back a flight skipped while the cue was off.
-        if (SpawnMeteors)
-            _meteorFlights[_meteorSlot % _meteorFlights.Length] =
-                new Vector4(_nextMeteorTime, _meteorSlot + 1, 0, 0);
-
-        _meteorSlot++;
-        _nextMeteorTime = _meteorSlot * 0.28f + (float)_meteorRandom.NextDouble() * 0.04f;
+        // Subtract before narrowing so even a late cue retains sub-frame timing.
+        for (var i = 0; i < _meteorFlights.Length; i++)
+            _meteorFlights[i].x = (float)(_meteorTime - _launchTimes[i]);
     }
 
     void EnsureResources()
@@ -226,7 +234,6 @@ public sealed class ParticleEffect : MonoBehaviour
         if (meteors)
         {
             _compute.SetVectorArray("_MeteorFlights", _meteorFlights);
-            _compute.SetFloat("_MeteorTime", _meteorTime);
             _compute.SetInt("_MeteorSeed", GetHashCode());
         }
         if (silhouette)
