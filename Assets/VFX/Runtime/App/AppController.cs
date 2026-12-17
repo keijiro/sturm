@@ -66,8 +66,20 @@ public sealed class AppController : MonoBehaviour
         {
             if (_glitterEffect != null) _glitterEffect.Emitting = e.newValue;
         });
+        _smoke = new Toggle { text = "Smoke (Z)", value = false };
+        _smoke.RegisterValueChangedCallback(e =>
+        {
+            if (_selectedPreset.OptionalSmoke != null)
+                _selectedPreset.OptionalSmoke.Emitting = e.newValue;
+        });
+        _grains = new Toggle { text = "Grains (X)", value = false };
+        _grains.RegisterValueChangedCallback(e =>
+        {
+            if (_selectedPreset.OptionalGrains != null)
+                _selectedPreset.OptionalGrains.Emitting = e.newValue;
+        });
         _options = AppView.ControlGroup("OPTIONS", _rush, _speedLines, _driftingDust,
-                                        _shootingStars, _fallingGlitter);
+                                        _shootingStars, _fallingGlitter, _smoke, _grains);
         _view.Initialize(_source, _options);
 
         SelectEffect(System.Array.FindIndex(_presets, p => p.RimOnly));
@@ -108,11 +120,13 @@ public sealed class AppController : MonoBehaviour
             if (_stardust != null) _rush.value = !_rush.value;
             if (_horizontalLines != null) _speedLines.value = !_speedLines.value;
             if (_dustEffect != null) _driftingDust.value = !_driftingDust.value;
+            if (_selectedPreset.OptionalSmoke != null) _smoke.value = !_smoke.value;
         }
         if (keyboard?.xKey.wasPressedThisFrame == true)
         {
             if (_meteorEffect != null) _shootingStars.value = !_shootingStars.value;
             if (_glitterEffect != null) _fallingGlitter.value = !_fallingGlitter.value;
+            if (_selectedPreset.OptionalGrains != null) _grains.value = !_grains.value;
         }
 
         // Camera and video textures update in place, so a frame the generator
@@ -145,6 +159,8 @@ public sealed class AppController : MonoBehaviour
     ParticleEffect _glitterEffect;
     Toggle _shootingStars;
     Toggle _driftingDust;
+    Toggle _smoke;
+    Toggle _grains;
     ParticleEffect _dustEffect;
     ParticleEffect _meteorEffect;
     EffectPreset _selectedPreset;
@@ -193,6 +209,13 @@ public sealed class AppController : MonoBehaviour
         _glitterEffect = layers.FirstOrDefault(e => e.Profile != null && e.Profile.Emitter == ParticleEmitter.FallingGlitter);
         ShowOption(_fallingGlitter, _glitterEffect != null);
         if (_glitterEffect != null) _glitterEffect.Emitting = _fallingGlitter.value;
+
+        var smoke = _selectedPreset.OptionalSmoke;
+        var grains = _selectedPreset.OptionalGrains;
+        ShowOption(_smoke, smoke != null);
+        ShowOption(_grains, grains != null);
+        if (smoke != null) smoke.Emitting = _smoke.value;
+        if (grains != null) grains.Emitting = _grains.value;
 
         _options.style.display = hasOptions ? DisplayStyle.Flex : DisplayStyle.None;
         _view.SetSelectedEffect(index);

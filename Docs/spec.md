@@ -54,8 +54,8 @@ Target: macOS (Metal) on Unity 6000.7. Matting runs RVM through Core ML
 
 ## Operator controls
 
-**Z** toggles Rush, Lines or Dust for the selected preset. **X** toggles
-Meteors in Nebula or Glitter in Gold. Each key acts only on the option
+**Z** toggles Rush, Lines, Dust or Smoke for the selected preset. **X**
+toggles Meteors, Glitter or Grains. Each key acts only on the option
 marked with that key in the OPTIONS panel.
 
 | Input | Action |
@@ -66,6 +66,8 @@ marked with that key in the OPTIONS panel.
 | Rush (Stardust) | Accelerate or slow the existing particles over one second. Speed lines lengthen in proportion to their speed. Off by default. |
 | Lines (Prism) | Send outlined, black-filled parallelograms from left to right. Each flies at a random tilt around the X axis and hides objects behind it. Switching off lets existing lines finish. Off by default. |
 | Dust (Nebula, Gold, Silhouette) | Toggle the drifting particles. On by default. |
+| Smoke (Ember) | Toggle smoke rising from the silhouette. Off by default. |
+| Grains (Ember) | Toggle the fine glowing particles around the sparks. Off by default. |
 | Glitter (Gold) | Start or stop a fall of gold, pale gold and silver particles. Depth of field softens the foreground and background. Off by default. |
 | Meteors (Nebula) | Allow new flights. Active flights and their trails finish naturally. |
 

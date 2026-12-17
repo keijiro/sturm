@@ -13,6 +13,12 @@ public sealed class EffectPreset : MonoBehaviour
     [field:SerializeField]
     public bool RimOnly { get; set; }
 
+    [field:SerializeField]
+    public ParticleEffect OptionalSmoke { get; set; }
+
+    [field:SerializeField]
+    public ParticleEffect OptionalGrains { get; set; }
+
     // The rim glides toward these values before audio modulation.
     [field:SerializeField, ColorUsage(false)]
     public Color RimColor { get; set; } = new Color32(0x8a, 0xb2, 0xcc, 0xff);
