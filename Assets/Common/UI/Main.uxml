@@ -26,7 +26,7 @@
                 </ui:VisualElement>
             </ui:ScrollView>
             <ui:VisualElement class="section output-bar">
-                <ui:Toggle name="ftb" text="FTB" tooltip="Fade To Black" />
+                <ui:Toggle name="ftb" text="FTB (Space)" tooltip="Fade To Black (Space)" />
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

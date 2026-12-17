@@ -3,6 +3,7 @@ using Rvm.CoreML;
 using Sturm.Common;
 using UnityEngine;
 using UnityEngine.Experimental.Rendering;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace Sturm.Vfx
@@ -43,30 +44,30 @@ public sealed class AppController : MonoBehaviour
 
         _view.EffectSelected += SelectEffect;
         _view.SetEffects(_presets.Select(p => p.name).ToList());
-        _rush = new Toggle { text = "Rush", value = false };
+        _rush = new Toggle { text = "Rush (Z)", value = false };
         _rushProgress = 0;
-        _speedLines = new Toggle { text = "Lines", value = false };
+        _speedLines = new Toggle { text = "Lines (Z)", value = false };
         _speedLines.RegisterValueChangedCallback(e =>
         {
             if (_horizontalLines != null) _horizontalLines.SpawnLines = e.newValue;
         });
-        _shootingStars = new Toggle { text = "Meteors", value = false };
+        _shootingStars = new Toggle { text = "Meteors (X)", value = false };
         _shootingStars.RegisterValueChangedCallback(e =>
         {
             if (_meteorEffect != null) _meteorEffect.SpawnMeteors = e.newValue;
         });
-        _driftingDust = new Toggle { text = "Dust", value = true };
+        _driftingDust = new Toggle { text = "Dust (Z)", value = true };
         _driftingDust.RegisterValueChangedCallback(e =>
         {
             if (_dustEffect != null) _dustEffect.enabled = e.newValue;
         });
-        _fallingGlitter = new Toggle { text = "Glitter", value = false };
+        _fallingGlitter = new Toggle { text = "Glitter (X)", value = false };
         _fallingGlitter.RegisterValueChangedCallback(e =>
         {
             if (_glitterEffect != null) _glitterEffect.Emitting = e.newValue;
         });
-        _options = AppView.ControlGroup("OPTIONS", _rush, _speedLines, _shootingStars,
-                                        _driftingDust, _fallingGlitter);
+        _options = AppView.ControlGroup("OPTIONS", _rush, _speedLines, _driftingDust,
+                                        _shootingStars, _fallingGlitter);
         _view.Initialize(_source, _options);
 
         SelectEffect(System.Array.FindIndex(_presets, p => p.RimOnly));
@@ -101,6 +102,19 @@ public sealed class AppController : MonoBehaviour
 
     void Update()
     {
+        var keyboard = Keyboard.current;
+        if (keyboard?.zKey.wasPressedThisFrame == true)
+        {
+            if (_stardust != null) _rush.value = !_rush.value;
+            if (_horizontalLines != null) _speedLines.value = !_speedLines.value;
+            if (_dustEffect != null) _driftingDust.value = !_driftingDust.value;
+        }
+        if (keyboard?.xKey.wasPressedThisFrame == true)
+        {
+            if (_meteorEffect != null) _shootingStars.value = !_shootingStars.value;
+            if (_glitterEffect != null) _fallingGlitter.value = !_fallingGlitter.value;
+        }
+
         // Camera and video textures update in place, so a frame the generator
         // was too busy to accept is still current when retried.
         if (_source.TryGetFrame(out var frame)) _pendingFrame = frame;

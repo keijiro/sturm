@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
@@ -153,6 +154,9 @@ public sealed class AppView : MonoBehaviour
 
     void Update()
     {
+        if (_ftb != null && Keyboard.current?.spaceKey.wasPressedThisFrame == true)
+            _ftb.value = !_ftb.value;
+
         var brightness = _pictureTint.r;
         if (brightness == TargetBrightness) return;
         SetPictureTint(Mathf.MoveTowards(brightness, TargetBrightness,

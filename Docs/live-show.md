@@ -45,7 +45,8 @@ Turning it back on resumes emission.
 The **FTB** (Fade To Black) toggle at the bottom right fades both the
 program preview and audience picture to black in 0.5 seconds. Turning it
 off restores both pictures at the same speed. The input preview and
-controls remain live, and FTB stays on across scene changes.
+controls remain live, and FTB stays on across scene changes. Press **Space**
+to toggle FTB in any scene.
 
 The scene buttons follow the enabled scenes in Build Settings. A scene change
 fades both pictures to black over 0.5 seconds, holds black while loading,

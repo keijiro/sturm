@@ -5,9 +5,9 @@ to it from another scene. The scene uses RVM to isolate the performer and
 emits GPU particles along the silhouette.
 
 Use the input selector to choose a webcam.
-The scene starts with Off selected and a black stage. Select a preset to show
-its effect, or press Off to clear the stage immediately. When switching between
-presets, existing particles live out their lifetimes.
+The scene starts with Silhouette selected. Use **Z** and **X** to toggle
+the [options](spec.md#operator-controls) shown for the selected preset.
+When switching between presets, existing particles live out their lifetimes.
 
 ## Structure
 

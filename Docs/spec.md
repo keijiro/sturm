@@ -54,6 +54,10 @@ Target: macOS (Metal) on Unity 6000.7. Matting runs RVM through Core ML
 
 ## Operator controls
 
+**Z** toggles Rush, Lines or Dust for the selected preset. **X** toggles
+Meteors in Nebula or Glitter in Gold. Each key acts only on the option
+marked with that key in the OPTIONS panel.
+
 | Input | Action |
 | :-- | :-- |
 | Scene button | Switch scene |
