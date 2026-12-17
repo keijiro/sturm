@@ -9,7 +9,7 @@ enum PanelSet { Hug, Woman, Toy }
 
 public sealed class DashboardController : MonitorController
 {
-    const float ScrollDuration = 0.825f;
+    float ScrollDuration => _set == PanelSet.Woman ? 0.582f : 0.825f;
 
     [SerializeField, HideInInspector] Shader _audioPlotShader = null;
 
@@ -37,7 +37,7 @@ public sealed class DashboardController : MonitorController
     PanelSet? _opening;
     Vector2 _direction;
     double _scrollStart;
-    readonly string[] _palettes = { "Crimson", "Gray", "Mulberry", "Bubblegum" };
+    readonly string[] _palettes = { "Crimson", "Gray", "Mulberry", "Candy" };
     int _palette = 1; // Start in Gray.
 
     protected override void OnEnable()
@@ -59,7 +59,13 @@ public sealed class DashboardController : MonitorController
             AppView.ControlGroup("PANELS", PanelButton(PanelSet.Hug),
                                  PanelButton(PanelSet.Toy), PanelButton(PanelSet.Woman))
         };
-        Controls.SetEffects(_palettes, "PALETTE", controlsFirst: true);
+        var labels = System.Array.ConvertAll(_palettes, name => name switch
+        {
+            "Mulberry" => name + " (Z)",
+            "Candy" => name + " (X)",
+            _ => name
+        });
+        Controls.SetEffects(labels, "PALETTE", controlsFirst: true);
         Controls.EffectSelected += SelectPalette;
         Controls.SetSelectedEffect(_palette);
         base.OnEnable();
@@ -80,7 +86,11 @@ public sealed class DashboardController : MonitorController
     protected override void RefreshView()
     {
         var kb = Keyboard.current;
-        if (kb == null || _current == null || !_current.HasLayout) return;
+        if (kb == null) return;
+        if (kb.zKey.wasPressedThisFrame) SelectPalette(System.Array.IndexOf(_palettes, "Mulberry"));
+        if (kb.xKey.wasPressedThisFrame) SelectPalette(System.Array.IndexOf(_palettes, "Candy"));
+
+        if (_current == null || !_current.HasLayout) return;
         // The next page enters from the arrow's edge. UI Toolkit's Y axis points down.
         if (kb.upArrowKey.wasPressedThisFrame) _directions.Enqueue(Vector2.up);
         if (kb.downArrowKey.wasPressedThisFrame) _directions.Enqueue(Vector2.down);

@@ -20,8 +20,9 @@ Each layout includes Video Input, the preset's bass-reactive text and
 exactly one 3D panel showing a model from that preset.
 
 Use the palette buttons to switch the instruments and
-halftone aura between Crimson, Gray, Mulberry, and Bubblegum.
-Bubblegum uses rose pink halftone dots on a deep navy background, with white text and lines.
+halftone aura between Crimson, Gray, Mulberry, and Candy.
+Press **Z** for Mulberry or **X** for Candy.
+Candy uses rose pink halftone dots on a deep navy background, with white text and lines.
 
 Use the input selector to choose a webcam. Audio plots use the default
 LASP audio input.

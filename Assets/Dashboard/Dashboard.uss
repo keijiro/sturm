@@ -24,7 +24,7 @@
     --rule: #9e6269;
     --aura: #702732;
 }
-#stage.Bubblegum {
+#stage.Candy {
     --ground: #1e294d;
     --ink: #ffffff;
     --rule: #ffffff;
