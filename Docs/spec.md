@@ -59,7 +59,7 @@ toggles Meteors, Glitter or Smoke. **C** toggles Grains. Each key acts only on t
 option marked with that key in the OPTIONS panel.
 
 Ember and Plume remember their layer settings independently when switching
-presets. Ember starts with only Particles on. Plume starts with all three on.
+presets. Both start with all three layers off.
 
 | Input | Action |
 | :-- | :-- |

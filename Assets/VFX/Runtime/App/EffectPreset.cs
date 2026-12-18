@@ -23,6 +23,7 @@ public sealed class EffectPreset : MonoBehaviour
     public ParticleEffect OptionalGrains { get; set; }
 
     // Keep the operator's choices when another preset takes over emission.
+    [field:SerializeField]
     public bool ParticlesOn { get; set; } = true;
 
     [field:SerializeField]
