@@ -1341,6 +1341,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c8c9104cb711a4815b5c06c3811fce24, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Sturm.Vfx::Sturm.Vfx.EffectPreset
+  <OptionalParticles>k__BackingField: {fileID: 1743089406}
+  <OptionalSparkle>k__BackingField: {fileID: 1743089406}
+  <ParticlesOn>k__BackingField: 1
   <RimColor>k__BackingField: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
   <RimBrightness>k__BackingField: 1.2
 --- !u!1 &1379135652

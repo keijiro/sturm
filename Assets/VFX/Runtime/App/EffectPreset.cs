@@ -17,6 +17,9 @@ public sealed class EffectPreset : MonoBehaviour
     public ParticleEffect OptionalParticles { get; set; }
 
     [field:SerializeField]
+    public ParticleEffect OptionalSparkle { get; set; }
+
+    [field:SerializeField]
     public ParticleEffect OptionalSmoke { get; set; }
 
     [field:SerializeField]

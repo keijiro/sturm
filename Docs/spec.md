@@ -55,7 +55,7 @@ Target: macOS (Metal) on Unity 6000.7. Matting runs RVM through Core ML
 ## Operator controls
 
 **Z** toggles Rush, Lines, Dust or Particles for the selected preset. **X**
-toggles Meteors, Glitter or Smoke. **C** toggles Grains. Each key acts only on the
+toggles Meteors, Glitter, Smoke or Sparkle. **C** toggles Grains. Each key acts only on the
 option marked with that key in the OPTIONS panel.
 
 Ember and Plume remember their layer settings independently when switching
@@ -69,6 +69,8 @@ presets. Both start with all three layers off.
 | Rush (Stardust) | Accelerate or slow the existing particles over one second. Speed lines lengthen in proportion to their speed. Off by default. |
 | Lines (Prism) | Send outlined, black-filled parallelograms from left to right. Each flies at a random tilt around the X axis and hides objects behind it. Switching off lets existing lines finish. Off by default. |
 | Dust (Nebula, Gold, Silhouette) | Toggle the drifting particles. On by default. |
+| Particles (Ash) | Toggle ash emission. On by default. |
+| Sparkle (Ash) | Fade twinkling and brief flares in or out over one second. On by default. Can be set while emission is off. |
 | Particles (Ember, Plume) | Toggle the larger sparks. |
 | Smoke (Ember, Plume) | Toggle smoke rising from the silhouette. |
 | Grains (Ember, Plume) | Toggle the fine particles around the sparks. |

@@ -64,12 +64,12 @@ MonoBehaviour:
     m_NumAlphaKeys: 4
   <Intensity>k__BackingField: 1
   <IntensityRandomness>k__BackingField: 0.8
-  <Twinkle>k__BackingField: 0
-  <TwinkleRate>k__BackingField: 10
-  <SparkleDensity>k__BackingField: 0.01
-  <SparkleGain>k__BackingField: 12
-  <SparkleRate>k__BackingField: 1
-  <SparkleRays>k__BackingField: 0
+  <Twinkle>k__BackingField: 0.3
+  <TwinkleRate>k__BackingField: 5
+  <SparkleDensity>k__BackingField: 0.025
+  <SparkleGain>k__BackingField: 52
+  <SparkleRate>k__BackingField: 1.5
+  <SparkleRays>k__BackingField: 14
   <Shape>k__BackingField: 0
   <PointRadius>k__BackingField: 1.4
   <SizeRandomness>k__BackingField: 0.7

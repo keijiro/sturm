@@ -68,13 +68,19 @@ public sealed class AppController : MonoBehaviour
         });
         _particles = new Toggle { text = "Particles (Z)" };
         _particles.RegisterValueChangedCallback(OnLayerChanged);
+        _sparkle = new Toggle { text = "Sparkle (X)" };
+        _sparkle.RegisterValueChangedCallback(e =>
+        {
+            if (_selectedPreset.OptionalSparkle != null)
+                _selectedPreset.OptionalSparkle.SparkleOn = e.newValue;
+        });
         _smoke = new Toggle { text = "Smoke (X)" };
         _smoke.RegisterValueChangedCallback(OnLayerChanged);
         _grains = new Toggle { text = "Grains (C)" };
         _grains.RegisterValueChangedCallback(OnLayerChanged);
         _options = AppView.ControlGroup("OPTIONS", _rush, _speedLines, _driftingDust,
                                         _shootingStars, _fallingGlitter,
-                                        _particles, _smoke, _grains);
+                                        _particles, _sparkle, _smoke, _grains);
         _view.Initialize(_source, _options);
 
         SelectEffect(System.Array.FindIndex(_presets, p => p.RimOnly));
@@ -122,6 +128,7 @@ public sealed class AppController : MonoBehaviour
             if (_meteorEffect != null) _shootingStars.value = !_shootingStars.value;
             if (_glitterEffect != null) _fallingGlitter.value = !_fallingGlitter.value;
             if (_selectedPreset.OptionalSmoke != null) _smoke.value = !_smoke.value;
+            if (_selectedPreset.OptionalSparkle != null) _sparkle.value = !_sparkle.value;
         }
         if (keyboard?.cKey.wasPressedThisFrame == true && _selectedPreset.OptionalGrains != null)
             _grains.value = !_grains.value;
@@ -157,6 +164,7 @@ public sealed class AppController : MonoBehaviour
     Toggle _shootingStars;
     Toggle _driftingDust;
     Toggle _particles;
+    Toggle _sparkle;
     Toggle _smoke;
     Toggle _grains;
     ParticleEffect _dustEffect;
@@ -209,6 +217,9 @@ public sealed class AppController : MonoBehaviour
         if (_glitterEffect != null) _glitterEffect.Emitting = _fallingGlitter.value;
 
         ShowOption(_particles, _selectedPreset.OptionalParticles != null);
+        ShowOption(_sparkle, _selectedPreset.OptionalSparkle != null);
+        if (_selectedPreset.OptionalSparkle != null)
+            _sparkle.SetValueWithoutNotify(_selectedPreset.OptionalSparkle.SparkleOn);
         ShowOption(_smoke, _selectedPreset.OptionalSmoke != null);
         ShowOption(_grains, _selectedPreset.OptionalGrains != null);
         _particles.SetValueWithoutNotify(_selectedPreset.ParticlesOn);
