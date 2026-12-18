@@ -72,7 +72,7 @@ public sealed class WordsController : MonoBehaviour
         _controls.EffectSelected += SelectWordGroup;
         SelectWordGroup(WordGroups.Length - 1); // Off
         _particles = new Toggle { text = "Particles (C)", value = false };
-        _slits = new Toggle { text = "Slits (X)", value = true };
+        _slits = new Toggle { text = "Slits (X)", value = false };
         var scan = new Button(TriggerScan) { text = "Scan (Z)" };
         _controls.Initialize(_source, AppView.ControlGroup("CUE", scan),
                              AppView.ControlGroup("OPTIONS", _slits, _particles));

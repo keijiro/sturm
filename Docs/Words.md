@@ -24,7 +24,7 @@ Turning it off lets particles already in flight finish their paths.
 
 **Slits** adds moving slits behind the performer. The low, mid
 and high bands of the default LASP input light up progressively coarser
-patterns. The effect starts enabled. Click **Slits** or press **X** to
+patterns. The effect starts disabled. Click **Slits** or press **X** to
 toggle it independently of the particles.
 
 Each word bends and twists like a short ribbon as it approaches the
