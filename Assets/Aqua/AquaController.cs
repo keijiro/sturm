@@ -14,6 +14,8 @@ public sealed class AquaController : MonoBehaviour
 
     [SerializeField] MeshRenderer _wind = null;
     [SerializeField] ParticleSystem _leaves = null;
+    [SerializeField] ParticleSystem _petals = null;
+    [SerializeField] ParticleSystem _autumn = null;
     [SerializeField] ParticleSystem _snow = null;
     [SerializeField] ParticleSystem _distantSnow = null;
     [SerializeField] ParticleSystem _birds = null;
@@ -31,7 +33,8 @@ public sealed class AquaController : MonoBehaviour
         var wind = new Toggle { text = "Wind", value = _wind.enabled };
         wind.RegisterValueChangedCallback(evt => _wind.enabled = evt.newValue);
         var effects = AppView.ControlGroup("EFFECT",
-            EmissionToggle("Leaves", _leaves), EmissionToggle("Snow", _snow, _distantSnow),
+            EmissionToggle("Petals", _petals), EmissionToggle("Leaves", _leaves),
+            EmissionToggle("Autumn", _autumn), EmissionToggle("Snow", _snow, _distantSnow),
             wind, EmissionToggle("Birds", _birds, _birdLeaves));
         _controls.Initialize(_source, effects);
         _source.Select(_source.SelectedIndex);

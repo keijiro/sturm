@@ -6,7 +6,11 @@ paper and applies KinoAqua to render a watercolor portrait.
 
 Use the input selector to choose a webcam.
 
-Leaves, Snow, Wind and Birds all start off. Turn on Snow to add drifting snowfall
+All effects start off. Use Leaves for green leaves, Petals for pink blossom
+petals and Autumn for dry red leaves. The three can drift together or
+independently.
+
+Turn on Snow to add drifting snowfall
 in front of and behind the performer. The two snow emitters share a prefab
 so their motion stays consistent while the portrait is drawn between them.
 Turn on Birds to send brown gulls diagonally toward the camera from right to

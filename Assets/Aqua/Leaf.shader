@@ -1,8 +1,19 @@
 Shader "Sturm/Aqua/Leaf"
 {
+    Properties
+    {
+        _Shadow ("Shadow", Vector) = (0.018, 0.115, 0.027, 1)
+        _Highlight ("Highlight", Vector) = (0.18, 0.40, 0.052, 1)
+        _Vein ("Vein (RGB) Strength (A)", Vector) = (0.32, 0.50, 0.10, 1)
+    }
+
 HLSLINCLUDE
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+CBUFFER_START(UnityPerMaterial)
+    float4 _Shadow, _Highlight, _Vein;
+CBUFFER_END
 
 void VertLeaf(float4 position : POSITION, float3 normal : NORMAL,
               float2 uv : TEXCOORD0, out float4 outPosition : SV_Position,
@@ -22,9 +33,10 @@ float4 FragLeaf(float4 position : SV_Position, float2 uv : TEXCOORD0,
     float rib = 1 - smoothstep(0.002, 0.014 + fwidth(x), abs(x));
     float vein = abs(frac(uv.y * 7 - abs(x) * 3.5 + 0.5) - 0.5);
     float branches = 1 - smoothstep(0.015, 0.05 + fwidth(uv.y) * 7, vein);
-    float3 green = lerp(float3(0.018, 0.115, 0.027), float3(0.18, 0.40, 0.052),
-                        saturate(0.42 + light * 0.38 + x * 0.5 + uv.y * 0.12));
-    return float4(lerp(green, float3(0.32, 0.50, 0.10), rib * 0.68 + branches * 0.13), 1);
+    float shade = saturate(0.42 + light * 0.38 + x * 0.5 + uv.y * 0.12);
+    float3 color = lerp(_Shadow.rgb, _Highlight.rgb, shade);
+    float veins = (rib * 0.68 + branches * 0.13) * _Vein.a;
+    return float4(lerp(color, _Vein.rgb, veins), 1);
 }
 
 ENDHLSL
