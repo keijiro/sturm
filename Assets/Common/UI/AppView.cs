@@ -205,6 +205,7 @@ public sealed class AppView : MonoBehaviour
 
         UnbindUI();
         _root = root;
+        BindFrameRate(root.Q<Label>("frameRate"));
         _previewPicture = root.Q<Image>("picture");
         _previewPicture.image = _picture;
         _previewPicture.tintColor = _pictureTint;
@@ -236,6 +237,22 @@ public sealed class AppView : MonoBehaviour
         BindEffects();
         _inputPreview.image = _inputFrame;
         RefreshStatus();
+    }
+
+    static void BindFrameRate(Label label)
+    {
+        var frame = Time.frameCount;
+        var time = Time.unscaledTimeAsDouble;
+        label.schedule.Execute(() =>
+        {
+            var now = Time.unscaledTimeAsDouble;
+            var elapsed = now - time;
+            if (elapsed <= 0) return;
+
+            label.text = $"{(Time.frameCount - frame) / elapsed:F1} FPS";
+            frame = Time.frameCount;
+            time = now;
+        }).Every(500).StartingIn(500);
     }
 
     void BindAudience(PanelRenderer renderer, VisualElement root, int version)

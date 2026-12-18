@@ -4,6 +4,7 @@
         <ui:VisualElement class="monitor">
             <ui:VisualElement class="monitor-bar">
                 <ui:Label text="PROGRAM" class="caption" />
+                <ui:Label name="frameRate" text="— FPS" class="readout" />
                 <ui:Label text="1920 × 1080" class="format" />
             </ui:VisualElement>
             <ui:Image name="picture" class="preview" scale-mode="ScaleToFit" picking-mode="Ignore" />
