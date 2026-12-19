@@ -37,10 +37,9 @@ changes and effect selection. Reserve keyboard bindings for cues that the
 operator needs to trigger at a precise moment in the music. For example,
 Dashboard uses the four arrow keys to cue directional layout transitions.
 
-For effects that spawn individual elements, such as particles, use the
-toggle to control emission. Turning it off stops new elements from spawning
-while existing ones remain visible and finish their lifetimes naturally.
-Turning it back on resumes emission.
+Particle controls govern emission. When a toggle switches off or the
+operator releases a momentary control, existing particles remain visible
+and finish their lifetimes naturally.
 
 The **FTB** (Fade To Black) toggle at the bottom right fades both the
 program preview and audience picture to black in 0.5 seconds. Turning it

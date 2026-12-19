@@ -257,9 +257,6 @@ MonoBehaviour:
   <OptionalParticles>k__BackingField: {fileID: 946650971}
   <OptionalSmoke>k__BackingField: {fileID: 1786759526}
   <OptionalGrains>k__BackingField: {fileID: 1818349579}
-  <ParticlesOn>k__BackingField: 0
-  <SmokeOn>k__BackingField: 0
-  <GrainsOn>k__BackingField: 0
   <RimColor>k__BackingField: {r: 0.3372549, g: 0.84313726, b: 1, a: 1}
   <RimBrightness>k__BackingField: 2.3
 --- !u!1 &394437326
@@ -1342,8 +1339,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Sturm.Vfx::Sturm.Vfx.EffectPreset
   <OptionalParticles>k__BackingField: {fileID: 1743089406}
-  <OptionalSparkle>k__BackingField: {fileID: 1743089406}
-  <ParticlesOn>k__BackingField: 1
   <RimColor>k__BackingField: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
   <RimBrightness>k__BackingField: 1.2
 --- !u!1 &1379135652
@@ -1494,9 +1489,6 @@ MonoBehaviour:
   <OptionalParticles>k__BackingField: {fileID: 1991866658}
   <OptionalSmoke>k__BackingField: {fileID: 1379135654}
   <OptionalGrains>k__BackingField: {fileID: 1690077279}
-  <ParticlesOn>k__BackingField: 0
-  <SmokeOn>k__BackingField: 0
-  <GrainsOn>k__BackingField: 0
   <RimColor>k__BackingField: {r: 1, g: 0.6039216, b: 0.3137255, a: 1}
   <RimBrightness>k__BackingField: 1.5
 --- !u!1 &1991866656

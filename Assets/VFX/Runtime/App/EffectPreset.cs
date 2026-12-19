@@ -17,23 +17,10 @@ public sealed class EffectPreset : MonoBehaviour
     public ParticleEffect OptionalParticles { get; set; }
 
     [field:SerializeField]
-    public ParticleEffect OptionalSparkle { get; set; }
-
-    [field:SerializeField]
     public ParticleEffect OptionalSmoke { get; set; }
 
     [field:SerializeField]
     public ParticleEffect OptionalGrains { get; set; }
-
-    // Keep the operator's choices when another preset takes over emission.
-    [field:SerializeField]
-    public bool ParticlesOn { get; set; } = true;
-
-    [field:SerializeField]
-    public bool SmokeOn { get; set; }
-
-    [field:SerializeField]
-    public bool GrainsOn { get; set; }
 
     // The rim glides toward these values before audio modulation.
     [field:SerializeField, ColorUsage(false)]
@@ -50,15 +37,7 @@ public sealed class EffectPreset : MonoBehaviour
         {
             foreach (var effect in GetComponentsInChildren<ParticleEffect>())
                 effect.Emitting = value;
-            if (value) ApplyLayers();
         }
-    }
-
-    public void ApplyLayers()
-    {
-        if (OptionalParticles != null) OptionalParticles.Emitting = ParticlesOn;
-        if (OptionalSmoke != null) OptionalSmoke.Emitting = SmokeOn;
-        if (OptionalGrains != null) OptionalGrains.Emitting = GrainsOn;
     }
 }
 

@@ -117,7 +117,7 @@ operator reads every active state from the same fill.
 .console Button:active, .section Toggle:active > .unity-toggle__input {
     background-color: var(--pressed);
 }
-.console Button:disabled, .section Toggle:checked > .unity-toggle__input {
+.console Button:disabled, .console Button.held, .section Toggle:checked > .unity-toggle__input {
     background-color: var(--lit);
     color: #101010;
     -unity-font-definition: url("Fonts/Economica-Bold.ttf");

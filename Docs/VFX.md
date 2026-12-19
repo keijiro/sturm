@@ -5,8 +5,10 @@ to it from another scene. The scene uses RVM to isolate the performer and
 emits GPU particles along the silhouette.
 
 Use the input selector to choose a webcam.
-The scene starts with Silhouette selected. Use **Z** and **X** to toggle
-the [options](spec.md#operator-controls) shown for the selected preset.
+The scene starts with Silhouette selected. In Ash, Ember and Plume, hold **Z**
+to emit particles. Ember and Plume also accept **X** and **C** in any
+combination. Other presets use **Z** and **X** to toggle the
+[options](spec.md#operator-controls) shown.
 When switching between presets, existing particles live out their lifetimes.
 
 ## Structure

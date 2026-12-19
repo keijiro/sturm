@@ -66,21 +66,12 @@ public sealed class AppController : MonoBehaviour
         {
             if (_glitterEffect != null) _glitterEffect.Emitting = e.newValue;
         });
-        _particles = new Toggle { text = "Particles (Z)" };
-        _particles.RegisterValueChangedCallback(OnLayerChanged);
-        _sparkle = new Toggle { text = "Sparkle (X)" };
-        _sparkle.RegisterValueChangedCallback(e =>
-        {
-            if (_selectedPreset.OptionalSparkle != null)
-                _selectedPreset.OptionalSparkle.SparkleOn = e.newValue;
-        });
-        _smoke = new Toggle { text = "Smoke (X)" };
-        _smoke.RegisterValueChangedCallback(OnLayerChanged);
-        _grains = new Toggle { text = "Grains (C)" };
-        _grains.RegisterValueChangedCallback(OnLayerChanged);
+        _particles = new LayerButton("Particles (Z)");
+        _smoke = new LayerButton("Smoke (X)");
+        _grains = new LayerButton("Grains (C)");
         _options = AppView.ControlGroup("OPTIONS", _rush, _speedLines, _driftingDust,
                                         _shootingStars, _fallingGlitter,
-                                        _particles, _sparkle, _smoke, _grains);
+                                        _particles.Button, _smoke.Button, _grains.Button);
         _view.Initialize(_source, _options);
 
         SelectEffect(System.Array.FindIndex(_presets, p => p.RimOnly));
@@ -121,17 +112,13 @@ public sealed class AppController : MonoBehaviour
             if (_stardust != null) _rush.value = !_rush.value;
             if (_horizontalLines != null) _speedLines.value = !_speedLines.value;
             if (_dustEffect != null) _driftingDust.value = !_driftingDust.value;
-            if (_selectedPreset.OptionalParticles != null) _particles.value = !_particles.value;
         }
         if (keyboard?.xKey.wasPressedThisFrame == true)
         {
             if (_meteorEffect != null) _shootingStars.value = !_shootingStars.value;
             if (_glitterEffect != null) _fallingGlitter.value = !_fallingGlitter.value;
-            if (_selectedPreset.OptionalSmoke != null) _smoke.value = !_smoke.value;
-            if (_selectedPreset.OptionalSparkle != null) _sparkle.value = !_sparkle.value;
         }
-        if (keyboard?.cKey.wasPressedThisFrame == true && _selectedPreset.OptionalGrains != null)
-            _grains.value = !_grains.value;
+        UpdateLayers(keyboard);
 
         // Camera and video textures update in place, so a frame the generator
         // was too busy to accept is still current when retried.
@@ -163,10 +150,9 @@ public sealed class AppController : MonoBehaviour
     ParticleEffect _glitterEffect;
     Toggle _shootingStars;
     Toggle _driftingDust;
-    Toggle _particles;
-    Toggle _sparkle;
-    Toggle _smoke;
-    Toggle _grains;
+    LayerButton _particles;
+    LayerButton _smoke;
+    LayerButton _grains;
     ParticleEffect _dustEffect;
     ParticleEffect _meteorEffect;
     EffectPreset _selectedPreset;
@@ -188,9 +174,9 @@ public sealed class AppController : MonoBehaviour
             preset.Emitting = preset == _selectedPreset;
 
         var hasOptions = false;
-        void ShowOption(Toggle toggle, bool show)
+        void ShowOption(VisualElement control, bool show)
         {
-            toggle.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+            control.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
             hasOptions |= show;
         }
 
@@ -216,26 +202,62 @@ public sealed class AppController : MonoBehaviour
         ShowOption(_fallingGlitter, _glitterEffect != null);
         if (_glitterEffect != null) _glitterEffect.Emitting = _fallingGlitter.value;
 
-        ShowOption(_particles, _selectedPreset.OptionalParticles != null);
-        ShowOption(_sparkle, _selectedPreset.OptionalSparkle != null);
-        if (_selectedPreset.OptionalSparkle != null)
-            _sparkle.SetValueWithoutNotify(_selectedPreset.OptionalSparkle.SparkleOn);
-        ShowOption(_smoke, _selectedPreset.OptionalSmoke != null);
-        ShowOption(_grains, _selectedPreset.OptionalGrains != null);
-        _particles.SetValueWithoutNotify(_selectedPreset.ParticlesOn);
-        _smoke.SetValueWithoutNotify(_selectedPreset.SmokeOn);
-        _grains.SetValueWithoutNotify(_selectedPreset.GrainsOn);
+        ShowOption(_particles.Button, _selectedPreset.OptionalParticles != null);
+        ShowOption(_smoke.Button, _selectedPreset.OptionalSmoke != null);
+        ShowOption(_grains.Button, _selectedPreset.OptionalGrains != null);
+        ReleaseLayers();
+        UpdateLayers(Keyboard.current);
 
         _options.style.display = hasOptions ? DisplayStyle.Flex : DisplayStyle.None;
         _view.SetSelectedEffect(index);
     }
 
-    void OnLayerChanged(ChangeEvent<bool> evt)
+    // Button captures its pointer until release, even outside its bounds.
+    // Keep that hold independent of the key so either can outlast the other.
+    sealed class LayerButton
     {
-        _selectedPreset.ParticlesOn = _particles.value;
-        _selectedPreset.SmokeOn = _smoke.value;
-        _selectedPreset.GrainsOn = _grains.value;
-        _selectedPreset.ApplyLayers();
+        public readonly Button Button;
+        int _pointer = -1;
+
+        public LayerButton(string label)
+        {
+            Button = new Button { text = label, focusable = false };
+            Button.RegisterCallback<PointerCaptureEvent>(e => _pointer = e.pointerId);
+            Button.RegisterCallback<PointerCaptureOutEvent>(e => _pointer = -1);
+        }
+
+        public void Release()
+        {
+            if (_pointer >= 0) Button.ReleasePointer(_pointer);
+            _pointer = -1;
+            Button.RemoveFromClassList("held");
+        }
+
+        public void Update(ParticleEffect effect, bool key)
+        {
+            if (effect == null) return;
+            effect.Emitting = key || _pointer >= 0;
+            Button.EnableInClassList("held", effect.Emitting);
+        }
+    }
+
+    void OnApplicationFocus(bool focused)
+    {
+        if (!focused && _particles != null) ReleaseLayers();
+    }
+
+    void ReleaseLayers()
+    {
+        _particles.Release();
+        _smoke.Release();
+        _grains.Release();
+    }
+
+    void UpdateLayers(Keyboard keyboard)
+    {
+        _particles.Update(_selectedPreset.OptionalParticles, keyboard?.zKey.isPressed == true);
+        _smoke.Update(_selectedPreset.OptionalSmoke, keyboard?.xKey.isPressed == true);
+        _grains.Update(_selectedPreset.OptionalGrains, keyboard?.cKey.isPressed == true);
     }
 
     void UpdateStardust(float dt)

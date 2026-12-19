@@ -37,8 +37,6 @@ public sealed class ParticleEffect : MonoBehaviour
 
     public bool SpawnMeteors { get; set; } = true;
 
-    public bool SparkleOn { get; set; } = true;
-
     public int Capacity => _capacity;
 
     // Must match the Particle struct in ParticleCommon.hlsl.
@@ -49,11 +47,6 @@ public sealed class ParticleEffect : MonoBehaviour
     void LateUpdate()
     {
         if (Profile == null || _compute == null || _shader == null) return;
-
-        // Let a cue settle even while emission is off and the buffer is idle.
-        const float sparkleDuration = 1;
-        _sparkleProgress = Mathf.MoveTowards
-          (_sparkleProgress, SparkleOn ? 1 : 0, Time.deltaTime / sparkleDuration);
 
         // Test the time already simulated. Counting this step before the
         // test can leave the last few particles alive until the next cue.
@@ -98,7 +91,6 @@ public sealed class ParticleEffect : MonoBehaviour
     uint _frame;
     float _emitRemainder;
     float _idleTime;
-    float _sparkleProgress = 1;
     float _noiseTime;
     double _meteorTime;
     int _meteorSlot;
@@ -291,15 +283,12 @@ public sealed class ParticleEffect : MonoBehaviour
         _material.SetFloat(ShaderIDs.Intensity, p.Intensity);
         _material.SetFloat(ShaderIDs.IntensityRandomness, p.IntensityRandomness);
 
-        // Changing density would cut individual flares in and out mid-flash.
-        // Keep the same particles lit and fade their light and rays together.
-        var sparkle = Mathf.SmoothStep(0, 1, _sparkleProgress);
-        _material.SetFloat(ShaderIDs.Twinkle, p.Twinkle * sparkle);
+        _material.SetFloat(ShaderIDs.Twinkle, p.Twinkle);
         _material.SetFloat(ShaderIDs.TwinkleRate, p.TwinkleRate);
         _material.SetFloat(ShaderIDs.SparkleDensity, p.SparkleDensity);
-        _material.SetFloat(ShaderIDs.SparkleGain, p.SparkleGain * sparkle);
+        _material.SetFloat(ShaderIDs.SparkleGain, p.SparkleGain);
         _material.SetFloat(ShaderIDs.SparkleRate, p.SparkleRate);
-        _material.SetFloat(ShaderIDs.SparkleRays, p.SparkleRays * sparkle);
+        _material.SetFloat(ShaderIDs.SparkleRays, p.SparkleRays);
 
         _material.SetFloat(ShaderIDs.PointRadius, p.PointRadius);
         _material.SetFloat(ShaderIDs.SizeRandomness, p.SizeRandomness);
