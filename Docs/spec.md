@@ -35,6 +35,9 @@ Target: macOS (Metal) on Unity 6000.7. Matting runs RVM through Core ML
   brightness. On every change, including a return to Silhouette, the old
   preset stops emitting and its particles live out their lifetimes. The rim
   light glides to the new values over about a second.
+- Stardust pairs its silhouette particles with a denser layer of dust
+  that moves toward the viewer twice as fast as Nebula’s. Rush leaves
+  the dust speed unchanged.
 - Nebula combines the camera-driven grains with brief shooting stars that
   appear across the frame and follow parallel paths toward the lower right.
   The trails glow blue-white and emit even without a camera image. A sparse
@@ -59,17 +62,18 @@ support **X** for Smoke and **C** for Grains. Hold any combination of keys
 or press and hold the corresponding OPTIONS buttons. Each layer emits
 while either input is held. Releasing both lets existing particles finish.
 
-In the other presets, **Z** toggles Rush, Lines or Dust and **X** toggles
-Meteors or Glitter, as marked in OPTIONS.
+In Stardust, **Z** toggles Rush and **X** toggles Dust. **Z** toggles
+Lines in Prism and Dust in Silhouette. Nebula and Gold always emit dust.
+**X** toggles Meteors in Nebula and Glitter in Gold.
 
 | Input | Action |
 | :-- | :-- |
 | Scene button | Switch scene |
 | Source dropdown | Switch input |
 | Effect button | Select preset |
-| Rush (Stardust) | Accelerate or slow the existing particles over one second. Speed lines lengthen in proportion to their speed. Off by default. |
+| Rush (Stardust) | Accelerate or slow the silhouette particles over one second. Speed lines lengthen in proportion to their speed. Off by default. |
 | Lines (Prism) | Send outlined, black-filled parallelograms from left to right. Each flies at a random tilt around the X axis and hides objects behind it. Switching off lets existing lines finish. Off by default. |
-| Dust (Nebula, Gold, Silhouette) | Toggle the drifting particles. On by default. |
+| Dust (Stardust, Silhouette) | Toggle dust emission. Existing particles drift away when switched off. On by default. |
 | Particles (Ash) | Hold to emit ash. Sparkle stays on throughout each particle’s lifetime. |
 | Particles (Ember, Plume) | Hold to emit larger sparks. |
 | Smoke (Ember, Plume) | Hold to emit smoke from the silhouette. |

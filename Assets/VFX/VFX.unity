@@ -906,6 +906,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1057041031}
+  - {fileID: 2123000051}
   m_Father: {fileID: 100904270}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1571570989
@@ -920,8 +921,58 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c8c9104cb711a4815b5c06c3811fce24, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Sturm.Vfx::Sturm.Vfx.EffectPreset
+  <OptionalDust>k__BackingField: {fileID: 2123000052}
   <RimColor>k__BackingField: {r: 0.5411765, g: 0.69803923, b: 0.8, a: 1}
   <RimBrightness>k__BackingField: 1.5
+--- !u!1 &2123000050
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2123000051}
+  - component: {fileID: 2123000052}
+  m_Layer: 0
+  m_Name: Drifting Dust
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2123000051
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2123000050}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1571570988}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2123000052
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2123000050}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 307e2f0de005e4872b6309ff34587191, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Sturm.Vfx::Sturm.Vfx.ParticleEffect
+  <Profile>k__BackingField: {fileID: 11400000, guid: a9ed335c72f34dd98da53a48b29302f7, type: 2}
+  <Source>k__BackingField: {fileID: 394437328}
+  <Emitting>k__BackingField: 0
+  _compute: {fileID: 7200000, guid: a988121fca76841d5952cb8b4979b909, type: 3}
+  _shader: {fileID: 4800000, guid: 0de6db1e05dbd4c1d821baef5f4768af, type: 3}
 --- !u!1 &1641131707
 GameObject:
   m_ObjectHideFlags: 0
@@ -1852,6 +1903,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Sturm.Vfx::Sturm.Vfx.EffectPreset
   <RimOnly>k__BackingField: 1
+  <OptionalDust>k__BackingField: {fileID: 2042695055}
   <RimColor>k__BackingField: {r: 0.8784314, g: 0.9490196, b: 1, a: 1}
   <RimBrightness>k__BackingField: 0.5
 --- !u!1 &2042695053

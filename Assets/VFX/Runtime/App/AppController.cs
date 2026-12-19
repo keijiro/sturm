@@ -56,10 +56,10 @@ public sealed class AppController : MonoBehaviour
         {
             if (_meteorEffect != null) _meteorEffect.SpawnMeteors = e.newValue;
         });
-        _driftingDust = new Toggle { text = "Dust (Z)", value = true };
+        _driftingDust = new Toggle { value = true };
         _driftingDust.RegisterValueChangedCallback(e =>
         {
-            if (_dustEffect != null) _dustEffect.enabled = e.newValue;
+            if (_dustEffect != null) _dustEffect.Emitting = e.newValue;
         });
         _fallingGlitter = new Toggle { text = "Glitter (X)", value = false };
         _fallingGlitter.RegisterValueChangedCallback(e =>
@@ -111,13 +111,14 @@ public sealed class AppController : MonoBehaviour
         {
             if (_stardust != null) _rush.value = !_rush.value;
             if (_horizontalLines != null) _speedLines.value = !_speedLines.value;
-            if (_dustEffect != null) _driftingDust.value = !_driftingDust.value;
         }
         if (keyboard?.xKey.wasPressedThisFrame == true)
         {
             if (_meteorEffect != null) _shootingStars.value = !_shootingStars.value;
             if (_glitterEffect != null) _fallingGlitter.value = !_fallingGlitter.value;
         }
+        if (_dustEffect != null && keyboard?[_dustKey].wasPressedThisFrame == true)
+            _driftingDust.value = !_driftingDust.value;
         UpdateLayers(keyboard);
 
         // Camera and video textures update in place, so a frame the generator
@@ -150,6 +151,7 @@ public sealed class AppController : MonoBehaviour
     ParticleEffect _glitterEffect;
     Toggle _shootingStars;
     Toggle _driftingDust;
+    Key _dustKey;
     LayerButton _particles;
     LayerButton _smoke;
     LayerButton _grains;
@@ -190,9 +192,11 @@ public sealed class AppController : MonoBehaviour
         ShowOption(_speedLines, _horizontalLines != null);
         if (_horizontalLines != null) _horizontalLines.SpawnLines = _speedLines.value;
 
-        _dustEffect = layers.FirstOrDefault(e => e.Profile != null && e.Profile.Emitter == ParticleEmitter.Dust);
+        _dustEffect = _selectedPreset.OptionalDust;
+        _dustKey = _stardust != null ? Key.X : Key.Z;
+        _driftingDust.text = $"Dust ({_dustKey})";
         ShowOption(_driftingDust, _dustEffect != null);
-        if (_dustEffect != null) _dustEffect.enabled = _driftingDust.value;
+        if (_dustEffect != null) _dustEffect.Emitting = _driftingDust.value;
 
         _meteorEffect = layers.FirstOrDefault(e => e.Profile != null && e.Profile.Emitter == ParticleEmitter.Meteors);
         ShowOption(_shootingStars, _meteorEffect != null);

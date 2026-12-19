@@ -14,6 +14,9 @@ public sealed class EffectPreset : MonoBehaviour
     public bool RimOnly { get; set; }
 
     [field:SerializeField]
+    public ParticleEffect OptionalDust { get; set; }
+
+    [field:SerializeField]
     public ParticleEffect OptionalParticles { get; set; }
 
     [field:SerializeField]
